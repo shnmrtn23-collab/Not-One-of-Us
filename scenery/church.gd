@@ -8,6 +8,7 @@ var _bell: Node3D
 
 func _ready() -> void:
 	Kit.place("church_body", self)  # art/blender/kit_landmarks.py
+	Kit.block(self, Vector3(0, 3.4, -9.4), Vector3(11.2, 6.6, 17.0))
 	_bell = Node3D.new()
 	_bell.position = Vector3(0, 12.6, -1.5)
 	add_child(_bell)

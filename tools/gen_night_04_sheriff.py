@@ -97,7 +97,7 @@ r.ev(999, "END")
 r.node("GasStation", "res://scenery/gas_station.gd", GAS, ry=-90)
 r.node("Station", "res://scenery/sheriff_station.gd", STATION, ry=90)
 r.node("Tower", "res://scenery/radio_tower.gd", TOWER)
-cars = [((-4, 0, -36), 20, 0.4), ((5, 0, -52), -15, 0.6), ((-5, 0, -76), 160, 0.3), ((6, 0, -90), 200, 0.7),
+cars = [((-4, 0, -36), 20, 0.4), ((8.8, 0, -49), -15, 0.6), ((-5, 0, -76), 160, 0.3), ((6, 0, -90), 200, 0.7),
         ((-7, 0, -140), 35, 0.5), ((7, 0, -150), -40, 0.35), ((-9, 0, -230), 90, 0.55)]
 for i, (p, ry, tone) in enumerate(cars):
     r.node("Car%d" % i, "res://scenery/old_car.gd", p, ry=ry, props={"tone": "%g" % tone})

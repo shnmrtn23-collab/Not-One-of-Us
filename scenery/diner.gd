@@ -8,6 +8,7 @@ var door_point: Marker3D
 
 func _ready() -> void:
 	Kit.place("diner_body", self)  # art/blender/kit_landmarks.py
+	Kit.block(self, Vector3(0, 2.2, -3.8), Vector3(15.0, 4.0, 6.2))
 	SetKit.label(self, "MABEL'S DINER", Vector3(0, 7.6, -1.83), 0.012, Color(1, 1, 0.92), 110, true)
 	var l := OmniLight3D.new()
 	l.position = Vector3(0, 3.0, 4.0)

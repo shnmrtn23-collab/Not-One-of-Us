@@ -252,7 +252,7 @@ func _call() -> void:
 	p.volume_db = -4.0
 	p.pitch_scale = _rng.randf_range(0.92, 1.06)
 	p.max_distance = 400.0
-	p.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	p.bus = "Ambience" if AudioServer.get_bus_index("Ambience") >= 0 else "Master"
 	add_child(p)
 	p.global_position = cam.global_position + Vector3(cos(a), 0.1, sin(a)) * _rng.randf_range(50.0, 120.0)
 	p.play()

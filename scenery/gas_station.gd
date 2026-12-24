@@ -8,6 +8,7 @@ var pumps: Array[GasPump] = []
 
 func _ready() -> void:
 	Kit.place("gas_station_body", self)  # art/blender/kit_landmarks.py
+	Kit.block(self, Vector3(0, 2.0, -6.2), Vector3(8.4, 3.8, 5.4))
 	SetKit.label(self, "HOLLOW GAS & OIL", Vector3(0, 5.2, -3.0), 0.012, Color(1, 1, 0.92), 110, true)
 	for x in [-1.8, 1.8]:
 		var p := GasPump.new()

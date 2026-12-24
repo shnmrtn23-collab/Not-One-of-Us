@@ -734,7 +734,7 @@ script = ExtResource("10_r")
 tone = 0.4
 
 [node name="Car1" type="Node3D" parent="."]
-transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 5, 0, -52)
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 8.8, 0, -49)
 script = ExtResource("10_r")
 tone = 0.6
 

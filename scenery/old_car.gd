@@ -15,6 +15,7 @@ func _ready() -> void:
 	# The car itself is a kit piece (art/blender/kit_vehicles.py).
 	var paint := Color(tone, tone, tone * 0.98) if not cruiser else Color(0.85, 0.85, 0.85)
 	Kit.place("car_cruiser" if cruiser else "car_sedan", self, Vector3.ZERO, 0.0, {"Paint": paint})
+	Kit.block(self, Vector3(0, 0.75, 0), Vector3(1.8, 1.1, 4.6))  # pods duck behind cars
 	if cruiser:
 		SetKit.label(self, "SHERIFF", Vector3(1.04, 0.82, 0.3), 0.006, Color(1, 1, 1), 96).rotation_degrees.y = 90
 		_lamp = SetKit.mat(Color(1, 0.95, 0.9), 4.0)

@@ -15,6 +15,8 @@ func _ready() -> void:
 	var trim := SetKit.mat(Color(0.82, 0.8, 0.74))
 	var bars := SetKit.mat(Color(0.2, 0.2, 0.22))
 	Kit.place("sheriff_station_body", self)  # art/blender/kit_landmarks.py
+	Kit.block(self, Vector3(-4, 2.4, -0.2), Vector3(11.2, 4.6, 8.2))
+	Kit.block(self, Vector3(6.5, 2.1, -0.8), Vector3(8.2, 4.0, 7.0))
 	SetKit.label(self, "COUNTY SHERIFF", Vector3(-4, 6.2, 4.72), 0.011, Color(0.08, 0.08, 0.08), 110)
 	SetKit.label(self, "JAIL", Vector3(6.5, 3.9, 3.56), 0.01, Color(0.9, 0.9, 0.85), 110)
 	_door = Node3D.new()

@@ -170,7 +170,7 @@ func _show_screen(screen: String) -> void:
 					"do": (func() -> void: GazetteScene.open(nn)) if open else Callable(), "dim": not open})
 			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
 		"settings":
-			for key in ["master", "music", "voice", "effects"]:
+			for key in ["master", "music", "voice", "effects", "ambience"]:
 				var k: String = key
 				_items.append({"text": "", "key": k, "do": func() -> void: _step_volume(k, 1), "left": func() -> void: _step_volume(k, -1)})
 			_items.append({"text": "", "key": "subtitles", "do": func() -> void: Save.set_setting("subtitles", not Save.settings.subtitles)})
@@ -215,9 +215,9 @@ func _refresh_menu() -> void:
 func _setting_text(key: String) -> String:
 	var st: Dictionary = Save.settings
 	match key:
-		"master", "music", "voice", "effects":
+		"master", "music", "voice", "effects", "ambience":
 			var n := roundi(float(st[key]) * 10.0)
-			var name: String = {"master": "MASTER VOLUME", "music": "MUSIC", "voice": "VOICES", "effects": "EFFECTS"}[key]
+			var name: String = {"master": "MASTER VOLUME", "music": "MUSIC", "voice": "VOICES", "effects": "EFFECTS", "ambience": "NIGHT SOUNDS"}[key]
 			return "%s   %s%s" % [name, "|".repeat(n), ".".repeat(10 - n)]
 		"subtitles":
 			return "SUBTITLES   %s" % ("ON" if st.subtitles else "OFF")

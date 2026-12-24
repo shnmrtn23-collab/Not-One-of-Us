@@ -24,7 +24,7 @@ var current := 1
 ## night number -> {"score": int, "stars": int}
 var best := {}
 var settings := {
-	"master": 1.0, "music": 0.8, "voice": 1.0, "effects": 1.0,
+	"master": 1.0, "music": 0.8, "voice": 1.0, "effects": 1.0, "ambience": 1.0,
 	"subtitles": true, "shake": true, "aim": 1.0, "difficulty": 1,
 }
 ## Arcade: all nine nights in one run, one running score, a medal a night.
@@ -56,7 +56,7 @@ func _ready() -> void:
 
 func _make_buses() -> void:
 	var movie := "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
-	for b in ["Music", "Voice", "Effects"]:
+	for b in ["Music", "Voice", "Effects", "Ambience"]:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
@@ -197,6 +197,7 @@ func apply_settings() -> void:
 	_bus_volume("Voice", settings.voice)
 	_bus_volume("Effects", settings.effects)
 	_bus_volume("SFX", settings.effects)
+	_bus_volume("Ambience", settings.ambience)
 	var ph := get_node_or_null("/root/PhoneHost")
 	if ph and "aim_scale" in ph:
 		ph.aim_scale = float(settings.aim)

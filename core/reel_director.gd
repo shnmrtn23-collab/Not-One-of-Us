@@ -132,11 +132,16 @@ var tailgate: Node3D
 @onready var camera: Camera3D = $Rail/Runner/Head/Camera3D
 @onready var gun: Gun = $Gun  ## Player 1's gun.
 @onready var hud: CanvasLayer = $HUD
+var pause_menu: PauseMenu
 
 
 func _ready() -> void:
 	if not DisplayServer.get_name() == "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	# Esc / P / Start: the pause menu (ui/pause_menu.gd).
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
 	_enemy_root = Node3D.new()
 	_enemy_root.name = "Enemies"
 	add_child(_enemy_root)
@@ -270,13 +275,6 @@ func _wait_for_player() -> void:
 	GunInput.fire_pressed.disconnect(finish)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	# Esc goes back to the title screen.
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		Sfx.set_projector(true)
-		if has_node("/root/Save"):
-			Save.end_arcade()
-		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 func _process(delta: float) -> void:

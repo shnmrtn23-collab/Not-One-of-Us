@@ -29,6 +29,9 @@ func _ready() -> void:
 	var mouse: Node = preload("res://core/mouse_source.gd").new()
 	mouse.name = "MouseSource"
 	add_child(mouse)
+	var pad: Node = preload("res://core/gamepad_source.gd").new()
+	pad.name = "GamepadSource"
+	add_child(pad)
 
 
 func set_aim_uv(player_id: int, uv: Vector2) -> void:

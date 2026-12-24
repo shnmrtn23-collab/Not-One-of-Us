@@ -28,6 +28,7 @@ func _process(delta: float) -> void:
 		_creak_t = randf_range(3.5, 7.0)
 		if _creak == null:
 			_creak = AudioStreamPlayer3D.new()
+			_creak.bus = "Ambience" if AudioServer.get_bus_index("Ambience") >= 0 else "Master"
 			_creak.stream = Sfx.SOUNDS["creak"]
 			_creak.unit_size = 10.0
 			_creak.volume_db = -10.0

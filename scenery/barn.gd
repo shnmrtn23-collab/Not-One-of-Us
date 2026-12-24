@@ -23,6 +23,10 @@ func _ready() -> void:
 	# The barn is a kit piece (art/blender/kit_farm.py): gambrel roof, board
 	# and batten, white trim, the doorway on the +X gable.
 	Kit.place("barn_shell", self)
+	# Bullets stop on the walls; the doorway and the hayloft stay open.
+	for s in [-1.0, 1.0]:
+		Kit.block(self, Vector3(0, H / 2, s * (L / 2 - 0.3)), Vector3(W - 0.6, H, 0.4))
+	Kit.block(self, Vector3(-W / 2 + 0.3, H / 2, 0), Vector3(0.4, H, L - 0.6))
 	# Dark interior so the doorway reads as a black mouth.
 	_box(Vector3(W - 0.6, H - 0.2, L - 0.6), Vector3(0, H / 2, 0), dark)
 

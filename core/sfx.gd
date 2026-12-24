@@ -247,5 +247,7 @@ func _loop_player(node_name: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.name = node_name
 	p.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	if node_name in ["Ambience", "Projector"] and AudioServer.get_bus_index("Ambience") >= 0:
+		p.bus = "Ambience"  # its own slider in Settings
 	add_child(p)
 	return p

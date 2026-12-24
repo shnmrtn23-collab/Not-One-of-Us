@@ -11,6 +11,7 @@ func _ready() -> void:
 	# The bin is a kit piece (art/blender/kit_farm.py), built 4 m x 16 m.
 	var bin := Kit.place("silo", self)
 	bin.scale = Vector3(radius / 4.0, height / 16.0, radius / 4.0)
+	Kit.block(self, Vector3(0, height / 2.0, 0), Vector3(radius * 1.35, height - 0.5, radius * 1.35))
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(radius + 1.0, 7.0, 0)
 	lamp.light_color = Color(1, 0.93, 0.8)

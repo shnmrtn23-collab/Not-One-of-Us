@@ -4,6 +4,7 @@ extends Node3D
 
 func _ready() -> void:
 	Kit.place("cinema_body", self)  # art/blender/kit_landmarks.py
+	Kit.block(self, Vector3(0, 4.4, -5.3), Vector3(11.2, 8.6, 9.2))
 	var blade := SetKit.label(self, "B\nI\nJ\nO\nU", Vector3(0.22, 9.5, 0.6), 0.011, Color(1, 1, 0.9), 96, true)
 	blade.rotation_degrees.y = 90
 	var blade2 := SetKit.label(self, "B\nI\nJ\nO\nU", Vector3(-0.22, 9.5, 0.6), 0.011, Color(1, 1, 0.9), 96, true)

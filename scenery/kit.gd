@@ -73,3 +73,26 @@ static func no_fog(root: Node) -> void:
 				var mat := base.duplicate() as BaseMaterial3D
 				mat.disable_fog = true
 				m.set_surface_override_material(s, mat)
+
+
+## Physics layer for solid scenery. Shots (core/gun.gd's ray) stop on it; it
+## isn't in any enemy's or pickup's mask, so nothing walks into it.
+const BLOCK_LAYER := 8
+
+
+## A box that stops bullets: `size` centred at `center`, local to `parent`.
+## Keep it a little inside the visible walls so anything standing at a door,
+## a window or on the roof is still in the open.
+static func block(parent: Node3D, center: Vector3, size: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "ShotBlock"
+	body.collision_layer = BLOCK_LAYER
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	body.add_child(cs)
+	body.position = center
+	parent.add_child(body)
+	return body

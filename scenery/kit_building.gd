@@ -58,6 +58,8 @@ func build() -> void:
 		Kit.place("steps", self, Vector3(-width / 2.0 + W * (modules / 2 + 0.5), 0, 2.4), 0.0, colors)
 	if lit:
 		_light_windows()
+	# Solid to bullets, a little inside the walls (see Kit.block).
+	Kit.block(self, Vector3(0, top / 2.0, -DEPTH / 2.0), Vector3(width - 0.8, top - 0.3, DEPTH - 1.0))
 	if style == "brick" and sign_text != "":
 		var l := Label3D.new()
 		l.text = sign_text
