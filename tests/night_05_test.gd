@@ -105,7 +105,7 @@ func _on_finished(stats: Dictionary) -> void:
 	print(said)
 	_check(reel.lines_said[0].begins_with("GUS: Main Street"), "opens on Main Street")
 	_check(said.contains("NOT the townsfolk"), "Dr. Cross explains the rescue rule")
-	_check(said.contains("calm as Sunday"), "Dr. Cross explains how to spot a pod")
+	_check(said.contains("throws no shadow"), "Dr. Cross explains how to spot a pod")
 	_check((reel.get_node("NeonSign") as NeonSign).fallen or said.contains("two chains"), "the neon sign is hinted or dropped")
 	if shortcut:
 		_check((reel.get_node("SiloGate") as SiloGate).open, "the padlock was shot and the gate swung open")

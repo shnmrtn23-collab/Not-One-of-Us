@@ -115,7 +115,7 @@ EV("W1_Street", 10, "SPAWN_WAVE", 1)
 SAY("Say_Rules", 24, CROSS, "Shoot the pods, NOT the townsfolk! If a pod grabs somebody, shoot it before it takes 'em!", max_wait=20)
 # The first impostor: two neighbors run for the truck, a third just... walks.
 EV("W5_Stop_Walkers", 34, "STOP_UNTIL_CLEAR", 5, min_hold="3.0")
-SAY("Say_Walker", 34, CROSS, "Remember - real folks run scared. A pod walks calm as Sunday. Watch the eyes!", 1.2, max_wait=24)
+SAY("Say_Walker", 34, CROSS, "Remember - real folks run and holler. A pod walks calm, throws no shadow, and stares right at you!", 1.2, max_wait=24)
 # Diner rescue.
 LOOK("Diner_Look", D_DINER, "DinerDoor")
 EV("W2_Stop_Diner", D_DINER, "STOP_UNTIL_CLEAR", 2, min_hold="4.0")

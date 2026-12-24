@@ -1,0 +1,59 @@
+class_name Kit
+extends RefCounted
+## Places pieces of the Cotton Hollow kit (models/kit/*.glb, built by
+## art/blender/build_kit.py).
+##
+## Recolouring: materials are matched by name. Pass {"Siding": Color(...)}
+## to repaint one instance; names starting with K_ never change. Everything
+## ends up grey under the film shader, so think in VALUES: siding light,
+## brick mid, roofs and shutters dark, glass black.
+
+const DIR := "res://models/kit/"
+## Paint names the kit uses (see art/README.md).
+const KEYS := ["Siding", "Trim", "Brick", "Roof", "Door", "Shutter", "Awning", "Sign",
+	"Wood", "Metal", "Concrete", "Cotton", "Canvas"]
+
+static var _cache := {}
+
+
+static func scene(piece: String) -> PackedScene:
+	if not _cache.has(piece):
+		_cache[piece] = load(DIR + piece + ".glb")
+	return _cache[piece]
+
+
+static func has(piece: String) -> bool:
+	return ResourceLoader.exists(DIR + piece + ".glb")
+
+
+## Adds `piece` under `parent` at `pos` (local), turned `rot_y` degrees.
+static func place(piece: String, parent: Node3D, pos := Vector3.ZERO, rot_y := 0.0, colors := {}, scale := 1.0) -> Node3D:
+	var ps := scene(piece)
+	if ps == null:
+		push_warning("Kit: no piece called %s" % piece)
+		return null
+	var n := ps.instantiate() as Node3D
+	n.name = piece.to_pascal_case()
+	n.position = pos
+	n.rotation_degrees.y = rot_y
+	n.scale = Vector3.ONE * scale
+	parent.add_child(n)
+	if not colors.is_empty():
+		recolor(n, colors)
+	return n
+
+
+## Swaps the named paints on every mesh under `root`.
+static func recolor(root: Node, colors: Dictionary) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var base := m.mesh.surface_get_material(s)
+			if base == null:
+				continue
+			var key := base.resource_name
+			if key.begins_with("K_") or not colors.has(key):
+				continue
+			var mat := base.duplicate() as BaseMaterial3D
+			mat.albedo_color = colors[key]
+			m.set_surface_override_material(s, mat)
