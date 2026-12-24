@@ -1,4 +1,4 @@
-"""Voice every line of dialogue in Not One of Us with Piper TTS.
+"""Voice every line of dialogue in Not One of Us with Kokoro TTS (or Piper).
 
 Collects lines from the reel scenes (SAY events) and from say()/bark() calls
 in the scripts, synthesizes each with its character's voice, bakes a radio
@@ -7,15 +7,21 @@ filter into radio lines, and packs them all into one bank:
   audio/voice/voices.json  { "<key>": [start_seconds, length_seconds], ... }
 key = md5("SPEAKER|text")[:12], the same as Sfx.voice_key() in Godot.
 
-  python3 make_voices.py <project dir>
+  python3 make_voices.py <project dir> [--engine kokoro|piper]
+
+Kokoro (the default, free, Apache 2.0, runs on a CPU) needs its two model files
+from https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0):
+kokoro-v1.0.onnx and voices-v1.0.bin, in tools/voices/kokoro/ or $KOKORO_DIR.
+  pip install kokoro-onnx soundfile
 """
 import glob, hashlib, io, json, os, re, sys, wave, warnings
 import numpy as np
 warnings.filterwarnings("ignore")
-from piper import PiperVoice
-from piper.config import SynthesisConfig
-
 PROJ = sys.argv[1]
+ENGINE = sys.argv[sys.argv.index("--engine") + 1] if "--engine" in sys.argv else "kokoro"
+if ENGINE == "piper":
+    from piper import PiperVoice
+    from piper.config import SynthesisConfig
 VDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices")
 SR = 22050
 
@@ -43,6 +49,30 @@ CAST = {
     "FOLK3":         (LIB, 564, 0.95, 0.0),   # church lady
 }
 FOLK_LINES = ["HELP!", "OW!", "THANK YOU!", "WAIT FOR ME!"]
+
+# Kokoro cast: character -> (voice, speed (faster > 1), pitch shift in semitones).
+# The copies are the same voice, slower and a touch lower: too calm.
+KCAST = {
+    "GUS":           ("am_michael", 0.98, -0.8),
+    "DR. CROSS":     ("am_eric", 1.0, 0.0),
+    "CROSS_COPY":    ("am_eric", 0.86, -0.8),
+    "MABEL":         ("af_sarah", 1.04, 0.5),
+    "STATIONMASTER": ("am_onyx", 1.0, 0.0),
+    "PASTOR":        ("am_adam", 0.92, -0.5),
+    "CARNY":         ("am_puck", 1.12, 0.0),
+    "RINGMASTER":    ("am_liam", 1.05, -0.5),
+    "FAIRGOER":      ("am_echo", 1.08, 0.0),
+    "GUARD":         ("am_onyx", 0.84, -1.5),
+    "DALE":          ("am_liam", 1.06, 0.0),
+    "OPERATOR":      ("af_nicole", 1.02, 0.5),
+    "JUNE":          ("af_heart", 1.0, 0.0),
+    "JUNE_COPY":     ("af_heart", 0.82, -1.5),
+    "OVERSEER":      ("am_onyx", 0.78, -3.0),
+    "FOLK0":         ("af_bella", 1.1, 1.0),
+    "FOLK1":         ("am_fenrir", 1.05, 0.0),
+    "FOLK2":         ("am_eric", 1.05, 0.5),
+    "FOLK3":         ("af_kore", 1.05, 0.5),
+}
 
 
 def key(speaker, text):
@@ -110,8 +140,22 @@ def speakable(text):
     return t
 
 
+_kokoro = None
+def synth_kokoro(speaker, text):
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        d = os.environ.get("KOKORO_DIR", os.path.join(VDIR, "kokoro"))
+        _kokoro = Kokoro(os.path.join(d, "kokoro-v1.0.onnx"), os.path.join(d, "voices-v1.0.bin"))
+    voice, speed, semis = KCAST.get(speaker, KCAST["GUS"])
+    x, sr = _kokoro.create(speakable(text), voice=voice, speed=speed, lang="en-us")
+    return _finish(np.asarray(x, np.float32), sr, semis)
+
+
 _models = {}
 def synth(speaker, text):
+    if ENGINE == "kokoro":
+        return synth_kokoro(speaker, text)
     model, spk, length, semis = CAST.get(speaker, CAST["GUS"])
     if model not in _models:
         _models[model] = PiperVoice.load(os.path.join(VDIR, model))
@@ -124,6 +168,10 @@ def synth(speaker, text):
     w = wave.open(buf)
     sr = w.getframerate()
     x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
+    return _finish(x, sr, semis)
+
+
+def _finish(x, sr, semis):
     if semis:
         # Pitch shift by resampling (also nudges speed - fine for character).
         f = 2 ** (semis / 12.0)

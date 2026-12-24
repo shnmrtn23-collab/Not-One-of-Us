@@ -128,11 +128,38 @@ func movie(sound: String, volume_db := 0.0) -> void:
 	play(sound, volume_db, "Effects" if AudioServer.get_bus_index("Effects") >= 0 else "Movie")
 
 
+## Real music dropped into audio/music/ replaces a placeholder loop:
+## audio/music/m_farm.ogg (or .mp3 / .wav) plays instead of audio/m_farm.wav.
+## See audio/music/README.md for the free tracks picked for each slot.
+const MUSIC_DIR := "res://audio/music/"
+var _overrides := {}
+
+
+func music_override(loop: String) -> AudioStream:
+	if _overrides.has(loop):
+		return _overrides[loop]
+	var found: AudioStream = null
+	for ext in ["ogg", "mp3", "wav"]:
+		var path: String = MUSIC_DIR + loop + "." + ext
+		if ResourceLoader.exists(path):
+			found = load(path)
+			if found is AudioStreamOggVorbis or found is AudioStreamMP3:
+				found.loop = true
+			elif found is AudioStreamWAV:
+				(found as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+				(found as AudioStreamWAV).loop_end = int((found as AudioStreamWAV).get_length() * (found as AudioStreamWAV).mix_rate)
+			break
+	_overrides[loop] = found
+	return found
+
+
 ## Start a music loop (crossfades if something else is playing).
 func play_music(loop := "theme", volume_db := -8.0) -> void:
 	if not LOOPS.has(loop):
 		loop = "theme"
-	var stream: AudioStream = LOOPS[loop]
+	var stream: AudioStream = music_override(loop)
+	if stream == null:
+		stream = LOOPS[loop]
 	if _music.playing and _music.stream == stream:
 		_music.volume_db = volume_db
 		return
