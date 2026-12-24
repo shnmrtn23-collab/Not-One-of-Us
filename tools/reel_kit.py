@@ -4,7 +4,7 @@ A night is a Reel: a rail curve, a timeline of RailEvents, enemy spawners,
 scripted set pieces and set dressing. Build one up and call write(path).
 
     from reel_kit import *
-    r = Reel("Night01", title="NIGHT 1: ...", next_reel="res://scenes/reel_01.tscn")
+    r = Reel("Night01", title="NIGHT 1: ...", next_reel="res://scenes/night_02.tscn")
     r.path = Curve([(0, 2.2, 0), (0, 2.2, -50), ...])
     r.say(0.5, GUS, "Line", max_wait=20)
     r.stop(40, 1, hold=4)

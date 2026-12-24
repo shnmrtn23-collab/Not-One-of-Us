@@ -69,7 +69,7 @@ point_count = 23
 [node name="Reel03" type="Node3D"]
 script = ExtResource("1_dir")
 ambience = "midway"
-next_reel = "res://scenes/night_mothership.tscn"
+next_reel = "res://scenes/night_09.tscn"
 reel_title = "NIGHT 6: THE COUNTY FAIR"
 reel_subtitle = "THE GUARD IN THE BIG TOP"
 end_line = "END OF NIGHT 6 - NEXT: THE MOTHERSHIP"

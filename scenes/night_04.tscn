@@ -58,7 +58,7 @@ ambience = "night"
 reel_title = "NIGHT 3: THE SHERIFF'S OFFICE"
 reel_subtitle = "NOBODY IS COMING"
 end_line = "END OF NIGHT 3 - NEXT: MAIN STREET"
-next_reel = "res://scenes/reel_02.tscn"
+next_reel = "res://scenes/night_05.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

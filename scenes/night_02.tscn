@@ -12,7 +12,6 @@
 [ext_resource type="Script" path="res://scenery/dynamite_crate.gd" id="10_crate"]
 [ext_resource type="Script" path="res://scenery/barn.gd" id="11_barn"]
 [ext_resource type="Script" path="res://scenery/truck_grab.gd" id="12_grab"]
-[ext_resource type="Script" path="res://scenery/can_range.gd" id="13_cans"]
 [ext_resource type="Script" path="res://scenery/water_tower.gd" id="14_tower"]
 [ext_resource type="Script" path="res://scenery/fence_gate.gd" id="15_fence"]
 [ext_resource type="Script" path="res://scenery/creek_bridge.gd" id="16_bridge"]
@@ -57,12 +56,12 @@ _data = {
 }
 point_count = 14
 
-[node name="Reel01" type="Node3D"]
+[node name="Night02" type="Node3D"]
 script = ExtResource("1_dir")
-next_reel = "res://scenes/night_sheriff.tscn"
+next_reel = "res://scenes/night_03.tscn"
 reel_title = "NIGHT 2: THE COTTON FIELD"
 reel_subtitle = "SOMETHING IN THE COTTON"
-end_line = "END OF NIGHT 2 - NEXT: THE SHERIFF'S OFFICE"
+end_line = "END OF NIGHT 2 - NEXT: THE CREEK"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -131,17 +130,9 @@ at_distance = 0.5
 kind = 6
 wave = 0
 speaker = "GUS"
-text = "I hear ya, Doc. Friend, let's see you shoot - knock them cans off the fence!"
+text = "I hear ya, Doc. Keep your eyes on that cotton, friend."
 radio = false
 max_wait = 20
-
-[node name="Tutorial_Cans" type="Node" parent="Timeline"]
-script = ExtResource("3_ev")
-at_distance = 2
-kind = 7
-wave = 0
-call_target = NodePath("../../CanRange")
-call_method = "start"
 
 [node name="W1_FirstGrunts" type="Node" parent="Timeline"]
 script = ExtResource("3_ev")
@@ -158,16 +149,6 @@ speaker = "DR. CROSS"
 text = "Aim for the head! That's where the pod takes root!"
 radio = true
 phone_voice = 4
-
-[node name="Say_Duck" type="Node" parent="Timeline"]
-script = ExtResource("3_ev")
-at_distance = 19
-kind = 6
-wave = 0
-speaker = "GUS"
-text = "Gettin' hairy? Point that thing at the floor to duck behind my tailgate - raise it to pop back up!"
-radio = false
-max_wait = 6
 
 [node name="W2_Stop_RoadBlock" type="Node" parent="Timeline"]
 script = ExtResource("3_ev")
@@ -923,10 +904,6 @@ script = ExtResource("15_fence")
 [node name="CreekBridge" type="Node3D" parent="."]
 transform = Transform3D(0.997448, 0, -0.0713914, 0, 1, 0, 0.0713914, 0, 0.997448, 24, 0, -296)
 script = ExtResource("16_bridge")
-
-[node name="CanRange" type="Node3D" parent="."]
-transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 3.19, 0, -12.09)
-script = ExtResource("13_cans")
 
 [node name="TruckGrab" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.72, 0, -355.93)

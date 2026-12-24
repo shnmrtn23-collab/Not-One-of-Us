@@ -7,7 +7,7 @@ var _failures := 0
 
 
 func _ready() -> void:
-	reel = preload("res://scenes/reel_01.tscn").instantiate()
+	reel = preload("res://scenes/night_02.tscn").instantiate()
 	reel.wait_for_phone = false
 	add_child(reel)
 	await _secs(0.3)

@@ -4,7 +4,7 @@
 
 [node name="NightMothershipTest" type="Node"]
 script = ExtResource("1")
-scene_path = "res://scenes/night_mothership.tscn"
+scene_path = "res://scenes/night_09.tscn"
 min_kills = 30
 expect_lines = PackedStringArray("six lessons", "FLYIN'", "size of the whole county", "front door", "that's an EYE", "My TRUCK", "parachute", "sleep for a week")
 expect_played = PackedStringArray("Finale")

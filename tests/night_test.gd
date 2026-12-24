@@ -1,7 +1,7 @@
 extends Node
 ## Headless playthrough of any night by a bot. Each night has its own
 ## night_*_test.tscn that sets the scene and what to check.
-##   godot --headless res://tests/night_fell_test.tscn
+##   godot --headless res://tests/night_01_test.tscn
 
 const TIME_SCALE := 3.0
 const TIMEOUT := 800.0

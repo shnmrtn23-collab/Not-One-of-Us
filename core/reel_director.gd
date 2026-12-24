@@ -32,6 +32,8 @@ static var skip_wait_once := false
 @export var alt_curve: Curve3D
 ## Background loop for this reel (Sfx.LOOPS key, "" = none).
 @export var ambience := ""
+## Music loop for this night (Sfx.LOOPS key); bosses switch to "boss".
+@export var music := "theme"
 @export var reel_title := "REEL 1"
 @export var reel_subtitle := ""
 @export var max_hearts := 5
@@ -132,6 +134,10 @@ func _ready() -> void:
 	if we and we.environment:
 		_env = we.environment
 		_ambient = _env.ambient_light_energy
+	_apply_difficulty()
+	var save := get_node_or_null("/root/Save")
+	if save and scene_file_path != "":
+		save.started(scene_file_path)
 	film = preload("res://ui/film_layer.gd").new()
 	film.name = "Film"
 	add_child(film)
@@ -207,7 +213,7 @@ func _ready() -> void:
 
 	waiting_for_player = false
 	hud.show_card(reel_title, reel_subtitle, start_delay)
-	Sfx.play_music("theme")
+	Sfx.play_music(music, -9.0)
 	Sfx.set_ambience(ambience)
 	await get_tree().create_timer(start_delay, false).timeout
 	runner.start()
@@ -873,6 +879,8 @@ func _spawn_from(spawner: EnemySpawner) -> void:
 		enemy.decoy_shot.connect(_on_decoy_shot)
 	if enemy.has_signal("spat"):
 		enemy.spat.connect(_on_spat)
+	if enemy.has_signal("summon") and enemy.get("is_boss") != false:
+		_boss_music(enemy)
 	if enemy.has_signal("summon"):
 		enemy.summon.connect(_on_sentinel_summon.bind(enemy))
 		if enemy.has_signal("enraged"):
@@ -1076,6 +1084,29 @@ func finish() -> void:
 	_finish()
 
 
+## Settings > Difficulty: more hearts and slower wind-ups on Easy, fewer
+## and faster on Hard.
+func _apply_difficulty() -> void:
+	var save := get_node_or_null("/root/Save")
+	if save == null:
+		return
+	match save.difficulty():
+		0:
+			max_hearts += 2
+			telegraph_scale *= 1.25
+		2:
+			max_hearts = maxi(2, max_hearts - 2)
+			telegraph_scale *= 0.8
+
+
+## Bosses get their own music; the night's music comes back when they fall.
+func _boss_music(boss: EnemyBase) -> void:
+	Sfx.play_music("boss", -7.0)
+	boss.died.connect(func(_e: EnemyBase, _k: int, _w: bool) -> void:
+		if not _finished:
+			Sfx.play_music(music, -9.0))
+
+
 func _finish() -> void:
 	if _finished:
 		return
@@ -1086,6 +1117,9 @@ func _finish() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		(e as EnemyBase).active = false
 	var stats := get_stats()
+	var save := get_node_or_null("/root/Save")
+	if save and scene_file_path != "":
+		save.record(scene_file_path, score, stats.stars)
 	var stars := "*".repeat(stats.stars) + "-".repeat(4 - stats.stars)
 	var lines := "Score %d   ·   Got back up %d" % [score, stats.continues]
 	if stats.players.size() > 1:

@@ -21,6 +21,8 @@ const FORGET_AFTER := 120.0
 
 ## Degrees of phone turn that span the full screen width. Height follows 16:9.
 @export var range_x := 34.0
+## Aim sensitivity from Settings (2 = half the wrist movement crosses the screen).
+var aim_scale := 1.0
 ## How quickly the TV crosshair catches up to the phone (higher = snappier).
 @export var smoothing_rate := 40.0
 @export var pause_on_drop := true
@@ -212,7 +214,7 @@ func _on_input(ip: String, port: int, d: Dictionary) -> void:
 	ph.last_seq = d.seq
 	ph.rtt_ms = d.rtt_ms
 
-	ph.target = Vector2(0.5 + d.yaw / range_x, 0.5 + d.pitch / range_y()).clamp(Vector2.ZERO, Vector2.ONE)
+	ph.target = Vector2(0.5 + d.yaw * aim_scale / range_x, 0.5 + d.pitch * aim_scale / range_y()).clamp(Vector2.ZERO, Vector2.ONE)
 
 	GunInput.set_auto_reload(ph.player, (d.flags & SaucerProto.FLAG_MANUAL_RELOAD) == 0)
 	GunInput.set_ducking(ph.player, (d.flags & SaucerProto.FLAG_DUCKING) != 0)

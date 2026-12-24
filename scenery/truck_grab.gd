@@ -49,7 +49,7 @@ func play() -> void:
 	var bt := create_tween()
 	bt.tween_method(func(a: float) -> void: _beam_mat.albedo_color.a = a, 0.0, 0.35, 0.8)
 	await get_tree().create_timer(1.6, false).timeout
-	director.say("GUS", "It's got the truck! HOLD ON!", 1.8, false, true)
+	director.say("GUS", "It's got my truck! HOLD ON!", 1.8, false, true)
 	PhoneHost.notify_all(SaucerProto.Ev.VOICE, SaucerProto.Voice.HANG_ON)
 	await _lift(director)
 	await director.film.film_burn(1.8)

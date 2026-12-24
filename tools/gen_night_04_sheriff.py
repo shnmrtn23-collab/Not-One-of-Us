@@ -1,12 +1,12 @@
-"""Generates scenes/night_sheriff.tscn: NIGHT 3 - THE SHERIFF'S OFFICE.
-The saucer drops the truck on Route 9. Abandoned cars, the gas station,
+"""Generates scenes/night_04.tscn: NIGHT 4 - THE SHERIFF'S OFFICE.
+Up Route 9 in a borrowed milk truck. Abandoned cars, the gas station,
 a roadblock of deputies (some of them aren't), the jail, and a stand in the
 radio tower yard while Dr. Cross calls the National Guard."""
 import sys
 from reel_kit import *
 
-r = Reel("Night03", title="NIGHT 3: THE SHERIFF'S OFFICE", subtitle="NOBODY IS COMING",
-         end_line="END OF NIGHT 3 - NEXT: MAIN STREET", next_reel="res://scenes/reel_02.tscn")
+r = Reel("Night04", title="NIGHT 4: THE SHERIFF'S OFFICE", subtitle="NOBODY IS COMING",
+         end_line="END OF NIGHT 4 - NEXT: MAIN STREET", next_reel="res://scenes/night_05.tscn")
 r.ground = dict(color=(0.22, 0.22, 0.21), size=(700, 800), center=(0, 0, -200))
 P = Curve([(0, Y, 10), (0, Y, -60), (2, Y, -120), (0, Y, -180), (-3, Y, -225), (-6, Y, -255), (-10, Y, -280),
            (-20, Y, -298), (-34, Y, -305), (-44, Y, -306), (-50, Y, -306)])
@@ -18,9 +18,9 @@ STATION = (-18, 0, -262)
 TOWER = (-47, 0, -326)
 
 # --- Route 9. ----------------------------------------------------------------
-r.say(0.5, GUS, "It... dropped us. Smack in the middle of Route 9.", max_wait=20)
+r.say(0.5, GUS, "This milk truck ain't my pickup... but she'll do.", max_wait=20)
 r.say(0.5, CROSS, "Gus! Thank God. Get to the sheriff's station - their radio can reach the National Guard in Atlanta.", max_wait=20)
-r.say(0.5, GUS, "Sheriff Tate's place is just up the road. Hang on, friend.", max_wait=20)
+r.say(0.5, GUS, "Sheriff Tate's place is just up Route 9. Hang on, friend.", max_wait=20)
 r.spawn(18, 1)
 for (x, z, dl) in [(-4, -44, 0.0), (5, -50, 1.0), (-2, -58, 2.0), (6, -64, 3.2), (-5, -70, 4.4)]:
     r.sp(1, (x, 0, z), dl)

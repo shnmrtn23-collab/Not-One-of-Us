@@ -54,6 +54,7 @@ var _voice: AudioStreamPlayer
 var _voice_bank: AudioStream
 var _voice_index := {}
 var _voice_serial := 0
+var _music_tween: Tween
 
 
 func _ready() -> void:
@@ -68,11 +69,13 @@ func _ready() -> void:
 		wav.loop_begin = 0
 		wav.loop_end = int(wav.get_length() * wav.mix_rate)
 	_music = _loop_player("Music")
+	if AudioServer.get_bus_index("Music") >= 0:
+		_music.bus = "Music"
 	_projector = _loop_player("Projector")
 	_ambience = _loop_player("Ambience")
 	_voice = AudioStreamPlayer.new()
 	_voice.name = "Voice"
-	_voice.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	_voice.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
 	add_child(_voice)
 	if ResourceLoader.exists(VOICE_BANK) and FileAccess.file_exists(VOICE_INDEX):
 		_voice_bank = load(VOICE_BANK)
@@ -98,14 +101,37 @@ func play(sound: String, volume_db := 0.0, bus := "SFX", pitch_var := 0.06) -> v
 
 ## A sound from inside the movie (tinny filter).
 func movie(sound: String, volume_db := 0.0) -> void:
-	play(sound, volume_db, "Movie")
+	play(sound, volume_db, "Effects" if AudioServer.get_bus_index("Effects") >= 0 else "Movie")
 
 
+## Start a music loop (crossfades if something else is playing).
 func play_music(loop := "theme", volume_db := -8.0) -> void:
-	_music.stream = LOOPS[loop]
-	_music.volume_db = volume_db
+	if not LOOPS.has(loop):
+		loop = "theme"
+	var stream: AudioStream = LOOPS[loop]
+	if _music.playing and _music.stream == stream:
+		_music.volume_db = volume_db
+		return
+	if _music_tween:
+		_music_tween.kill()
 	if not _music.playing:
+		_music.stream = stream
+		_music.volume_db = volume_db
 		_music.play()
+		return
+	_music_tween = create_tween()
+	_music_tween.tween_property(_music, "volume_db", -50.0, 0.7)
+	_music_tween.tween_callback(func() -> void:
+		_music.stream = stream
+		_music.play())
+	_music_tween.tween_property(_music, "volume_db", volume_db, 0.6)
+
+
+func current_music() -> String:
+	for k in LOOPS:
+		if LOOPS[k] == _music.stream:
+			return k
+	return ""
 
 
 func stop_music() -> void:
@@ -182,7 +208,7 @@ func bark(speaker: String, text: String, volume_db := -2.0) -> float:
 	_next = (_next + 1) % POOL_SIZE
 	p.stream = _voice_bank
 	p.volume_db = volume_db
-	p.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	p.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
 	p.pitch_scale = 1.0
 	p.play(clip[0])
 	var tag := randi()

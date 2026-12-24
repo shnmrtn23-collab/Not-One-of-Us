@@ -3,9 +3,9 @@ extends Node
 ## 1) Sends real mouse/key events to check the mouse input path.
 ## 2) A bot aims at weak spots through GunInput and plays the whole reel.
 ## Prints PASS/FAIL lines and DONE, then quits.
-##   godot --headless res://tests/reel_01_test.tscn
+##   godot --headless res://tests/night_02_test.tscn
 
-const REEL := preload("res://scenes/reel_01.tscn")
+const REEL := preload("res://scenes/night_02.tscn")
 const TIME_SCALE := 3.0
 const TIMEOUT := 700.0  # game seconds
 
@@ -120,11 +120,6 @@ func _on_finished(stats: Dictionary) -> void:
 	_check(stats.kills >= 15, "all 15 grunts killed (got %d)" % stats.kills)
 	_check(stats.score > 0, "score counted")
 	_check(stats.stars >= 1 and stats.stars <= 4, "critic rating in range")
-	var cans := reel.get_node("CanRange") as CanRange
-	if idle_seconds <= 0.0:
-		_check(cans.done and cans.cans_left == 0, "tutorial: all six cans knocked off the fence")
-	else:
-		_check(cans.done, "tutorial times out and lets the ride go on if nobody shoots")
 	# Story beats.
 	var said := "\n".join(reel.lines_said)
 	print(said)

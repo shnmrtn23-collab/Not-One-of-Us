@@ -1,4 +1,4 @@
-"""Generates scenes/night_fell.tscn: NIGHT 1 - THE NIGHT THEY FELL.
+"""Generates scenes/night_01.tscn: NIGHT 1 - THE NIGHT THEY FELL.
 Gus's farm during the meteor shower. Tin cans on the fence, a meteor in the
 yard, seeds cracking open, the first pod people in the corn, the barn, Old
 Bessie the runaway tractor, a near miss on the road, and the big crater in
@@ -7,7 +7,7 @@ import sys
 from reel_kit import *
 
 r = Reel("Night01", title="NIGHT 1: THE NIGHT THEY FELL", subtitle="COTTON HOLLOW, GEORGIA - THE NIGHT BEFORE",
-         end_line="END OF NIGHT 1 - NEXT: THE COTTON FIELD", next_reel="res://scenes/reel_01.tscn")
+         end_line="END OF NIGHT 1 - NEXT: THE COTTON FIELD", next_reel="res://scenes/night_02.tscn")
 r.sky = dict(top=(0.02, 0.025, 0.07), horizon=(0.1, 0.11, 0.2), ground=(0.08, 0.08, 0.12))
 r.ground = dict(color=(0.26, 0.27, 0.23), size=(700, 800), center=(0, 0, -200))
 P = Curve([(0, Y, 10), (0, Y, -20), (-3, Y, -55), (-2, Y, -95), (5, Y, -135), (9, Y, -175), (5, Y, -215),

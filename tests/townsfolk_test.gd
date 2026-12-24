@@ -9,7 +9,7 @@ var _failures := 0
 
 func _ready() -> void:
 	Engine.time_scale = 3.0
-	reel = load("res://scenes/reel_02.tscn").instantiate()
+	reel = load("res://scenes/night_05.tscn").instantiate()
 	reel.wait_for_phone = false
 	add_child(reel)
 	await _secs(0.5)

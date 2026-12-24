@@ -4,7 +4,7 @@
 
 [node name="NightFellTest" type="Node"]
 script = ExtResource("1")
-scene_path = "res://scenes/night_fell.tscn"
+scene_path = "res://scenes/night_01.tscn"
 min_kills = 30
 min_townsfolk = 3
 expect_lines = PackedStringArray("they're SEEDS", "Aim for the head", "crowd of them on the road", "every field in the county")

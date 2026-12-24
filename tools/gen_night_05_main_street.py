@@ -1,4 +1,4 @@
-"""Generates scenes/reel_02.tscn: NIGHT 4 - MAIN STREET (night in Cotton Hollow).
+"""Generates scenes/night_05.tscn: NIGHT 5 - MAIN STREET (night in Cotton Hollow).
 Two routes fork at the end of Main Street: LONG (past the depot) and SHORT
 (through the silo yard, if the padlock is shot). They share the start and the
 town-square finale."""
@@ -317,7 +317,7 @@ size = Vector3(0.18, 0.03, 2.4)
 ''')
 o.append(LONG.res("LongCurve"))
 o.append(SHORT.res("ShortCurve"))
-o.append('[node name="Reel02" type="Node3D"]\nscript = ExtResource("1_dir")\nalt_curve = SubResource("ShortCurve")\nambience = "night"\nnext_reel = "res://scenes/night_mill.tscn"\nreel_title = "NIGHT 4: MAIN STREET"\nreel_subtitle = "NOBODY IS WHO THEY SEEM"\nend_line = "END OF NIGHT 4 - NEXT: THE COTTON MILL"\n')
+o.append('[node name="Night05" type="Node3D"]\nscript = ExtResource("1_dir")\nalt_curve = SubResource("ShortCurve")\nambience = "night"\nnext_reel = "res://scenes/night_06.tscn"\nreel_title = "NIGHT 5: MAIN STREET"\nreel_subtitle = "NOBODY IS WHO THEY SEEM"\nend_line = "END OF NIGHT 5 - NEXT: THE COTTON MILL"\n')
 o.append('[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\nenvironment = SubResource("Env")\n')
 o.append('[node name="Moon" type="DirectionalLight3D" parent="."]\ntransform = %s\nlight_color = Color(0.7, 0.75, 1, 1)\nlight_energy = 0.6\nshadow_enabled = true\n' % moon_tf)
 o.append('[node name="Ground" type="MeshInstance3D" parent="."]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)\nmesh = SubResource("GroundMesh")\n')

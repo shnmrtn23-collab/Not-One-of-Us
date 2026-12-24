@@ -1,10 +1,12 @@
 extends Node3D
 ## Title screen: NOT ONE OF US. Pruitt's cotton farm at night, 1956, in
 ## black-and-white: meteors streak over the fields while something hangs in
-## the sky, sweeping a searchlight. Players join with their phones here,
-## then anyone pulls the trigger (or clicks) and Night 1 begins.
+## the sky, sweeping a searchlight. Players join with their phones here.
+## The menu (Continue / New Game / Night Select / Settings) is worked with
+## the gun: point at an item and pull the trigger. Pulling the trigger
+## anywhere else picks the top item. Arrow keys and Enter work too.
 
-const FIRST_REEL := "res://scenes/night_fell.tscn"
+const FIRST_REEL := "res://scenes/night_01.tscn"
 const NEON_PINK := Color(1.0, 0.35, 0.7)
 const NEON_TEAL := Color(0.3, 1.0, 0.9)
 const INK := Color(0.96, 0.94, 0.86)
@@ -22,11 +24,20 @@ var _saucer: Node3D
 var _beam: Node3D
 var _meteors: Node3D
 var _next_meteor := 0.5
+var _screen := "main"
+var _items: Array[Dictionary] = []
+var _item_labels: Array[Label] = []
+var _menu_box: VBoxContainer
+var _cursors: Array[Label] = []
+var _focus := 0
+var _reset_armed := 0.0
+var _hint_label: Label
 
 
 func _ready() -> void:
 	_build_world()
 	_build_ui()
+	_show_screen("main")
 	GunInput.fire_pressed.connect(_on_fire)
 	PhoneHost.show_join_hint = false
 	tree_exiting.connect(func() -> void: PhoneHost.show_join_hint = true)
@@ -54,6 +65,31 @@ func _process(delta: float) -> void:
 		_cam.look_at(Vector3(0, 9.0, -40))
 		_prompt.modulate.a = 0.7 + 0.3 * sin(_t * 4.0)
 	_update_slots()
+	_update_menu_hover(delta)
+
+
+func _update_menu_hover(delta: float) -> void:
+	if _reset_armed > 0.0:
+		_reset_armed -= delta
+		if _reset_armed <= 0.0:
+			_refresh_menu()
+	for pid in _cursors.size():
+		var ph := PhoneHost.get_phone(pid)
+		var c := _cursors[pid]
+		var on: bool = not ph.is_empty() and ph.connected and ph.calibrated
+		c.visible = on
+		if on:
+			c.position = GunInput.get_aim_screen(pid, get_viewport()) - c.size / 2.0
+	var hovered := -1
+	for pid in 2:
+		var ph := PhoneHost.get_phone(pid)
+		if pid == 0 or (not ph.is_empty() and ph.connected):
+			var i := _item_under_aim(pid)
+			if i >= 0:
+				hovered = i
+	if hovered >= 0 and hovered != _focus:
+		_focus = hovered
+		_refresh_menu()
 
 
 func _update_slots() -> void:
@@ -71,16 +107,178 @@ func _update_slots() -> void:
 			l.modulate.a = 1.0
 
 
-## Number keys jump to a reel (1, 2) - handy for testing on the PC.
+## Number keys 1-9 jump straight to a night - handy for testing on the PC.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var reels := {KEY_1: FIRST_REEL, KEY_2: "res://scenes/reel_01.tscn", KEY_3: "res://scenes/night_sheriff.tscn", KEY_4: "res://scenes/reel_02.tscn", KEY_5: "res://scenes/night_mill.tscn", KEY_6: "res://scenes/reel_03.tscn", KEY_7: "res://scenes/night_mothership.tscn"}
-		if reels.has(event.physical_keycode):
-			_start(reels[event.physical_keycode])
+		var keys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+		var n := keys.find(event.physical_keycode) + 1
+		if n > 0:
+			_start(Save.night_path(n))
 
 
-func _on_fire(_player_id: int) -> void:
-	_start(FIRST_REEL)
+func _on_fire(player_id: int) -> void:
+	if starting:
+		return
+	var i := _item_under_aim(player_id)
+	if i < 0:
+		i = _focus if _screen != "main" else 0
+	_activate(i)
+
+
+# --- Menu ---------------------------------------------------------------------
+
+func _show_screen(screen: String) -> void:
+	_screen = screen
+	_items.clear()
+	match screen:
+		"main":
+			if Save.has_progress():
+				_items.append({"text": "CONTINUE  -  NIGHT %d: %s" % [Save.current, Save.night_name(Save.current)], "do": func() -> void: _start(Save.night_path(Save.current))})
+			_items.append({"text": "NEW GAME", "do": func() -> void: _start(FIRST_REEL)})
+			_items.append({"text": "NIGHT SELECT", "do": func() -> void: _show_screen("nights")})
+			_items.append({"text": "SETTINGS", "do": func() -> void: _show_screen("settings")})
+		"nights":
+			for n in range(1, Save.NIGHTS.size() + 1):
+				var open: bool = n <= Save.unlocked
+				var b: Dictionary = Save.best.get(n, {})
+				var tail := ""
+				if not b.is_empty():
+					tail = "   %s  %d" % ["*".repeat(int(b.stars)) + "-".repeat(4 - int(b.stars)), int(b.score)]
+				var nn := n
+				_items.append({"text": ("%d  %s%s" % [n, Save.night_name(n), tail]) if open else "%d  - - -" % n,
+					"do": (func() -> void: _start(Save.night_path(nn))) if open else Callable(), "dim": not open})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
+		"settings":
+			for key in ["master", "music", "voice", "effects"]:
+				var k: String = key
+				_items.append({"text": "", "key": k, "do": func() -> void: _step_volume(k, 1), "left": func() -> void: _step_volume(k, -1)})
+			_items.append({"text": "", "key": "subtitles", "do": func() -> void: Save.set_setting("subtitles", not Save.settings.subtitles)})
+			_items.append({"text": "", "key": "shake", "do": func() -> void: Save.set_setting("shake", not Save.settings.shake)})
+			_items.append({"text": "", "key": "aim", "do": func() -> void: _step_aim(1), "left": func() -> void: _step_aim(-1)})
+			_items.append({"text": "", "key": "difficulty", "do": func() -> void: Save.set_setting("difficulty", (Save.difficulty() + 1) % 3), "left": func() -> void: Save.set_setting("difficulty", (Save.difficulty() + 2) % 3)})
+			_items.append({"text": "", "key": "reset", "do": func() -> void: _reset_progress()})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
+	_focus = 0
+	_rebuild_menu()
+
+
+func _rebuild_menu() -> void:
+	for l in _item_labels:
+		l.queue_free()
+	_item_labels.clear()
+	var size := 44 if _screen == "main" else 34
+	for it in _items:
+		var l := _ui_label(size)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_menu_box.add_child(l)
+		_item_labels.append(l)
+	_refresh_menu()
+	_hint_label.text = {"main": "Point and pull the trigger  ·  or click  ·  arrow keys + Enter",
+		"nights": "Nights you've reached are open  ·  best score shown",
+		"settings": "Pull the trigger on a setting to change it  ·  Left/Right arrows step back and forth"}[_screen]
+
+
+func _refresh_menu() -> void:
+	for i in _items.size():
+		var it: Dictionary = _items[i]
+		var txt: String = it.text
+		if it.has("key"):
+			txt = _setting_text(it.key)
+		var l := _item_labels[i]
+		l.text = ("> %s <" % txt) if i == _focus else txt
+		var dim: bool = it.get("dim", false)
+		l.modulate = Color(NEON_TEAL, 1.0) if i == _focus else Color(1, 1, 1, 0.4 if dim else 0.85)
+
+
+func _setting_text(key: String) -> String:
+	var st: Dictionary = Save.settings
+	match key:
+		"master", "music", "voice", "effects":
+			var n := roundi(float(st[key]) * 10.0)
+			var name: String = {"master": "MASTER VOLUME", "music": "MUSIC", "voice": "VOICES", "effects": "EFFECTS"}[key]
+			return "%s   %s%s" % [name, "|".repeat(n), ".".repeat(10 - n)]
+		"subtitles":
+			return "SUBTITLES   %s" % ("ON" if st.subtitles else "OFF")
+		"shake":
+			return "SCREEN SHAKE   %s" % ("ON" if st.shake else "OFF")
+		"aim":
+			return "AIM SENSITIVITY   %.2fx" % float(st.aim)
+		"difficulty":
+			return "DIFFICULTY   %s" % Save.DIFFICULTIES[Save.difficulty()]
+		"reset":
+			return "SURE? PULL AGAIN TO ERASE YOUR PROGRESS" if _reset_armed > 0.0 else "RESET PROGRESS"
+	return key
+
+
+func _step_volume(key: String, dir: int) -> void:
+	var v := roundi(float(Save.settings[key]) * 10.0) + dir
+	if v > 10:
+		v = 0
+	elif v < 0:
+		v = 10
+	Save.set_setting(key, v / 10.0)
+	Sfx.play("ping", -6.0)
+
+
+const AIM_STEPS := [0.6, 0.8, 1.0, 1.25, 1.5, 2.0]
+func _step_aim(dir: int) -> void:
+	var cur := float(Save.settings.aim)
+	var i := 0
+	for k in AIM_STEPS.size():
+		if absf(AIM_STEPS[k] - cur) < absf(AIM_STEPS[i] - cur):
+			i = k
+	Save.set_setting("aim", AIM_STEPS[(i + dir + AIM_STEPS.size()) % AIM_STEPS.size()])
+
+
+func _reset_progress() -> void:
+	if _reset_armed > 0.0:
+		_reset_armed = 0.0
+		Save.reset_progress()
+		Sfx.play("boom", -8.0)
+	else:
+		_reset_armed = 3.0
+
+
+func _activate(i: int) -> void:
+	if i < 0 or i >= _items.size():
+		return
+	_focus = i
+	var c: Callable = _items[i].get("do", Callable())
+	if c.is_valid():
+		Sfx.play("reload", -6.0)
+		c.call()
+	_refresh_menu()
+
+
+func _item_under_aim(player_id: int) -> int:
+	var p := GunInput.get_aim_screen(player_id, get_viewport())
+	for i in _item_labels.size():
+		var l := _item_labels[i]
+		if l.is_inside_tree() and l.get_global_rect().grow_individual(200, 4, 200, 4).has_point(p):
+			return i
+	return -1
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if starting:
+		return
+	if event.is_action_pressed("ui_down"):
+		_focus = (_focus + 1) % maxi(1, _items.size())
+		_refresh_menu()
+	elif event.is_action_pressed("ui_up"):
+		_focus = (_focus - 1 + _items.size()) % maxi(1, _items.size())
+		_refresh_menu()
+	elif event.is_action_pressed("ui_accept"):
+		_activate(_focus)
+	elif event.is_action_pressed("ui_right") and _items.size() > 0:
+		_activate(_focus)
+	elif event.is_action_pressed("ui_left") and _items.size() > 0:
+		var c: Callable = _items[_focus].get("left", Callable())
+		if c.is_valid():
+			c.call()
+			_refresh_menu()
+	elif event.is_action_pressed("ui_cancel") and _screen != "main":
+		_show_screen("main")
 
 
 func _start(reel_path: String) -> void:
@@ -296,12 +494,25 @@ func _build_ui() -> void:
 	sub.anchor_top = 0.25
 	sub.anchor_bottom = 0.31
 	root.add_child(sub)
-	_prompt.text = "PULL THE TRIGGER TO BEGIN"
-	_prompt.anchor_left = 0.05
-	_prompt.anchor_right = 0.95
-	_prompt.anchor_top = 0.74
-	_prompt.anchor_bottom = 0.82
+	_prompt.text = ""
+	_prompt.visible = false
 	root.add_child(_prompt)
+	_menu_box = VBoxContainer.new()
+	_menu_box.anchor_left = 0.1
+	_menu_box.anchor_right = 0.9
+	_menu_box.anchor_top = 0.53
+	_menu_box.anchor_bottom = 0.82
+	_menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_menu_box.add_theme_constant_override("separation", 2)
+	_menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_menu_box)
+	_hint_label = _ui_label(22)
+	_hint_label.modulate.a = 0.55
+	_hint_label.anchor_left = 0.05
+	_hint_label.anchor_right = 0.95
+	_hint_label.anchor_top = 0.49
+	_hint_label.anchor_bottom = 0.53
+	root.add_child(_hint_label)
 
 	for pid in 2:
 		var l := _ui_label(30)
@@ -322,6 +533,14 @@ func _build_ui() -> void:
 	hint.anchor_bottom = 0.97
 	root.add_child(hint)
 
+	for pid in 2:
+		var c := _ui_label(64)
+		c.text = "+"
+		c.add_theme_color_override("font_color", PhoneHost.PLAYER_COLORS[pid])
+		c.size = Vector2(64, 64)
+		c.visible = false
+		root.add_child(c)
+		_cursors.append(c)
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.color = Color(0, 0, 0, 0)

@@ -10,7 +10,7 @@ var _glob: SpitGlob = null
 
 func _ready() -> void:
 	Engine.time_scale = 2.0
-	reel = load("res://scenes/reel_03.tscn").instantiate()
+	reel = load("res://scenes/night_07.tscn").instantiate()
 	reel.wait_for_phone = false
 	add_child(reel)
 	await _secs(0.5)

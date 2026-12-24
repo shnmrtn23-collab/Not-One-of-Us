@@ -62,7 +62,7 @@ ambience = "night"
 reel_title = "NIGHT 1: THE NIGHT THEY FELL"
 reel_subtitle = "COTTON HOLLOW, GEORGIA - THE NIGHT BEFORE"
 end_line = "END OF NIGHT 1 - NEXT: THE COTTON FIELD"
-next_reel = "res://scenes/reel_01.tscn"
+next_reel = "res://scenes/night_02.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

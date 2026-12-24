@@ -6,7 +6,7 @@ var _failures := 0
 
 
 func _ready() -> void:
-	var reel: ReelDirector = preload("res://scenes/reel_01.tscn").instantiate()
+	var reel: ReelDirector = preload("res://scenes/night_02.tscn").instantiate()
 	add_child(reel)
 	await get_tree().create_timer(4.0).timeout
 	_check(reel.waiting_for_player and not reel.runner.moving, "ride waits while no phone is connected")

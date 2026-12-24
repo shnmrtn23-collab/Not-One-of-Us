@@ -4,7 +4,7 @@
 
 [node name="NightSheriffTest" type="Node"]
 script = ExtResource("1")
-scene_path = "res://scenes/night_sheriff.tscn"
+scene_path = "res://scenes/night_04.tscn"
 min_kills = 30
 min_townsfolk = 4
 expect_lines = PackedStringArray("Route 9", "calm as Sunday", "Forty-five seconds", "message went through", "Everything is fine", "one of THEM")

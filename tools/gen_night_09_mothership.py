@@ -1,4 +1,4 @@
-"""Generates scenes/night_mothership.tscn: NIGHT 7 - THE MOTHERSHIP.
+"""Generates scenes/night_09.tscn: NIGHT 9 - THE MOTHERSHIP.
 Hatcher's airfield and the crop duster; a dogfight with scout saucers over
 the county; the tractor beam; the landing bay, the copy-tube corridor and
 the core chamber where the Overseer hangs; the escape in Gus's truck out
@@ -6,7 +6,7 @@ the rim door, a parachute, the ship going up, and the pond at dawn."""
 import sys
 from reel_kit import *
 
-r = Reel("Night07", title="NIGHT 7: THE MOTHERSHIP", subtitle="THE LAST NIGHT",
+r = Reel("Night09", title="NIGHT 9: THE MOTHERSHIP", subtitle="THE LAST NIGHT",
          end_line="THE END... ?", next_reel="")
 r.ground = dict(color=(0.24, 0.25, 0.22), size=(1600, 2200), center=(150, 0, -850))
 r.camera_far = 2600.0

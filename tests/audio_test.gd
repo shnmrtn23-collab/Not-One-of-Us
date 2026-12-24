@@ -10,7 +10,7 @@ func _ready() -> void:
 	_check(Sfx._voice_bank != null and Sfx._voice_index.size() >= 70, "voice bank loaded (%d clips)" % Sfx._voice_index.size())
 	# Every scripted line in both reels has a recording.
 	var missing := []
-	for path in ["res://scenes/night_fell.tscn", "res://scenes/reel_01.tscn", "res://scenes/night_sheriff.tscn", "res://scenes/reel_02.tscn", "res://scenes/night_mill.tscn", "res://scenes/reel_03.tscn", "res://scenes/night_mothership.tscn"]:
+	for path in ["res://scenes/night_01.tscn", "res://scenes/night_02.tscn", "res://scenes/night_04.tscn", "res://scenes/night_05.tscn", "res://scenes/night_06.tscn", "res://scenes/night_07.tscn", "res://scenes/night_09.tscn"]:
 		var reel := (load(path) as PackedScene).instantiate()
 		for ev in reel.get_node("Timeline").get_children():
 			if ev is RailEvent and ev.kind == RailEvent.Kind.SAY and not Sfx.has_voice(ev.speaker, ev.text):

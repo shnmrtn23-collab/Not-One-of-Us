@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="The Saucer Drive-In"
-config/description="Campy B-movie rail shooter. Feature 1: THEY BURROWED FROM BELOW!"
+config/name="Not One of Us"
+config/description="1956, Cotton Hollow, Georgia. Pods from space are copying the town. A black-and-white rail shooter played with a phone as the gun."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 GunInput="*res://core/gun_input.gd"
 PhoneHost="*res://net/phone_host.gd"
+Save="*res://core/save.gd"
 Sfx="*res://core/sfx.gd"
 
 [display]

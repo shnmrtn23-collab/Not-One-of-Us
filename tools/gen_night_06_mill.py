@@ -1,12 +1,12 @@
-"""Generates scenes/night_mill.tscn: NIGHT 5 - THE COTTON MILL.
+"""Generates scenes/night_06.tscn: NIGHT 6 - THE COTTON MILL.
 The mill yard (mill hands, some of them pods), then inside: cocoons with
 people in them, the boiler, up the cotton belt to the catwalk over the
 nursery vats, and down into the vat room where the Pod Mother grows."""
 import sys
 from reel_kit import *
 
-r = Reel("Night05", title="NIGHT 5: THE COTTON MILL", subtitle="WHERE THEY GROW",
-         end_line="END OF NIGHT 5 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/reel_03.tscn")
+r = Reel("Night06", title="NIGHT 6: THE COTTON MILL", subtitle="WHERE THEY GROW",
+         end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn")
 r.ground = dict(color=(0.23, 0.22, 0.2), size=(600, 900), center=(0, 0, -250))
 CW = 10.2  # camera height on the catwalk
 P = Curve([(0, Y, 10), (0, Y, -40), (3, Y, -80), (0, Y, -108), (0, Y, -130), (0, Y, -172),

@@ -4,7 +4,7 @@
 
 [node name="NightMillTest" type="Node"]
 script = ExtResource("1")
-scene_path = "res://scenes/night_mill.tscn"
+scene_path = "res://scenes/night_06.tscn"
 min_kills = 24
 min_townsfolk = 3
 expect_lines = PackedStringArray("smokestack", "cocoons", "cotton belt", "mama of 'em all", "Then that's where we're going")

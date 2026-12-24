@@ -1,7 +1,7 @@
 extends Node
-## Headless playthrough of Reel 2 by a bot, down either fork.
-##   godot --headless res://tests/reel_02_test.tscn        (long way, depot)
-##   godot --headless res://tests/reel_02_short_test.tscn  (shoots the padlock)
+## Headless playthrough of Night 3 (the County Fair) by a bot.
+##   godot --headless res://tests/night_05_test.tscn        (long way, depot)
+##   godot --headless res://tests/night_05_short_test.tscn  (shoots the padlock)
 
 const TIME_SCALE := 3.0
 const TIMEOUT := 800.0
@@ -14,14 +14,27 @@ var _fire_cd := 0.0
 var _done := false
 var _failures := 0
 var _saw_grab := false
+var _globs_seen := 0
+var _globs_spawned := 0
+var _globs_popped := 0
+var _sentinel_seen := false
+var _sentinel_killed := false
+var _sentinel_armor_ok := false
 
 
 func _ready() -> void:
 	Engine.time_scale = TIME_SCALE
-	reel = load("res://scenes/reel_02.tscn").instantiate()
+	reel = load("res://scenes/night_07.tscn").instantiate()
 	reel.wait_for_phone = false
 	add_child(reel)
 	reel.reel_finished.connect(_on_finished)
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Sentinel:
+			_sentinel_seen = true
+			n.died.connect(func(_e: EnemyBase, _k: int, weak: bool) -> void: _sentinel_killed = true; _sentinel_armor_ok = weak)
+		if n is SpitGlob:
+			_globs_spawned += 1
+			n.popped.connect(func(_g: Node, _p: int) -> void: _globs_popped += 1))
 
 
 func _process(delta: float) -> void:
@@ -67,12 +80,19 @@ func _visible(p: Vector3) -> bool:
 
 
 func _pick_target() -> Node3D:
-	# The padlock first, if we're going for the shortcut.
-	if shortcut and not reel.branch_decided:
-		var gate := reel.get_node("SiloGate") as SiloGate
-		var lock: TowerBrace = gate._lock
-		if not lock.done and _visible(lock.global_position) and reel.camera.global_position.distance_to(lock.global_position) < 48.0:
-			return lock
+	for g in get_tree().get_nodes_in_group("globs"):
+		if _visible(g.global_position):
+			_globs_seen += 1
+			return g
+	var t3 := _pick_target2()
+	if t3 == null:
+		for dk in get_tree().get_nodes_in_group("gallery_ducks"):
+			if _visible(dk.aim_point()):
+				return dk
+	return t3
+
+
+func _pick_target2() -> Node3D:
 	var best: EnemyBase = null
 	var best_d := INF
 	for n in get_tree().get_nodes_in_group("enemies"):
@@ -96,27 +116,23 @@ func _on_finished(stats: Dictionary) -> void:
 	print("STATS ", stats)
 	print("REEL LENGTH %.0f game seconds" % _t)
 	_check(stats.finished, "the reel reaches its end card")
-	_check(stats.took_shortcut == shortcut, "took the %s route" % ("shortcut" if shortcut else "long"))
-	_check(stats.townsfolk_total >= (9 if shortcut else 11), "townsfolk came out to be rescued (%d)" % stats.townsfolk_total)
-	_check(stats.townsfolk_saved >= stats.townsfolk_total / 2, "the bot saved most of them (%d of %d, %d lost, %d shot)" % [stats.townsfolk_saved, stats.townsfolk_total, stats.townsfolk_lost, stats.townsfolk_shot])
-	_check(stats.kills >= 20, "pods killed (%d)" % stats.kills)
-	_check(stats.impostors >= (2 if shortcut else 4), "pods disguised as townsfolk came out (%d, %d spotted)" % [stats.impostors, stats.pods_spotted])
+	_check(stats.townsfolk_total >= 7, "fairgoers came out to be rescued (%d)" % stats.townsfolk_total)
+	_check(stats.townsfolk_saved >= stats.townsfolk_total / 2, "the bot saved most of them (%d of %d)" % [stats.townsfolk_saved, stats.townsfolk_total])
+	_check(stats.kills >= 35, "pods killed (%d)" % stats.kills)
+	_check(_sentinel_seen and _sentinel_killed, "the robot guard rises out of the big top and goes down")
+	_check(_sentinel_armor_ok, "it went down to shots through the open visor")
+	print("globs spat %d, shot down %d" % [_globs_spawned, _globs_popped])
 	var said := "\n".join(reel.lines_said)
 	print(said)
-	_check(reel.lines_said[0].begins_with("GUS: Main Street"), "opens on Main Street")
-	_check(said.contains("NOT the townsfolk"), "Dr. Cross explains the rescue rule")
-	_check(said.contains("calm as Sunday"), "Dr. Cross explains how to spot a pod")
-	_check((reel.get_node("NeonSign") as NeonSign).fallen or said.contains("two chains"), "the neon sign is hinted or dropped")
-	if shortcut:
-		_check((reel.get_node("SiloGate") as SiloGate).open, "the padlock was shot and the gate swung open")
-		_check(said.contains("Shortcut it is"), "Gus takes the shortcut")
-		_check(not said.contains("depot"), "no depot beats on the shortcut")
-	else:
-		_check(said.contains("go 'round by the depot"), "Gus takes the long way")
-		_check(said.contains("midnight freight"), "depot ambush plays")
-	_check((reel.get_node("FairGlimpse") as FairGlimpse).played, "ending: the town walks off toward the mill")
+	_check(said.contains("They spit spores"), "Dr. Cross explains the spore pods")
+	_check(said.contains("left a guard behind"), "Dr. Cross names the robot")
+	_check(said.contains("Everyone else up there"), "the saucer leaves for home")
+	_check(said.contains("Mirrors!"), "the Hall of Mirrors plays")
+	_check(said.contains("into the coaster"), "everyone piles into the coaster")
+	_check((reel.get_node("ShootingGallery") as ShootingGallery).ducks_left < 12, "ducks got knocked down")
+	_check((reel.get_node("BigTop") as BigTop).played, "the big top's roof bursts off")
 	_check(reel.film.get_burn() > 0.95, "the night ends on static")
-	_check(reel.end_line.contains("COTTON MILL"), "end card teases Night 5")
+	_check(reel.end_line.contains("BUNKER"), "end card teases the bunker")
 	_end()
 
 

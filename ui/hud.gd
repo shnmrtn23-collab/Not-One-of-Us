@@ -146,6 +146,10 @@ func _build_line_box(root: Control) -> void:
 func show_line(speaker: String, text: String, seconds: float) -> void:
 	if _line_tween:
 		_line_tween.kill()
+	var save := get_node_or_null("/root/Save")
+	if save and not save.settings.get("subtitles", true):
+		_line_panel.visible = false
+		return
 	_line_speaker.text = speaker
 	_line_text.text = text
 	_line_text.visible_ratio = 0.0

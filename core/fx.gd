@@ -87,6 +87,9 @@ static func puff(world: Node, pos: Vector3, color: Color, radius := 1.5, seconds
 
 ## Shake the active camera. Strength is in meters of offset.
 static func shake(node: Node, strength := 0.25, seconds := 0.35) -> void:
+	var save := node.get_node_or_null("/root/Save") if node and node.is_inside_tree() else null
+	if save and not save.settings.get("shake", true):
+		return
 	var cam := node.get_viewport().get_camera_3d() if node and node.is_inside_tree() else null
 	if cam == null:
 		return

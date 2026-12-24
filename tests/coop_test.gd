@@ -17,7 +17,7 @@ var _done := false
 
 func _ready() -> void:
 	Engine.time_scale = TIME_SCALE
-	reel = preload("res://scenes/reel_01.tscn").instantiate()
+	reel = preload("res://scenes/night_02.tscn").instantiate()
 	reel.wait_for_phone = false
 	add_child(reel)
 	reel.reel_finished.connect(_on_finished)

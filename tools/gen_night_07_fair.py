@@ -1,4 +1,4 @@
-"""Generates scenes/reel_03.tscn: NIGHT 6 - THE COUNTY FAIR.
+"""Generates scenes/night_07.tscn: NIGHT 7 - THE COUNTY FAIR.
 Midway rescue, spore pods on the roofs, the shooting gallery, the Ferris wheel
 roll, the Hall of Mirrors, the Thunderbolt coaster, and the robot guard at the big top."""
 import math, sys
@@ -316,7 +316,7 @@ material = SubResource("Sawdust")
 size = Vector3(14, 0.03, 260)
 ''')
 o.append(PATH.res("Path"))
-o.append('[node name="Reel03" type="Node3D"]\nscript = ExtResource("1_dir")\nambience = "midway"\nnext_reel = "res://scenes/night_mothership.tscn"\nreel_title = "NIGHT 6: THE COUNTY FAIR"\nreel_subtitle = "THE GUARD IN THE BIG TOP"\nend_line = "END OF NIGHT 6 - NEXT: THE MOTHERSHIP"\n')
+o.append('[node name="Night07" type="Node3D"]\nscript = ExtResource("1_dir")\nambience = "midway"\nnext_reel = "res://scenes/night_08.tscn"\nreel_title = "NIGHT 7: THE COUNTY FAIR"\nreel_subtitle = "THE GUARD IN THE BIG TOP"\nend_line = "END OF NIGHT 7 - NEXT: THE BUNKER"\n')
 o.append('[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\nenvironment = SubResource("Env")\n')
 o.append('[node name="Moon" type="DirectionalLight3D" parent="."]\ntransform = %s\nlight_color = Color(0.7, 0.75, 1, 1)\nlight_energy = 0.6\nshadow_enabled = true\n' % moon_tf)
 o.append('[node name="Ground" type="MeshInstance3D" parent="."]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)\nmesh = SubResource("GroundMesh")\n')
