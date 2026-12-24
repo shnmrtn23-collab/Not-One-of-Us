@@ -12,6 +12,7 @@ var intro := ["DR. CROSS", "That one's calling the others! Silence it - shoot th
 var summon_scene: PackedScene = preload("res://enemies/grunt.tscn")
 var summon_height := 0.0
 var is_boss := false
+var summon_spread := 1.4
 var _sac: MeshInstance3D
 var _sac_mat: StandardMaterial3D
 var _petals: Array[MeshInstance3D] = []

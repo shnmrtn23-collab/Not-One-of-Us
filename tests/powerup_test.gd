@@ -61,6 +61,7 @@ func _ready() -> void:
 	m.fall_time = 0.3
 	await _secs(0.6)
 	_check(not is_instance_valid(m), "a missed crate falls out of view")
+	await _until(func() -> bool: return "Civil Defense" in " ".join(reel.lines_said), 25.0)
 	_check(reel.lines_said.size() > 0 and "Civil Defense" in " ".join(reel.lines_said), "Dr. Cross explains the first drop")
 
 	print("DONE failures=%d" % _failures)

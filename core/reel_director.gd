@@ -581,7 +581,8 @@ func _on_sentinel_summon(at: Vector3, count: int, boss: EnemyBase) -> void:
 		enemy.wave = boss.wave
 		enemy.target = camera
 		var s := -1.0 if i % 2 == 0 else 1.0
-		enemy.position = at + right * s * (3.5 + i * 0.8) + to_cam * (2.0 + i * 1.2)
+		var spread: float = boss.get("summon_spread") if boss.get("summon_spread") != null else 3.5
+		enemy.position = at + right * s * (spread + i * 0.6) + to_cam * (2.0 + i * 1.2)
 		enemy.position.y = boss.global_position.y + float(boss.get("summon_height") if boss.get("summon_height") != null else 0.0)
 		enemy.telegraph_time *= telegraph_scale
 		_assign_target(enemy, _pick_target())
@@ -660,7 +661,7 @@ func drop_supply(kind: int, side := 0.0) -> SupplyDrop:
 	d.collected.connect(_on_supply)
 	_drops_seen += 1
 	if _drops_seen == 1:
-		say("DR. CROSS", "I had Civil Defense drop supplies along the road - shoot the crates to grab 'em!", 0.0, true, false, 4.0)
+		say("DR. CROSS", "I had Civil Defense drop supplies along the road - shoot the crates to grab 'em!", 0.0, true, false, 14.0)
 	return d
 
 

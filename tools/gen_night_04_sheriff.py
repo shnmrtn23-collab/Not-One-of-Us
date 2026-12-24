@@ -49,6 +49,8 @@ r.sp(3, (-2, 0, -188), 7.0, impostor=True, outfit=4)
 r.sp(3, (1, 0, -190), 10.0, impostor=True, outfit=4)
 for (x, z, dl) in [(-6, -184, 3.0), (7, -192, 5.0), (-4, -194, 8.5)]:
     r.sp(3, (x, 0, z), dl)
+for (x, z, dl) in [(-3, -189, 1.0), (4, -190, 4.0)]:
+    r.sp(3, (x, 0, z), dl, "shield")
 
 # --- The sheriff's station and the jail. ----------------------------------
 ds = D(-5, -248)
@@ -77,13 +79,14 @@ r.ev(dd, "LOOK_AT", delay="41.0", look_target='NodePath("../../LookTargets/Tower
 for (x, z, dl) in [(-50, -332, 1.0), (-43, -334, 2.5), (-47, -338, 4.0), (-40, -331, 5.5), (-53, -336, 7.0), (-45, -330, 8.5)]:
     r.sp(5, (x, 0, z), dl)
 r.sp(5, (-46, 0, -340), 5.0, size=1.7)
+r.sp(5, (-44, 0, -336), 9.0, "splitter")
 # Sector B: across the field to the north.
 for (x, z, dl) in [(-58, -300, 11.0), (-60, -306, 12.5), (-57, -296, 14.0), (-61, -302, 15.5), (-56, -308, 17.0), (-59, -294, 18.5)]:
     r.sp(5, (x, 0, z), dl)
 # Sector C: from the parking lot behind the truck.
 for (x, z, dl) in [(-24, -314, 21.5), (-20, -318, 23.0), (-26, -320, 24.5), (-22, -310, 26.0), (-18, -316, 27.5)]:
     r.sp(5, (x, 0, z), dl)
-r.sp(5, (-23, 0, -322), 25.0, size=1.7)
+r.sp(5, (-23, 0, -322), 25.0, "splitter")
 r.look_reset(dd + 0.5)
 r.call(dd + 1, "Tower", "reply")
 r.ev(999, "END")

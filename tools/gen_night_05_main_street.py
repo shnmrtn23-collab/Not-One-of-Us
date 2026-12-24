@@ -179,8 +179,10 @@ for e in events:
 
 # ---- spawners -----------------------------------------------------------
 GRUNT = "5_grunt"; BURROW = "9_burrow"
+KINDS = {"dropper": "21_drop", "crow": "22_crow", "shield": "23_shield"}
 spawners = []  # dicts
 def SP(wave, pos, delay=0.0, kind=GRUNT, size=1.0, folk=False, chaser=None, gap=3.0, side=0.0, impostor=False):
+    kind = KINDS.get(kind, kind)
     spawners.append(dict(wave=wave, pos=R(pos), delay=delay, kind=kind, size=size, folk=folk or impostor, chaser=chaser, gap=gap, side=side, impostor=impostor))
 
 # W1: a handful on the street.
@@ -198,12 +200,14 @@ for i, dl in enumerate([0.0, 3.0, 6.0]):
     SP(2, (door[0] + (i - 1) * 0.6, 0, door[2] + (i - 1) * 0.8), dl, folk=True, chaser=GRUNT, gap=3.2, side=1.0 if i != 1 else -1.0)
 for (x, z, dl) in [(14, -80, 1.5), (13, -60, 4.0), (-6, -72, 5.5)]:
     SP(2, (x, 0, z), dl)
+SP(2, (4, 4.6, -78), 0.0, "dropper")
 # W3: cinema on the left; the truck creeps past.
 CINEMA_O = (-12.5, 0, -96)
 cdoor = (-6.2, 0, -96)
 for i, dl in enumerate([0.0, 2.2, 4.6]):
     SP(3, (cdoor[0], 0, cdoor[2] + i * 0.7), dl, folk=True, chaser=GRUNT if i != 1 else None, gap=3.0, side=-1.0)
 SP(3, (-8, 0, -104), 3.0)
+SP(3, (-4, 4.6, -100), 0.0, "dropper")
 SP(3, (cdoor[0] + 0.4, 0, cdoor[2] + 1.6), 6.0, impostor=True, side=-1.0)
 # W4: under the neon sign.
 SP(4, (0.5, 0, SIGN_Z - 4.0), 0.0, size=1.8)
@@ -222,6 +226,7 @@ for i, dl in enumerate([0.0, 0.8, 1.6, 2.8, 3.6, 4.8]):
 for i, dl in enumerate([2.0, 5.5]):
     SP(6, depot_local(-6 + i * 1.5, -4.5), dl, folk=True, chaser=GRUNT, gap=3.0)
 SP(6, depot_local(-3.0, -4.0), 4.0, impostor=True)
+SP(6, depot_local(4.0, -6.0), 2.5, "shield")
 crate_pos = depot_local(3.0, -2.5)
 # W7 (long): burrowers around the bend.
 for (dd, side) in [(-4, 4.0), (2, -4.2), (8, 4.3), (14, -4.0)]:
@@ -238,6 +243,8 @@ CHURCH_O = (0, 0, -403)
 for (x, z, dl) in [(4, -385, 0.0), (-4, -388, 0.6), (7, -391, 1.2), (-6, -393, 2.0), (2, -396, 2.8), (6, -386, 4.0), (-2, -390, 5.0)]:
     SP(9, (x, 0, z), dl)
 SP(9, (0, 0, -394), 1.5, size=1.6)
+for i in range(5):
+    SP(9, (-8 + i * 4, 5.0, -398), 3.0 + i * 0.5, "crow")
 for (x, z) in [(-3.5, -382), (4.0, -384)]:
     SP(9, (x, 0, z), 0.0, BURROW)
 for i, dl in enumerate([4.5, 7.0, 9.5]):
@@ -267,6 +274,8 @@ res = [
  ("Script", "res://scenery/silo.gd", "16_silo"), ("Script", "res://scenery/silo_gate.gd", "17_gate"),
  ("Script", "res://scenery/depot.gd", "18_depot"), ("Script", "res://scenery/church.gd", "19_church"),
  ("Script", "res://scenery/fair_glimpse.gd", "20_fair"),
+ ("PackedScene", "res://enemies/dropper.tscn", "21_drop"), ("PackedScene", "res://enemies/pod_crow.tscn", "22_crow"),
+ ("PackedScene", "res://enemies/shield_pod.tscn", "23_shield"),
 ]
 for t, p, i in res:
     o.append('[ext_resource type="%s" path="%s" id="%s"]' % (t, p, i))

@@ -169,7 +169,7 @@ CALL("Ending", D_END + 0.4, "BigTop", "ending")
 EV("EndOfReel", 999, "END")
 
 # ---- spawners -----------------------------------------------------------
-GRUNT = "5_grunt"; BURROW = "9_burrow"; SPIT = "21_spit"; SENTINEL = "22_sen"
+GRUNT = "5_grunt"; BURROW = "9_burrow"; SPIT = "21_spit"; SENTINEL = "22_sen"; CROW = "23_crow"; HOUND = "24_hound"; CALLER = "25_caller"
 spawners = []
 def SP(wave, pos, delay=0.0, kind=GRUNT, size=1.0, folk=False, chaser=None, gap=3.0, side=0.0, decoy=False, ram=False, impostor=False):
     spawners.append(dict(wave=wave, pos=R(pos), delay=delay, kind=kind, size=size, folk=folk or impostor, chaser=chaser, gap=gap, side=side, decoy=decoy, ram=ram, impostor=impostor))
@@ -184,19 +184,24 @@ SP(1, (1.0, 0, -34), 9.0, impostor=True)
 # W2: spitters on the booth roofs (rolling).
 for (x, z, dl) in [(-9, -84, 0.0), (9, -90, 1.0), (-9, -98, 2.0)]:
     SP(2, (x, 4.3, z), dl, SPIT)
-# W3: midway grunts.
+# W3: midway grunts, and a flock of crows off the string lights.
 for (x, z, dl) in [(-4, -100, 0.0), (4, -104, 0.8), (0, -110, 1.6)]:
     SP(3, (x, 0, z), dl)
+for i in range(5):
+    SP(3, (-6 + i * 3, 5.0, -118), 1.0 + i * 0.4, CROW)
 SP(3, (-2.5, 0, -114), 0.0, impostor=True)
 # W4: gallery. Weevils pop up around the booth; one spitter on the roof.
 for (x, z, dl) in [(5, -96, 0.5), (6, -112, 1.5), (-5, -108, 2.5), (3, -116, 4.0), (-4, -114, 5.5)]:
     SP(4, (x, 0, z), dl)
 SP(4, (11, 6.2, -104), 1.0, SPIT)
+SP(4, (6, 0, -106), 2.0, CALLER)
 # W5: the plaza swarm, on the wheel's line.
 for i in range(9):
     x = -10 + i * 2.6
     SP(5, (x, 0, WHEEL_Z + (i % 2) * 1.5), 0.3 * i)
 SP(5, (2, 0, WHEEL_Z - 1), 1.0, size=1.7)
+for (x, dl) in [(-12, 2.0), (12, 3.0), (-8, 4.5)]:
+    SP(5, (x, 0, WHEEL_Z + 4), dl, HOUND)
 SP(5, (-16, 3.2, WHEEL_Z - 6), 0.5, SPIT)
 SP(5, (16, 3.2, WHEEL_Z - 6), 1.5, SPIT)
 # W6: mirrors. 3 real, 7 reflections.
@@ -274,6 +279,7 @@ res = [
  ("Script", "res://scenery/coaster_track.gd", "16_track"), ("Script", "res://scenery/coaster_station.gd", "17_station"),
  ("Script", "res://scenery/big_top.gd", "18_bigtop"), ("Script", "res://scenery/fair_glimpse.gd", "19_glimpse"),
  ("Script", "res://scenery/street_lamp.gd", "20_lamp"), ("PackedScene", "res://enemies/spitter.tscn", "21_spit"), ("PackedScene", "res://enemies/sentinel.tscn", "22_sen"),
+ ("PackedScene", "res://enemies/pod_crow.tscn", "23_crow"), ("PackedScene", "res://enemies/pod_hound.tscn", "24_hound"), ("PackedScene", "res://enemies/caller.tscn", "25_caller"),
 ]
 for t, p, i in res:
     o.append('[ext_resource type="%s" path="%s" id="%s"]' % (t, p, i))
@@ -332,7 +338,7 @@ for e in events:
     o.append(s)
 o.append('[node name="Spawners" type="Node3D" parent="."]\n')
 for i, sp in enumerate(spawners):
-    nm = "Folk" if sp["folk"] else ("Decoy" if sp["decoy"] else ("Ram" if sp["ram"] else {"5_grunt": "Grunt", "9_burrow": "Burrower", "21_spit": "SporePod", "22_sen": "Sentinel"}[sp["kind"]]))
+    nm = "Folk" if sp["folk"] else ("Decoy" if sp["decoy"] else ("Ram" if sp["ram"] else {"5_grunt": "Grunt", "9_burrow": "Burrower", "21_spit": "SporePod", "22_sen": "Sentinel", "23_crow": "Crow", "24_hound": "Hound", "25_caller": "Caller"}[sp["kind"]]))
     s = '[node name="W%d_%s%d" type="Marker3D" parent="Spawners"]\ntransform = %s\nscript = ExtResource("4_sp")\nwave = %d\ndelay = %g\n' % (sp["wave"], nm, i, T(sp["pos"]), sp["wave"], sp["delay"])
     if sp["folk"]:
         s += 'townsfolk = true\n'

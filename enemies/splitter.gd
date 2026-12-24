@@ -8,6 +8,7 @@ var intro := ["DR. CROSS", "That bloated one's carrying more inside it! When it 
 var summon_scene: PackedScene = preload("res://enemies/pod_runt.tscn")
 var summon_height := 0.0
 var is_boss := false
+var summon_spread := 1.2
 var _belly_mat: StandardMaterial3D
 
 

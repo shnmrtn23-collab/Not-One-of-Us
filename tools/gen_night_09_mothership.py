@@ -7,7 +7,7 @@ import sys
 from reel_kit import *
 
 r = Reel("Night09", title="NIGHT 9: THE MOTHERSHIP", subtitle="THE LAST NIGHT",
-         end_line="THE END... ?", next_reel="", music="m_ship")
+         end_line="THE END... ?", next_reel="", music="m_ship", extra={"cross_on_radio": "false"})
 r.ground = dict(color=(0.24, 0.25, 0.22), size=(1600, 2200), center=(150, 0, -850))
 r.camera_far = 2600.0
 r.fog = 0.0035
@@ -94,7 +94,7 @@ r.stop(d7, 7, hold=3)
 r.say(d7, GUS, "Another one of them iron fellas!", 1.0, max_wait=5)
 r.sp(7, (0, F, -1542), 0.5, "sentinel")
 for (x, z, dl_) in [(-3, -1534, 2.0), (3, -1536, 3.5)]:
-    r.sp(7, (x, F, z), dl_)
+    r.sp(7, (x, F, z), dl_, "splitter")
 
 # --- The core chamber: the Overseer. -----------------------------------------
 d8 = D(0, 140, -1555)

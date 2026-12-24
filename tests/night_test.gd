@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(reel)
 	reel.reel_finished.connect(_on_finished)
 	get_tree().node_added.connect(func(n: Node) -> void:
-		if n is EnemyBase and n.has_signal("summon"):
+		if n is EnemyBase and n.has_signal("summon") and n.get("is_boss") != false:
 			_bosses_seen += 1
 			n.died.connect(func(_e: EnemyBase, _k: int, _w: bool) -> void: _bosses_killed += 1)
 		if n is SpitGlob:

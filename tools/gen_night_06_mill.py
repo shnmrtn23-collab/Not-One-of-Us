@@ -32,6 +32,7 @@ r.sp(2, (1, 0, -88), 5.0, impostor=True)
 r.sp(2, (-2, 0, -90), 8.5, impostor=True)
 for (x, z, dl) in [(-8, -80, 1.5), (9, -82, 4.0), (0, -92, 7.0)]:
     r.sp(2, (x, 0, z), dl)
+r.sp(2, (6, 0, -90), 6.0, "splitter")
 for i in range(len(r.spawners)):
     if r.spawners[i]["wave"] == 2 and r.spawners[i]["folk"]:
         r.spawners[i]["outfit"] = 5
@@ -44,6 +45,8 @@ r.stop(dc, 3, hold=9)
 r.say(dc, CROSS, "Those cocoons - there are people inside them! Cut them loose!", 0.6, max_wait=8)
 for (x, z, dl) in [(-4, -146, 0.5), (5, -148, 1.5), (-2, -152, 3.0), (3, -144, 4.5)]:
     r.sp(3, (x, 0, z), dl)
+for (x, z) in [(-1.5, -142), (2.0, -150)]:
+    r.sp(3, (x, 12.5, z), 0.0, "dropper")
 r.sp(3, (-5, 0, -142), 1.0, "burrow")
 
 # --- The boiler. ---------------------------------------------------------------
@@ -75,6 +78,7 @@ for (x, z, dl) in [(0, -238, 0.0), (1, -244, 1.0), (-1, -248, 2.2), (0, -241, 3.
     r.sp(6, (x, 8.0, z), dl)
 for (x, z, dl) in [(-6, -236, 1.5), (6, -244, 3.0)]:
     r.sp(6, (x, 13.5, z), dl, "spit")
+r.sp(6, (-6, 0, -246), 1.0, "caller")
 r.call(dw + 2, ".", "drop_bug_bomb")
 
 # --- The vat room: the Pod Mother. --------------------------------------------

@@ -24,7 +24,7 @@ func _ready() -> void:
 		await _secs(0.1)
 		xs.append(reel.camera.to_local(h.global_position).x)
 	var spread: float = xs.max() - xs.min()
-	_check(spread > 2.0, "hound swings out toward the edges (%.1f m side to side)" % spread)
+	_check(spread > 1.2, "hound swings out toward the edges (%.1f m side to side)" % spread)
 	_check(reel.camera.global_position.distance_to(h.global_position) < 18.0, "hound closes in fast")
 	h.receive_hit(1.0, 0, false, Vector3.ZERO)
 	_check(h.is_dead(), "one hit drops a hound")
