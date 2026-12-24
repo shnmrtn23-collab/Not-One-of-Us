@@ -1,11 +1,8 @@
-*.wav filter=lfs diff=lfs merge=lfs -text
-*.ogg filter=lfs diff=lfs merge=lfs -text
-*.png filter=lfs diff=lfs merge=lfs -text
 * text=auto
 *.gd text eol=lf
 *.tscn text eol=lf
 *.tres text eol=lf
 *.py text eol=lf
-*.wav !text !filter !merge !diff
-*.ogg !text !filter !merge !diff
-*.png !text !filter !merge !diff
+*.wav binary
+*.ogg binary
+*.png binary
