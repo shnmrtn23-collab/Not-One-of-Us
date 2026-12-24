@@ -66,43 +66,59 @@ func _draw_cover(pid: int, s: Dictionary, size: Vector2, safe: Vector2, two: boo
 	var fs := 34
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x := safe.x if pid == 0 else size.x - safe.x - w
-	var at := Vector2(x, size.y - safe.y - 54 - 26)
+	var at := Vector2(x, size.y - safe.y - 76 - 18)
 	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9, Color.BLACK)
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, hud.color_of(pid) if two else hud.INK)
 
 
 func _draw_hearts(pid: int, s: Dictionary, size: Vector2, safe: Vector2) -> void:
-	for i in s.max_hearts:
-		var x: float = safe.x + 30.0 + i * 64.0
-		if pid == 1:
-			x = size.x - safe.x - 30.0 - i * 64.0
-		_draw_heart(Vector2(x, safe.y + 34.0), 24.0, i < s.hearts, hud.color_of(pid))
+	# A clipping: "STILL STANDING" over a row of little survivors.
+	var n: int = s.max_hearts
+	var w := 26.0 + n * 34.0
+	var x0: float = safe.x if pid == 0 else size.x - safe.x - w
+	var r := Rect2(x0, safe.y, w, 74)
+	_paper(r, hud.color_of(pid))
+	var font: Font = Paper.font("bold")
+	draw_string(font, r.position + Vector2(12, 20), "STILL STANDING", HORIZONTAL_ALIGNMENT_LEFT, w - 16, 13, Paper.INK)
+	for i in n:
+		var c := r.position + Vector2(26 + i * 34, 50)
+		_draw_person(c, i < s.hearts)
 
 
-func _draw_heart(c: Vector2, r: float, full: bool, color: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 32:
-		var t := TAU * i / 32.0
-		# Classic parametric heart, flipped for screen space.
-		var x := 16.0 * pow(sin(t), 3)
-		var y := 13.0 * cos(t) - 5.0 * cos(2 * t) - 2.0 * cos(3 * t) - cos(4 * t)
-		pts.append(c + Vector2(x, -y) * (r / 16.0))
-	var outline := pts.duplicate()
-	outline.append(pts[0])
+func _draw_person(c: Vector2, full: bool) -> void:
+	var col := Paper.INK
 	if full:
-		draw_colored_polygon(pts, color)
-	draw_polyline(outline, Color.BLACK, 6.0, true)
-	draw_polyline(outline, hud.INK if full else Color(0.5, 0.5, 0.5), 3.0, true)
+		draw_circle(c + Vector2(0, -12), 6.0, col)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 18), c + Vector2(-9, 2), c + Vector2(-5, -4), c + Vector2(5, -4), c + Vector2(9, 2), c + Vector2(10, 18)]), col)
+	else:
+		draw_arc(c + Vector2(0, -12), 6.0, 0.0, TAU, 20, Paper.FADED, 1.5, true)
+		draw_polyline(PackedVector2Array([c + Vector2(-10, 18), c + Vector2(-9, 2), c + Vector2(-5, -4), c + Vector2(5, -4), c + Vector2(9, 2), c + Vector2(10, 18), c + Vector2(-10, 18)]), Paper.FADED, 1.5, true)
 
 
 func _draw_ammo(pid: int, s: Dictionary, size: Vector2, safe: Vector2) -> void:
-	var shell := Vector2(22, 54)
-	var gap := 12.0
+	# A clipping: "SHELLS IN THE GUN" over a row of cartridges, spent ones hollow.
+	var shell := Vector2(14, 34)
+	var gap := 8.0
+	var w: float = 24.0 + s.clip * (shell.x + gap)
+	w = maxf(w, 170.0)
+	var h := 76.0
+	var x0: float = safe.x if pid == 0 else size.x - safe.x - w
+	var r := Rect2(x0, size.y - safe.y - h, w, h)
+	_paper(r, hud.color_of(pid))
+	draw_string(Paper.font("bold"), r.position + Vector2(12, 20), "SHELLS IN THE GUN", HORIZONTAL_ALIGNMENT_LEFT, w - 16, 13, Paper.INK)
 	for i in s.clip:
-		var x: float = safe.x + i * (shell.x + gap)
-		if pid == 1:
-			x = size.x - safe.x - (i + 1) * (shell.x + gap)
-		var rect := Rect2(Vector2(x, size.y - safe.y - shell.y), shell)
+		var x: float = r.position.x + 12 + i * (shell.x + gap)
+		var rect := Rect2(Vector2(x, r.position.y + 30), shell)
 		var loaded: bool = i < s.ammo
-		draw_rect(rect.grow(3.0), Color.BLACK)
-		draw_rect(rect, Color(0.95, 0.75, 0.25) if loaded else Color(0.25, 0.25, 0.25))
+		if loaded:
+			draw_rect(Rect2(rect.position, Vector2(shell.x, 10)), Paper.RED)
+			draw_rect(Rect2(rect.position + Vector2(0, 10), Vector2(shell.x, shell.y - 10)), Paper.INK)
+		else:
+			draw_rect(rect, Paper.FADED, false, 1.5)
+
+
+## A scrap of newsprint with a thin stripe in the player's color on top.
+func _paper(r: Rect2, accent: Color) -> void:
+	draw_rect(Rect2(r.position + Vector2(0, 5), r.size), Color(0, 0, 0, 0.45))
+	draw_rect(r, Paper.PAPER)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), accent)

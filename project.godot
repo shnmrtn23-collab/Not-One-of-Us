@@ -32,6 +32,10 @@ window/stretch/mode="canvas_items"
 window/handheld/orientation=0
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://fonts/OldStandard-Bold.ttf"
+
 [rendering]
 
 renderer/rendering_method="forward_plus"

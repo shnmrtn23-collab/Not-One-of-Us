@@ -8,8 +8,8 @@ extends CanvasLayer
 signal done(initials: String)
 
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ.-"
-const INK := Color(0.96, 0.94, 0.86)
-const GOLD := Color(1.0, 0.85, 0.3)
+const INK := Paper.INK
+const GOLD := Paper.RED  # the letter being set
 
 var title := "NEW HIGH SCORE"
 var score := 0
@@ -29,17 +29,29 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
+	var sheet := PanelContainer.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_theme_stylebox_override("panel", Paper.panel(30.0))
+	sheet.anchor_left = 0.5
+	sheet.anchor_right = 0.5
+	sheet.anchor_top = 0.5
+	sheet.anchor_bottom = 0.5
+	sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	sheet.grow_vertical = Control.GROW_DIRECTION_BOTH
+	shade.add_child(sheet)
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 14)
-	shade.add_child(col)
-	var t := _label(52, GOLD)
+	col.add_theme_constant_override("separation", 10)
+	sheet.add_child(col)
+	col.add_child(Paper.label("The Cotton Hollow Gazette", 40, "mast"))
+	col.add_child(Paper.rule(true))
+	var t := _label(46, INK)
+	t.add_theme_font_override("font", Paper.font("head"))
 	t.text = title
 	col.add_child(t)
 	var s := _label(30, INK)
-	s.text = "%d POINTS  ·  YOUR INITIALS" % score
+	s.add_theme_font_override("font", Paper.font("italic"))
+	s.text = "%s points. Sign your name for the morning edition:" % Paper.commas(score)
 	col.add_child(s)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -53,6 +65,7 @@ func _ready() -> void:
 		var up := _label(40, INK)
 		up.text = "▲"
 		var ch := _label(110, INK)
+		ch.add_theme_font_override("font", Paper.font("head"))
 		var dn := _label(40, INK)
 		dn.text = "▼"
 		c.add_child(up)
@@ -61,11 +74,13 @@ func _ready() -> void:
 		_ups.append(up)
 		_chars.append(ch)
 		_downs.append(dn)
-	_done_label = _label(44, INK)
-	_done_label.text = "DONE"
+	_done_label = _label(36, INK)
+	_done_label.add_theme_font_override("font", Paper.font("head"))
+	_done_label.text = "SEND IT TO PRINT"
 	col.add_child(_done_label)
 	var h := _label(20, INK)
-	h.modulate.a = 0.6
+	h.modulate.a = 0.7
+	h.add_theme_font_size_override("font_size", 16)
 	h.text = "Point at the arrows and pull the trigger  ·  or type  ·  Enter / A when you're done"
 	col.add_child(h)
 	GunInput.fire_pressed.connect(_on_fire)
@@ -169,6 +184,4 @@ func _label(size: int, color: Color) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 10)
 	return l

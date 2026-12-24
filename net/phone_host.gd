@@ -399,8 +399,8 @@ func _build_overlay() -> void:
 	_qr_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_qr_box.visible = false
 	root.add_child(_qr_box)
-	var qlabel := _label(20)
-	qlabel.text = "ANY PHONE: SCAN TO JOIN"
+	var qlabel := _label(18)
+	qlabel.text = "SCAN TO JOIN"
 	_qr_box.add_child(qlabel)
 	_qr = TextureRect.new()
 	_qr.custom_minimum_size = Vector2(212, 212)
@@ -462,7 +462,10 @@ func local_ip() -> String:
 func _update_debug() -> void:
 	var web: Node = get_node_or_null("/root/WebHost")
 	var web_on: bool = web != null and web.listening
-	var want_qr: bool = web_on and connected_count() < MAX_PLAYERS and _jammed_player < 0 and show_join_hint and (connected_count() == 0 or get_tree().paused)
+	# On the title screen, or paused mid-night (so a friend can join without
+	# a big code sitting on the screen while you play).
+	var in_night: bool = get_tree().current_scene is ReelDirector and not get_tree().paused
+	var want_qr: bool = web_on and connected_count() < MAX_PLAYERS and _jammed_player < 0 and not in_night
 	_qr_box.visible = want_qr
 	if want_qr and _qr_url != web.url():
 		_qr_url = web.url()

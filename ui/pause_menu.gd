@@ -17,7 +17,9 @@ signal resumed
 var is_open := false
 var _screen := "main"
 var _items: Array = []
-var _labels: Array[Label] = []
+var _labels: Array[Control] = []  # one ruled box per row
+var _texts: Array[Label] = []
+var _deks: Array[Label] = []
 var _focus := 0
 var _box: VBoxContainer
 var _title: Label
@@ -35,22 +37,40 @@ func _ready() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shade.gui_input.connect(_on_gui_input)
 	add_child(_shade)
+	# An extra edition of the Gazette (ui/paper.gd).
+	var sheet := PanelContainer.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_theme_stylebox_override("panel", Paper.panel(30.0))
+	sheet.anchor_left = 0.5
+	sheet.anchor_right = 0.5
+	sheet.anchor_top = 0.5
+	sheet.anchor_bottom = 0.5
+	sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	sheet.grow_vertical = Control.GROW_DIRECTION_BOTH
+	sheet.custom_minimum_size = Vector2(760, 0)
+	_shade.add_child(sheet)
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 26)
-	_shade.add_child(col)
-	_title = _label(72)
-	_title.text = "- INTERMISSION -"
+	col.add_theme_constant_override("separation", 8)
+	sheet.add_child(col)
+	var dateline := HBoxContainer.new()
+	dateline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for t in ["VOL. LXII, NO. 214", "COTTON HOLLOW, GA., 1956", "EXTRA"]:
+		var d := Paper.label(t, 15, "bold")
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dateline.add_child(d)
+	col.add_child(dateline)
+	col.add_child(Paper.rule())
+	col.add_child(Paper.label("The Cotton Hollow Gazette", 52, "mast"))
+	col.add_child(Paper.rule(true))
+	_title = Paper.label("PRESSES STOPPED! NIGHT HALTED!", 34, "head")
 	col.add_child(_title)
+	col.add_child(Paper.rule())
 	_box = VBoxContainer.new()
-	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_theme_constant_override("separation", 6)
+	_box.add_theme_constant_override("separation", 8)
 	col.add_child(_box)
-	_hint = _label(22)
-	_hint.modulate.a = 0.6
+	_hint = Paper.label("", 16, "italic", Paper.FADED)
 	col.add_child(_hint)
 	visible = false
 	GunInput.paused_click.connect(_on_trigger)
@@ -177,9 +197,7 @@ func _on_trigger(player_id: int) -> void:
 
 func _item_at(p: Vector2) -> int:
 	for i in _labels.size():
-		var r := _labels[i].get_global_rect().grow_individual(0, 3, 0, 3)
-		r.position.x = 0.0
-		r.size.x = get_viewport().get_visible_rect().size.x  # whole row counts
+		var r := _labels[i].get_global_rect().grow(3.0)
 		if r.has_point(p):
 			return i
 	return -1
@@ -193,15 +211,15 @@ func _show(screen: String) -> void:
 	var arcade: bool = has_node("/root/Save") and not Save.arcade.is_empty()
 	match screen:
 		"main":
-			_title.text = "- INTERMISSION -"
-			_items.append({"text": "RESUME", "do": close})
+			_title.text = "PRESSES STOPPED! NIGHT HALTED!"
+			_items.append({"text": "RESUME", "dek": "Truck rolls on; townsfolk urged to stay indoors", "do": close})
 			if not arcade:
-				_items.append({"text": "RESTART NIGHT", "do": _restart})
-			_items.append({"text": "SETTINGS", "do": func() -> void: _show("settings")})
-			_items.append({"text": "QUIT TO TITLE", "do": _quit})
-			_hint.text = "Esc / Start to resume"
+				_items.append({"text": "RESTART NIGHT", "dek": "Gus vows to \"do it right this time\"", "do": _restart})
+			_items.append({"text": "SETTINGS", "dek": "Volume, subtitles, aim: full details inside", "do": func() -> void: _show("settings")})
+			_items.append({"text": "QUIT TO TITLE", "dek": "Picture show lets out early; patrons sent home", "do": _quit})
+			_hint.text = "Esc / Start to resume  ·  point and pull the trigger to choose"
 		"settings":
-			_title.text = "- SETTINGS -"
+			_title.text = "SETTINGS: THE FULL DETAILS"
 			for key in ["master", "music", "voice", "effects", "ambience"]:
 				_items.append({"key": key})
 			_items.append({"key": "subtitles"})
@@ -212,10 +230,24 @@ func _show(screen: String) -> void:
 	for l in _labels:
 		l.queue_free()
 	_labels.clear()
+	_texts.clear()
+	_deks.clear()
 	for it in _items:
-		var l := _label(44 if screen == "main" else 32)
-		_box.add_child(l)
-		_labels.append(l)
+		var row := PanelContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rc := VBoxContainer.new()
+		rc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rc.add_theme_constant_override("separation", -2)
+		row.add_child(rc)
+		var t := Paper.label("", 30 if screen == "main" else 22, "head" if screen == "main" else "bold", Paper.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		rc.add_child(t)
+		var d := Paper.label(it.get("dek", ""), 15, "italic", Paper.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		d.visible = it.has("dek")
+		rc.add_child(d)
+		_box.add_child(row)
+		_labels.append(row)
+		_texts.append(t)
+		_deks.append(d)
 	_focus = 0
 	_refresh()
 
@@ -223,9 +255,12 @@ func _show(screen: String) -> void:
 func _refresh() -> void:
 	for i in _items.size():
 		var it: Dictionary = _items[i]
-		var txt: String = setting_text(it.key) if it.has("key") else it.text
-		_labels[i].text = ("> %s <" % txt) if i == _focus else txt
-		_labels[i].modulate = Color(TEAL, 1.0) if i == _focus else Color(1, 1, 1, 0.85)
+		var on := i == _focus
+		_texts[i].text = setting_text(it.key) if it.has("key") else it.text
+		var ink := Paper.PAPER if on else Paper.INK
+		_texts[i].add_theme_color_override("font_color", ink)
+		_deks[i].add_theme_color_override("font_color", ink)
+		_labels[i].add_theme_stylebox_override("panel", Paper.ruled(on, 8.0))
 
 
 func _move(dir: int) -> void:

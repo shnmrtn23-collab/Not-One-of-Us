@@ -31,6 +31,7 @@ var _screen := "main"
 var _items: Array[Dictionary] = []
 var _item_labels: Array[Label] = []
 var _menu_box: VBoxContainer
+var _sheet: PanelContainer
 var _cursors: Array[Label] = []
 var _focus := 0
 var _reset_armed := 0.0
@@ -101,7 +102,7 @@ func _update_slots() -> void:
 		var ph := PhoneHost.get_phone(pid)
 		var l := _slots[pid]
 		if ph.is_empty() or not ph.connected:
-			l.text = "PLAYER %d   open Saucer Remote to join" % (pid + 1) if pid == 0 else "PLAYER 2   join any time for co-op"
+			l.text = "PLAYER %d   open Saucer Remote or scan the code to join" % (pid + 1) if pid == 0 else "PLAYER 2   join any time for co-op"
 			l.modulate.a = 0.6
 		elif not ph.calibrated:
 			l.text = "PLAYER %d   point at the screen and pull the trigger" % (pid + 1)
@@ -229,9 +230,9 @@ func _rebuild_menu() -> void:
 	for l in _item_labels:
 		l.queue_free()
 	_item_labels.clear()
-	var size := 44 if _screen == "main" else (28 if _items.size() > 9 else 34)
+	var size := 34 if _screen == "main" else (21 if _items.size() > 9 else 26)
 	for it in _items:
-		var l := _ui_label(size)
+		var l := Paper.label("", size, "head" if _screen == "main" else "bold")
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_menu_box.add_child(l)
 		_item_labels.append(l)
@@ -254,9 +255,14 @@ func _refresh_menu() -> void:
 		if it.has("key"):
 			txt = _setting_text(it.key)
 		var l := _item_labels[i]
-		l.text = ("> %s <" % txt) if i == _focus else txt
+		l.text = txt
 		var dim: bool = it.get("dim", false)
-		l.modulate = Color(NEON_TEAL, 1.0) if i == _focus else Color(1, 1, 1, 0.4 if dim else 0.85)
+		var on := i == _focus
+		l.add_theme_color_override("font_color", Paper.PAPER if on else (Paper.FADED if dim else Paper.INK))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Paper.INK if on else Color(0, 0, 0, 0)
+		sb.set_content_margin_all(2)
+		l.add_theme_stylebox_override("normal", sb)
 
 
 func _setting_text(key: String) -> String:
@@ -548,6 +554,7 @@ func _build_ui() -> void:
 
 	_prompt = _ui_label(54)
 	var title := _ui_label(150)
+	title.add_theme_font_override("font", Paper.font("head"))
 	title.text = "NOT ONE OF US"
 	title.anchor_left = 0.0
 	title.anchor_right = 1.0
@@ -556,7 +563,8 @@ func _build_ui() -> void:
 	title.add_theme_constant_override("outline_size", 18)
 	root.add_child(title)
 	var sub := _ui_label(40)
-	sub.text = "COTTON HOLLOW, GEORGIA  ·  1956"
+	sub.add_theme_font_override("font", Paper.font("italic"))
+	sub.text = "Cotton Hollow, Georgia  ·  1956"
 	sub.modulate.a = 0.85
 	sub.anchor_left = 0.0
 	sub.anchor_right = 1.0
@@ -566,22 +574,33 @@ func _build_ui() -> void:
 	_prompt.text = ""
 	_prompt.visible = false
 	root.add_child(_prompt)
+	# The menu is the front page of the Gazette (ui/paper.gd).
+	_sheet = PanelContainer.new()
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.add_theme_stylebox_override("panel", Paper.panel(22.0))
+	_sheet.anchor_left = 0.5
+	_sheet.anchor_right = 0.5
+	_sheet.anchor_top = 0.615
+	_sheet.anchor_bottom = 0.615
+	_sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_sheet.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_sheet.custom_minimum_size = Vector2(980, 0)
+	root.add_child(_sheet)
+	var sheet_col := VBoxContainer.new()
+	sheet_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet_col.add_theme_constant_override("separation", 4)
+	_sheet.add_child(sheet_col)
+	sheet_col.add_child(Paper.label("The Cotton Hollow Gazette", 34, "mast"))
+	sheet_col.add_child(Paper.rule(true))
 	_menu_box = VBoxContainer.new()
-	_menu_box.anchor_left = 0.1
-	_menu_box.anchor_right = 0.9
-	_menu_box.anchor_top = 0.53
-	_menu_box.anchor_bottom = 0.82
 	_menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu_box.add_theme_constant_override("separation", 2)
 	_menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_menu_box)
-	_hint_label = _ui_label(22)
-	_hint_label.modulate.a = 0.55
-	_hint_label.anchor_left = 0.05
-	_hint_label.anchor_right = 0.95
-	_hint_label.anchor_top = 0.49
-	_hint_label.anchor_bottom = 0.53
-	root.add_child(_hint_label)
+	sheet_col.add_child(_menu_box)
+	sheet_col.add_child(Paper.rule())
+	_hint_label = Paper.label("", 16, "italic", Paper.FADED)
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sheet_col.add_child(_hint_label)
 
 	for pid in 2:
 		var l := _ui_label(30)
@@ -594,7 +613,7 @@ func _build_ui() -> void:
 		_slots.append(l)
 
 	var hint := _ui_label(22)
-	hint.text = "No phone? Click to play with the mouse.   ·   This PC: %s" % PhoneHost.pc_address()
+	hint.text = "No phone? Click to play with the mouse, or use a gamepad.   ·   This PC: %s" % PhoneHost.pc_address()
 	hint.modulate.a = 0.5
 	hint.anchor_left = 0.05
 	hint.anchor_right = 0.95

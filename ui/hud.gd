@@ -16,6 +16,9 @@ var _draw_layer: Control
 var _score_label: Label
 var _banner_label: Label
 var _center_label: Label
+var _card: PanelContainer
+var _score_clip: PanelContainer
+var _banner_clip: PanelContainer
 var _sub_label: Label
 var _reload_labels: Array[Label] = []
 var _out_labels: Array[Label] = []
@@ -54,41 +57,61 @@ func _ready() -> void:
 	_draw_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_draw_layer)
 
-	_score_label = _make_label(44, HORIZONTAL_ALIGNMENT_CENTER)
-	_score_label.anchor_left = 0.3
-	_score_label.anchor_right = 0.7
-	_score_label.anchor_top = SAFE
-	_score_label.anchor_bottom = SAFE + 0.08
-	_banner_label = _make_label(34, HORIZONTAL_ALIGNMENT_CENTER)
-	_banner_label.anchor_left = 0.25
-	_banner_label.anchor_right = 0.75
-	_banner_label.anchor_top = SAFE + 0.075
-	_banner_label.anchor_bottom = SAFE + 0.14
-	_banner_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-	_banner_label.visible = false
-	root.add_child(_score_label)
-	root.add_child(_banner_label)
+	# The score: a clipping from the late edition, top centre.
+	var score_col := VBoxContainer.new()
+	score_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	score_col.add_theme_constant_override("separation", -4)
+	score_col.add_child(Paper.label("LATE EDITION  ·  FIVE CENTS", 15, "bold", Paper.INK))
+	_score_label = Paper.label("", 40, "head", Paper.INK)
+	score_col.add_child(_score_label)
+	_score_clip = Paper.clipping(score_col, 1.2, 8.0)
+	_score_clip.anchor_left = 0.5
+	_score_clip.anchor_right = 0.5
+	_score_clip.anchor_top = SAFE
+	_score_clip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	root.add_child(_score_clip)
+	_banner_label = Paper.label("", 26, "italic", Paper.INK)
+	_banner_clip = Paper.clipping(_banner_label, -1.0, 6.0)
+	_banner_clip.anchor_left = 0.5
+	_banner_clip.anchor_right = 0.5
+	_banner_clip.anchor_top = SAFE + 0.105
+	_banner_clip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner_clip.visible = false
+	root.add_child(_banner_clip)
 
-	_center_label = _make_label(84, HORIZONTAL_ALIGNMENT_CENTER)
-	_center_label.anchor_left = SAFE
-	_center_label.anchor_right = 1.0 - SAFE
-	_center_label.anchor_top = 0.26
-	_center_label.anchor_bottom = 0.46
-	_center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Headlines and results: a front page in the middle of the screen.
+	_card = PanelContainer.new()
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_theme_stylebox_override("panel", Paper.panel(26.0))
+	_card.anchor_left = 0.5
+	_card.anchor_right = 0.5
+	_card.anchor_top = 0.45
+	_card.anchor_bottom = 0.45
+	_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_card.visible = false
+	root.add_child(_card)
+	var card_col := VBoxContainer.new()
+	card_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_col.add_theme_constant_override("separation", 8)
+	_card.add_child(card_col)
+	var mast := Paper.label("The Cotton Hollow Gazette", 30, "mast", Paper.INK)
+	card_col.add_child(mast)
+	card_col.add_child(Paper.rule(true))
+	_center_label = Paper.label("", 64, "head", Paper.INK)
 	_center_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(_center_label)
-
-	_sub_label = _make_label(38, HORIZONTAL_ALIGNMENT_CENTER)
-	_sub_label.anchor_left = SAFE
-	_sub_label.anchor_right = 1.0 - SAFE
-	_sub_label.anchor_top = 0.46
-	_sub_label.anchor_bottom = 0.78
+	_center_label.custom_minimum_size = Vector2(900, 0)
+	card_col.add_child(_center_label)
+	card_col.add_child(Paper.rule())
+	_sub_label = Paper.label("", 28, "body", Paper.INK)
 	_sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(_sub_label)
+	_sub_label.custom_minimum_size = Vector2(900, 0)
+	card_col.add_child(_sub_label)
 
 	for pid in MAX_PLAYERS:
 		var left := pid == 0
 		var r := _make_label(52, HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT)
+		r.add_theme_font_override("font", Paper.font("head"))
 		r.text = "RELOAD!"
 		r.add_theme_color_override("font_color", color_of(pid))
 		r.anchor_left = SAFE if left else 0.6
@@ -123,20 +146,16 @@ func _build_line_box(root: Control) -> void:
 	_line_panel.anchor_bottom = 0.68
 	_line_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_line_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.72)
-	sb.border_color = Color(0.96, 0.94, 0.86, 0.5)
-	sb.set_border_width_all(2)
-	sb.set_content_margin_all(16)
-	sb.set_corner_radius_all(4)
+	var sb := Paper.panel(16.0)
+	sb.border_color = Paper.INK
+	sb.border_width_top = 4
 	_line_panel.add_theme_stylebox_override("panel", sb)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line_panel.add_child(box)
-	_line_speaker = _make_label(26, HORIZONTAL_ALIGNMENT_LEFT)
-	_line_speaker.add_theme_color_override("font_color", Color(1.0, 0.82, 0.45))
+	_line_speaker = Paper.label("", 20, "bold", Paper.INK, HORIZONTAL_ALIGNMENT_LEFT)
 	box.add_child(_line_speaker)
-	_line_text = _make_label(36, HORIZONTAL_ALIGNMENT_LEFT)
+	_line_text = Paper.label("", 32, "italic", Paper.INK, HORIZONTAL_ALIGNMENT_LEFT)
 	_line_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_line_text)
 	_line_panel.visible = false
@@ -150,7 +169,7 @@ func show_line(speaker: String, text: String, seconds: float) -> void:
 	if save and not save.settings.get("subtitles", true):
 		_line_panel.visible = false
 		return
-	_line_speaker.text = speaker
+	_line_speaker.text = "%s SAID:" % speaker if speaker != "" else ""
 	_line_text.text = text
 	_line_text.visible_ratio = 0.0
 	_line_panel.modulate.a = 1.0
@@ -214,10 +233,11 @@ func set_ammo(pid: int, value: int, clip: int) -> void:
 func set_banner(text: String) -> void:
 	_banner_label.text = text
 	_banner_label.visible = text != ""
+	_banner_clip.visible = text != ""
 
 
 func set_score(value: int) -> void:
-	_score_label.text = "SCORE %06d" % value
+	_score_label.text = "%s PTS." % Paper.commas(value)
 
 
 func flash_reload(pid := 0) -> void:
@@ -247,14 +267,21 @@ func popup_score(text: String, screen_pos: Vector2, color := INK) -> void:
 func show_card(title: String, subtitle := "", hold := 2.5) -> void:
 	_center_label.text = title
 	_sub_label.text = subtitle
+	_sub_label.visible = subtitle != ""
 	_center_label.modulate.a = 1.0
 	_sub_label.modulate.a = 1.0
+	_card.modulate.a = 1.0
+	_card.visible = title != "" or subtitle != ""
+	_card.reset_size()
 	if _center_tween:
 		_center_tween.kill()
 	if hold > 0.0:
-		_center_tween = create_tween().set_parallel(true)
-		_center_tween.tween_property(_center_label, "modulate:a", 0.0, 0.6).set_delay(hold)
-		_center_tween.tween_property(_sub_label, "modulate:a", 0.0, 0.6).set_delay(hold)
+		_center_tween = create_tween()
+		_center_tween.tween_property(_card, "modulate:a", 0.0, 0.6).set_delay(hold)
+		_center_tween.tween_callback(func() -> void:
+			_card.visible = false
+			_center_label.modulate.a = 0.0
+			_sub_label.modulate.a = 0.0)
 
 
 func hide_card() -> void:
@@ -262,6 +289,7 @@ func hide_card() -> void:
 		_center_tween.kill()
 	_center_label.text = ""
 	_sub_label.text = ""
+	_card.visible = false
 
 
 func _make_label(font_size: int, align: HorizontalAlignment) -> Label:
