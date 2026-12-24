@@ -149,7 +149,7 @@ func _show_screen(screen: String) -> void:
 					_start(Save.night_path(1))})
 			_items.append({"text": "NIGHT SELECT", "do": func() -> void: _show_screen("nights")})
 			_items.append({"text": "SETTINGS", "do": func() -> void: _show_screen("settings")})
-			_items.append({"text": "EXTRAS - THE COTTON HOLLOW GAZETTE", "do": func() -> void: _show_screen("gazette")})
+			_items.append({"text": "EXTRAS - GAZETTE, KEEPSAKES, HIGH SCORES", "do": func() -> void: _show_screen("extras")})
 		"nights":
 			for n in range(1, Save.NIGHTS.size() + 1):
 				var open: bool = n <= Save.unlocked
@@ -157,6 +157,13 @@ func _show_screen(screen: String) -> void:
 				var tail := ""
 				if not b.is_empty():
 					tail = "   %s  %d" % ["*".repeat(int(b.stars)) + "-".repeat(4 - int(b.stars)), int(b.score)]
+				if open:
+					if (Save.extras.ribbons as Array).has(n):
+						tail += "  RIBBON"
+					if (Save.extras.keepsakes as Array).has(n):
+						tail += "  KEEPSAKE"
+					if n == 5:
+						tail += "  ROUTES %d/2" % (Save.extras.routes.get(5, []) as Array).size()
 				var nn := n
 				_items.append({"text": ("%d  %s%s" % [n, Save.night_name(n), tail]) if open else "%d  - - -" % n,
 					"do": (func() -> void: _start(Save.night_path(nn))) if open else Callable(), "dim": not open})
@@ -168,7 +175,42 @@ func _show_screen(screen: String) -> void:
 				var page := Story.gazette_page(n, (Save.story.get("endings", []) as Array).has("dawn"))
 				_items.append({"text": ("%d  %s" % [n, page[1]]) if open else "%d  - earn silver on Night %d -" % [n, n],
 					"do": (func() -> void: GazetteScene.open(nn)) if open else Callable(), "dim": not open})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("extras")})
+		"extras":
+			_items.append({"text": "THE COTTON HOLLOW GAZETTE", "do": func() -> void: _show_screen("gazette")})
+			_items.append({"text": "JUNE'S KEEPSAKES   %d OF 9" % (Save.extras.keepsakes as Array).size(), "do": func() -> void: _show_screen("keepsakes")})
+			_items.append({"text": "CHALLENGES   %d OF 9 RIBBONS" % (Save.extras.ribbons as Array).size(), "do": func() -> void: _show_screen("challenges")})
+			_items.append({"text": "MODIFIERS", "do": func() -> void: _show_screen("mods")})
+			_items.append({"text": "HIGH SCORES", "do": func() -> void: _show_screen("scores")})
 			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
+		"keepsakes":
+			for n in range(1, 10):
+				var got: bool = (Save.extras.keepsakes as Array).has(n)
+				_items.append({"text": ("%d  %s" % [n, Replay.KEEPSAKES[n][2]]) if got else "%d  - somewhere along Night %d -" % [n, n], "dim": not got})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("extras")})
+		"challenges":
+			for n in range(1, 10):
+				var c := Replay.challenge(n)
+				var got: bool = (Save.extras.ribbons as Array).has(n)
+				_items.append({"text": "%d  %s  -  %s%s" % [n, c[0], c[1], "   RIBBON" if got else ""], "dim": not got})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("extras")})
+		"mods":
+			for id in Replay.MOD_ORDER:
+				var m: Array = Replay.MODS[id]
+				var open := Replay.mod_unlocked(id)
+				var mid: String = id
+				var text := ("%s  %s  -  %s" % [m[0], "ON" if Replay.mod_on(id) else "OFF", m[1]]) if open else "%s  - locked: %s -" % [m[0], m[2].to_lower()]
+				_items.append({"text": text, "dim": not open, "do": (func() -> void:
+					Replay.toggle_mod(mid)
+					_show_screen("mods")) if open else Callable()})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("extras")})
+		"scores":
+			for n in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
+				var t := Replay.table(n)
+				var name := "ARCADE" if n == 0 else "NIGHT %d" % n
+				var row := "   ".join(t.slice(0, 3).map(func(e: Dictionary) -> String: return "%s %d" % [e.i, int(e.s)]))
+				_items.append({"text": "%s   %s" % [name, row if row != "" else "- no scores yet -"], "dim": t.is_empty()})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("extras")})
 		"settings":
 			for key in ["master", "music", "voice", "effects", "ambience"]:
 				var k: String = key
@@ -187,7 +229,7 @@ func _rebuild_menu() -> void:
 	for l in _item_labels:
 		l.queue_free()
 	_item_labels.clear()
-	var size := 44 if _screen == "main" else 34
+	var size := 44 if _screen == "main" else (28 if _items.size() > 9 else 34)
 	for it in _items:
 		var l := _ui_label(size)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -197,6 +239,11 @@ func _rebuild_menu() -> void:
 	_hint_label.text = {"main": "Point and pull the trigger  ·  or click  ·  arrow keys + Enter",
 		"nights": "Nights you've reached are open  ·  best score shown",
 		"gazette": "A silver or gold medal on a night prints its front page",
+		"extras": "Things to come back for",
+		"keepsakes": "One of June's things is hidden beside the road each night - shoot it to pick it up",
+		"challenges": "Beat a night's challenge for its ribbon",
+		"mods": "Switch modifiers on for your next nights  ·  high scores remember which were on",
+		"scores": "Top three on each night  ·  beat one to put your initials up",
 		"settings": "Pull the trigger on a setting to change it  ·  Left/Right arrows step back and forth"}[_screen]
 
 

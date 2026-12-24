@@ -99,6 +99,12 @@ var _all_events: Array[RailEvent] = []
 ## Set when someone opens the shortcut (e.g. shoots the silo padlock).
 var shortcut_open := false
 var took_shortcut := false
+## Points multiplier (the ONE HEART modifier doubles them).
+var score_mult := 1.0
+## True while the high-score initials are being typed: the trigger spells.
+var _entering_initials := false
+## Tonight's hidden keepsake (core/replay.gd), if it hasn't been found yet.
+var keepsake: Keepsake
 var branch_decided := false
 ## Townsfolk to rescue: totals for the end card.
 var townsfolk_total := 0
@@ -165,9 +171,11 @@ func _ready() -> void:
 			save.story["cross"] = ""
 		elif night() == 9:
 			save.story["june"] = ""
+	Replay.apply_mods(self)  # before hearts are handed out
 	film = preload("res://ui/film_layer.gd").new()
 	film.name = "Film"
 	add_child(film)
+	Replay.apply_film(self)
 	Sfx.set_projector(true)
 	for crate in find_children("*", "DynamiteCrate", true, false):
 		(crate as DynamiteCrate).exploded.connect(_on_dynamite.bind(crate))
@@ -209,7 +217,7 @@ func _ready() -> void:
 
 	GunInput.fire_pressed.connect(_on_any_fire)
 	GunInput.reload_pressed.connect(func(_pid: int) -> void:
-		if _finished and next_reel != "" and not _arcade_running:
+		if _finished and next_reel != "" and not _arcade_running and not _entering_initials:
 			skip_wait_once = true
 			get_tree().reload_current_scene())
 	GunInput.ducking_changed.connect(_on_ducking_changed)
@@ -226,6 +234,8 @@ func _ready() -> void:
 			events.append(n)
 	_all_events = events
 	runner.setup(events.filter(func(ev: RailEvent) -> bool: return ev.route != RailEvent.Route.SHORT))
+	Replay.shuffle_pods(self)  # who's a pod changes every run
+	keepsake = Replay.place_keepsake(self)
 
 	# A second phone that's already in (e.g. "watch again") rejoins at once.
 	for pid in range(1, MAX_PLAYERS):
@@ -986,7 +996,7 @@ func _on_enemy_died(enemy: EnemyBase, killer_id: int, weak_spot: bool) -> void:
 	PhoneHost.notify(killer_id, SaucerProto.Ev.BULLSEYE if weak_spot else SaucerProto.Ev.KILL)
 	if weak_spot:
 		Fx.slowmo(self, 0.35, 0.07)  # a tiny hit-stop sells the bullseye
-	var points := int(enemy.score_value * (weak_spot_bonus if weak_spot else 1.0))
+	var points := int(enemy.score_value * (weak_spot_bonus if weak_spot else 1.0) * score_mult)
 	score += points
 	hud.set_score(score)
 	if not camera.is_position_behind(enemy.global_position):
@@ -1103,6 +1113,8 @@ func _check_all_out() -> void:
 
 
 func _on_any_fire(pid: int) -> void:
+	if _entering_initials:
+		return
 	if _finished:
 		skip_wait_once = true  # same players, straight back in
 		if _arcade_running and _arcade_final:
@@ -1374,6 +1386,8 @@ func _finish() -> void:
 			lines += "  ·  shot by mistake %d" % stats.townsfolk_shot
 	if _impostors > 0:
 		lines += "\nPods spotted in a crowd %d of %d" % [pods_spotted, _impostors]
+	if has_node("/root/Save") and scene_file_path != "":
+		lines += Replay.finish(self, stats)
 	hud.hide_line()
 	if _arcade_running:
 		var res: Dictionary = Save.arcade_night_done(scene_file_path, score, stats.stars)
@@ -1385,6 +1399,7 @@ func _finish() -> void:
 			hud.show_card("ARCADE COMPLETE%s" % ("  -  NEW BEST!" if res.new_best else ""),
 				"Final score %d   ·   Gold %d  ·  Silver %d  ·  Bronze %d\n%s\nBest run %d\nPull the trigger for the title" % [
 					score, m.count("GOLD"), m.count("SILVER"), m.count("BRONZE"), row, int(Save.arcade_best.score)], 0.0)
+			_maybe_high_score(0)
 		else:
 			hud.show_card("NIGHT SURVIVED  -  %s" % medal, lines + "\nArcade score %d   ·   Night %d of %d done\nPull the trigger for the next night  ·  Esc ends the run" % [score, Save.night_number(scene_file_path), Save.NIGHTS.size()], 0.0)
 		reel_finished.emit(stats)
@@ -1393,12 +1408,45 @@ func _finish() -> void:
 		for g in guns:
 			g.enabled = false
 		return
-	hud.show_card("NIGHT SURVIVED  %s" % stars, ("%s\n" % end_line if end_line != "" else "") + lines + ("\nPull the trigger for the next night  ·  Reload to play it again  ·  Esc for the title" if next_reel != "" else "\nPull the trigger to play it again  ·  Esc for the title"), 0.0)
+	hud.show_card("NIGHT SURVIVED  %s" % stars, ("%s\n" % end_line if end_line != "" else "") + lines + ("\nPull the trigger for the next night  ·  Reload to play it again  ·  Esc for the menu" if next_reel != "" else "\nPull the trigger to play it again  ·  Esc for the menu"), 0.0)
+	if has_node("/root/Save") and scene_file_path != "":
+		_maybe_high_score(Save.night_number(scene_file_path))
 	reel_finished.emit(stats)
 	PhoneHost.notify_all(SaucerProto.Ev.REEL_END)
 	await get_tree().create_timer(0.8).timeout
 	for g in guns:
 		g.enabled = false
+
+
+## A score that makes the table: the initials box comes up over the card.
+func _maybe_high_score(table: int) -> void:
+	if not Replay.qualifies(table, score):
+		return
+	_entering_initials = true
+	var box := InitialsEntry.new()
+	box.title = "NEW HIGH SCORE  -  %s" % ("ARCADE" if table == 0 else "NIGHT %d" % table)
+	box.score = score
+	add_child(box)
+	var initials: String = await box.done
+	var place := Replay.add_score(table, initials, score)
+	box.queue_free()
+	await get_tree().process_frame  # the trigger that finished it doesn't also leave
+	_entering_initials = false
+	if place > 0:
+		hud.popup_score("#%d ON THE BOARD - %s" % [place, initials], get_viewport().get_visible_rect().size * Vector2(0.5, 0.25), Color(1.0, 0.85, 0.3))
+
+
+## June's keepsake, found: a bonus, a word from Gus.
+func on_keepsake_found(k: Keepsake, by: int) -> void:
+	score += 1000
+	hud.set_score(score)
+	if not camera.is_position_behind(k.global_position):
+		hud.popup_score("FOUND! +1000", camera.unproject_position(k.global_position + Vector3(0, 1.2, 0)), Color(1.0, 0.85, 0.3))
+	Sfx.play("bell", -4.0)
+	say("GUS", "That's %s! She came this way... Hold on, June." % k.title.replace("June's", "her"), 0.0, false, false, 6.0)
+	var n := (Save.extras.keepsakes as Array).size()
+	hud.set_banner("JUNE'S KEEPSAKES  %d OF 9" % n)
+	get_tree().create_timer(3.0, false).timeout.connect(func() -> void: hud.set_banner(""))
 
 
 ## One to four stars from team accuracy and how many hearts were lost.

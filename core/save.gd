@@ -40,6 +40,19 @@ var arcade_best := {"score": 0, "medals": []}
 ## hollis), which Dr. Cross you let in ("real"/"copy") and which June you
 ## freed. Endings seen are kept for the Gazette.
 var story := {"faces": {}, "cross": "", "june": "", "endings": []}
+## Replay extras (core/replay.gd): June's keepsakes found, challenge ribbons,
+## Night 5's routes driven, modifiers switched on, and the high-score tables.
+var extras := _fresh_extras()
+
+
+static func _fresh_extras() -> Dictionary:
+	return {"keepsakes": [], "ribbons": [], "routes": {}, "mods": [], "scores": {}}
+
+
+func find_keepsake(n: int) -> void:
+	if not (extras.keepsakes as Array).has(n):
+		extras.keepsakes.append(n)
+		save_file()
 ## Tests set this so they never read or write the player's real save.
 var persist := true
 
@@ -178,6 +191,7 @@ func reset_progress() -> void:
 	current = 1
 	best = {}
 	story = {"faces": {}, "cross": "", "june": "", "endings": []}
+	extras = _fresh_extras()
 	save_file()
 
 
@@ -232,6 +246,12 @@ func load_file() -> void:
 				story[k] = ""
 		if not story.has("endings"):
 			story["endings"] = []
+	var ex = cf.get_value("extras", "state", {})
+	extras = _fresh_extras()
+	if ex is Dictionary:
+		for k in extras:
+			if ex.has(k) and typeof(ex[k]) == typeof(extras[k]):
+				extras[k] = ex[k]
 	var ab = cf.get_value("arcade", "best", arcade_best)
 	if ab is Dictionary and ab.has("score"):
 		arcade_best = ab
@@ -246,6 +266,7 @@ func save_file() -> void:
 	cf.set_value("progress", "best", best)
 	cf.set_value("arcade", "best", arcade_best)
 	cf.set_value("story", "state", story)
+	cf.set_value("extras", "state", extras)
 	for k in settings:
 		cf.set_value("settings", k, settings[k])
 	cf.save(PATH)

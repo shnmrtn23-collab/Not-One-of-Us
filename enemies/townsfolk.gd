@@ -62,6 +62,9 @@ var _shot_cd := 0.0
 var _mats: Array[StandardMaterial3D] = []
 var _eye_mat: StandardMaterial3D
 var _glint_in := 1.2
+## PARANOIA modifier (core/replay.gd): impostors throw a shadow, shed no
+## fluff and glint far less often.
+static var paranoia := false
 var _glint := 0.0
 var _head: Node3D
 var _shadow: MeshInstance3D
@@ -292,7 +295,7 @@ func _pose_calm(speed: float) -> void:
 	_glint_in -= dt
 	if _glint_in <= 0.0:
 		_glint = 0.35
-		_glint_in = randf_range(1.3, 2.2)
+		_glint_in = randf_range(1.3, 2.2) * (3.5 if paranoia else 1.0)
 	_glint = maxf(0.0, _glint - dt)
 	_eye_mat.emission_energy_multiplier = 9.0 * sin(PI * _glint / 0.35) if _glint > 0.0 else 0.0
 
@@ -421,7 +424,7 @@ func _build() -> void:
 		bun.height = 0.2
 		_mesh(_head, bun, Vector3(0, 0.26, 0.08), _mat(Color(0.3, 0.25, 0.2)))
 
-	if impostor:
+	if impostor and not paranoia:
 		# No shadow - not a real one, not a painted one.
 		for mi in find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
