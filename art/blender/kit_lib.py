@@ -33,6 +33,13 @@ COLORS = {
     "Canvas": (0.30, 0.30, 0.28),
     "K_Glass": (0.03, 0.04, 0.05), "K_Bulb": (1.0, 0.97, 0.85),
     "K_Dark": (0.06, 0.06, 0.06), "K_Hay": (0.80, 0.70, 0.42),
+    # Plants and ground (kit_plants.py). These are LINEAR values: glTF turns
+    # them into sRGB on import, so 0.03 shows as about 0.19 grey. Leaves
+    # dark, moss and cotton light, so a tree reads as a dark mass with a
+    # pale beard against the sky; grass sits just above the ground's grey.
+    "Leaf": (0.05, 0.062, 0.045), "Leaf2": (0.08, 0.095, 0.06), "Bark": (0.085, 0.07, 0.06),
+    "Moss": (0.36, 0.38, 0.33), "Grass": (0.085, 0.095, 0.06), "Kudzu": (0.06, 0.08, 0.048),
+    "Rock": (0.17, 0.165, 0.155), "Stalk": (0.2, 0.18, 0.11),
 }
 
 
@@ -125,6 +132,71 @@ def cyl(radius, height, pos, material, verts=12, rot=(0, 0, 0), name="cyl", beve
         m.segments = 1
         m.limit_method = "ANGLE"
         m.harden_normals = True
+    return ob
+
+
+def cone(r1, r2, height, pos, material, verts=8, rot=(0, 0, 0), name="cone"):
+    """A tapered cylinder standing on `pos` (its base), radius r1 at the
+    bottom and r2 at the top, turned by `rot` degrees (Godot x, y, z) about
+    its base - so a branch leans out from where it joins the trunk."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r1, radius2=max(r2, 0.001), depth=height)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, height / 2.0))
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = g2b(*pos)
+    rx, ry, rz = rot
+    ob.rotation_mode = "XZY"
+    ob.rotation_euler = (math.radians(rx), math.radians(-rz), math.radians(ry))
+    me.materials.append(mat(material))
+    return ob
+
+
+def blob(radius, pos, material, scale=(1, 1, 1), subdiv=1, jitter=0.18, seed=0, name="blob", flat_bottom=False):
+    """A lumpy low-poly ball (Godot-axes `scale`): canopies, shrubs, rocks,
+    kudzu. Faceted on purpose - flat faces catch the moonlight in clear
+    planes, which reads better in grey than smooth shading."""
+    import random
+    rnd = random.Random(seed)
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=radius)
+    sx, sy, sz = scale
+    for v in bm.verts:
+        k = 1.0 + rnd.uniform(-jitter, jitter)
+        v.co.x *= k * sx
+        v.co.y *= k * sz
+        v.co.z *= k * sy
+        if flat_bottom and v.co.z < -radius * sy * 0.35:
+            v.co.z = -radius * sy * 0.35
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = g2b(*pos)
+    me.materials.append(mat(material))
+    return ob
+
+
+def blade(width, height, pos, material, lean=(0, 0, 0), name="blade"):
+    """One flat two-sided triangle standing on `pos`: grass, corn leaves, reeds."""
+    me = bpy.data.meshes.new(name)
+    w = width / 2.0
+    pts = [(-w, 0, 0), (w, 0, 0), (0, height, 0)]
+    me.from_pydata([g2b(*p) for p in pts], [], [(0, 1, 2), (2, 1, 0)])
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = g2b(*pos)
+    rx, ry, rz = lean
+    ob.rotation_mode = "XZY"
+    ob.rotation_euler = (math.radians(rx), math.radians(-rz), math.radians(ry))
+    me.materials.append(mat(material))
     return ob
 
 

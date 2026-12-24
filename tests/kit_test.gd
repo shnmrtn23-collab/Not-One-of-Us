@@ -8,7 +8,10 @@ const PIECES := ["wall_siding", "wall_siding_window", "wall_siding_door", "wall_
 	"wall_brick_upper", "wall_storefront", "roof_gable", "roof_gable_end", "roof_flat",
 	"corner_post", "porch", "steps", "fence_picket", "fence_rail", "telephone_pole",
 	"street_lamp", "mailbox", "hydrant", "bench", "trash_can", "crate", "barrel",
-	"cotton_bale", "hay_bale", "sign_board"]
+	"cotton_bale", "hay_bale", "sign_board",
+	"pine_loblolly", "pine_young", "oak_moss", "magnolia", "pecan", "dead_tree",
+	"shrub", "hedge", "grass_tuft", "tall_grass", "cattail", "stump", "rock", "rock_big",
+	"cotton_plant", "corn_stalk", "kudzu_mound", "kudzu_figure", "kudzu_giant"]
 
 
 func _ready() -> void:

@@ -8,7 +8,7 @@ from reel_kit import *
 
 r = Reel("Night01", title="NIGHT 1: THE NIGHT THEY FELL", subtitle="COTTON HOLLOW, GEORGIA - THE NIGHT BEFORE",
          end_line="END OF NIGHT 1 - NEXT: THE COTTON FIELD", next_reel="res://scenes/night_02.tscn", music="m_farm")
-r.sky = dict(top=(0.02, 0.025, 0.07), horizon=(0.1, 0.11, 0.2), ground=(0.08, 0.08, 0.12))
+r.sky = dict(top=(0.02, 0.025, 0.07), horizon=(0.2, 0.21, 0.3), ground=(0.08, 0.08, 0.12))
 r.ground = dict(color=(0.26, 0.27, 0.23), size=(700, 800), center=(0, 0, -200))
 P = Curve([(0, Y, 10), (0, Y, -20), (-3, Y, -55), (-2, Y, -95), (5, Y, -135), (9, Y, -175), (5, Y, -215),
            (-5, Y, -255), (-9, Y, -295), (-4, Y, -335), (0, Y, -362), (0, Y, -378)])
@@ -125,12 +125,36 @@ r.node("Barn", "res://scenery/barn.gd", BARN, ry=180)
 r.node("Tractor", "res://scenery/runaway_tractor.gd", TRACTOR, ry=-90, props={"roll_distance": "28.0", "drop": "2.0"})
 r.node("Strike2", "res://scenery/meteor_strike.gd", STRIKE2, props={"from_offset": "Vector3(30, 60, -50)", "crater_radius": "3.0"})
 r.node("Crater", "res://scenery/meteor_crater.gd", CRATER)
-r.node("Corn", "res://scenery/crop_rows.gd", (0, 0, 0), typ="MultiMeshInstance3D", props={
-    "x_min": "-45.0", "x_max": "45.0", "z_start": "-48.0", "z_end": "-120.0", "plant_size": "1.4", "seed_value": "11",
-    "clear_rects": "Array[Rect2]([Rect2(-15, -48, 12, 10), Rect2(9, -90, 10, 12)])", "road_path": 'NodePath("../Rail")'})
-r.node("Pasture", "res://scenery/crop_rows.gd", (0, 0, 0), typ="MultiMeshInstance3D", props={
-    "x_min": "-60.0", "x_max": "60.0", "z_start": "-150.0", "z_end": "-170.0", "plant_size": "0.5", "seed_value": "5",
-    "road_path": 'NodePath("../Rail")'})
+# The land: woods, the corn, a cotton patch, the pecan grove, fences.
+# (scenery/landscape.gd; tall plants stay out of every sight line.)
+LAND = [
+    {"piece": "corn_stalk", "rect": "Rect2(-45, -120, 90, 72)", "rows": "[1.6, 0.9, 0]", "clear": 5.5, "scale": "[0.85, 1.15]", "seed": 11},
+    {"piece": "cotton_plant", "rect": "Rect2(-60, -172, 120, 22)", "rows": "[1.8, 0.8, 0]", "clear": 5.0, "seed": 5},
+    {"piece": "pecan", "rect": "Rect2(-72, -42, 44, 38)", "rows": "[9, 9, 8]", "scale": "[0.9, 1.1]", "clear": 10.0, "seed": 21},
+    {"piece": "oak_moss", "rect": "Rect2(-50, 4, 30, 30)", "count": 2, "clear": 14.0, "seed": 22},
+    {"piece": "oak_moss", "rect": "Rect2(26, -170, 30, 50)", "count": 3, "clear": 14.0, "seed": 23},
+    {"piece": "magnolia", "rect": "Rect2(-34, 0, 12, 18)", "count": 1, "clear": 8.0, "seed": 24},
+    {"piece": "pine_loblolly", "band": "[0, -1, 50, 200, 0]", "density": 0.55, "scale": "[0.8, 1.3]", "seed": 30},
+    {"piece": ["pine_young", "pine_loblolly"], "band": "[0, -1, 34, 70, 0]", "density": 0.35, "seed": 31},
+    {"piece": "dead_tree", "band": "[240, -1, 20, 70, 0]", "count": 9, "seed": 32},
+    {"piece": ["kudzu_mound", "kudzu_figure", "kudzu_figure", "kudzu_giant"], "band": "[185, 335, 16, 40, -1]", "count": 16, "clear": 14.0, "seed": 33},
+    {"piece": ["kudzu_mound", "kudzu_figure"], "band": "[200, 330, 18, 36, 1]", "count": 6, "clear": 14.0, "seed": 34},
+    {"piece": "grass_tuft", "band": "[0, -1, 3, 160, 0]", "density": 6.0, "scale": "[0.6, 1.0]", "seed": 40},
+    {"piece": "tall_grass", "band": "[0, -1, 4.5, 12, 0]", "density": 4.0, "seed": 41},
+    {"piece": "tall_grass", "band": "[0, -1, 30, 60, 0]", "density": 1.5, "seed": 42},
+    {"piece": ["rock", "rock", "rock_big"], "band": "[0, -1, 6, 90, 0]", "density": 0.12, "seed": 43},
+    {"piece": "stump", "band": "[0, -1, 28, 55, 0]", "density": 0.06, "seed": 44},
+    {"piece": "shrub", "band": "[0, -1, 14, 50, 0]", "density": 0.25, "seed": 45},
+    {"piece": "hay_bale", "rect": "Rect2(22, -128, 16, 14)", "count": 7, "clear": 6.0, "seed": 46},
+    {"piece": "fence_rail", "line": "[20, 230, 6.5, 0, 4.0]", "keep": 0.8, "seed": 47},
+    {"piece": "telephone_pole", "line": "[30, -1, 8.5, 1, 38.0]", "seed": 48},
+]
+def gd(v):
+    if isinstance(v, dict): return "{" + ", ".join('"%s": %s' % (k, gd(x)) for k, x in v.items()) + "}"
+    if isinstance(v, list): return "[" + ", ".join(gd(x) for x in v) + "]"
+    if isinstance(v, (int, float)): return "%g" % v
+    return v if v[:1] in "[" or v.startswith("Rect2") else '"%s"' % v
+r.node("Landscape", "res://scenery/landscape.gd", (0, 0, 0), props={"seed_value": 7, "zones": "Array[Dictionary](%s)" % gd(LAND)})
 r.look_target("Strike1", (STRIKE1[0], 1.2, STRIKE1[2]))
 r.look_target("BarnDoor", (BARN[0] - 4.5, 1.8, BARN[2]))
 r.look_target("TractorLook", (-6, 1.6, -199))

@@ -1,4 +1,5 @@
-"""Build and export the Cotton Hollow kit.
+"""Build and export the Cotton Hollow kit (buildings and props from
+kit_cotton_hollow.py, plants and rocks from kit_plants.py).
 
 From Blender's Python console or the blender-lab MCP:
     import sys; sys.path.insert(0, r"<repo>/art/blender")
@@ -22,10 +23,12 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "..", "models", "kit"))
 def run(only=None):
     import kit_lib
     import kit_cotton_hollow
+    import kit_plants
     importlib.reload(kit_lib)
     importlib.reload(kit_cotton_hollow)
+    importlib.reload(kit_plants)
     report = []
-    for fn in kit_cotton_hollow.PIECES:
+    for fn in kit_cotton_hollow.PIECES + kit_plants.PIECES:
         name = fn.__name__
         if only and name not in only:
             continue

@@ -11,7 +11,8 @@ extends RefCounted
 const DIR := "res://models/kit/"
 ## Paint names the kit uses (see art/README.md).
 const KEYS := ["Siding", "Trim", "Brick", "Roof", "Door", "Shutter", "Awning", "Sign",
-	"Wood", "Metal", "Concrete", "Cotton", "Canvas"]
+	"Wood", "Metal", "Concrete", "Cotton", "Canvas",
+	"Leaf", "Leaf2", "Bark", "Moss", "Grass", "Kudzu", "Rock", "Stalk"]
 
 static var _cache := {}
 
