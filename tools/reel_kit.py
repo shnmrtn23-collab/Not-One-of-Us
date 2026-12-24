@@ -114,7 +114,8 @@ ENEMIES = {
 
 
 class Reel:
-    def __init__(self, name, title, subtitle="", end_line="", next_reel="", ambience="night", speed=5.0, extra=None):
+    def __init__(self, name, title, subtitle="", end_line="", next_reel="", ambience="night", speed=5.0, extra=None, music="theme"):
+        self.music = music
         self.name = name; self.title = title; self.subtitle = subtitle; self.end_line = end_line
         self.next_reel = next_reel; self.ambience = ambience; self.speed = speed
         self.extra = extra or {}
@@ -265,8 +266,8 @@ fog_density = %g
         o.append('[sub_resource type="PlaneMesh" id="GroundMesh"]\nmaterial = SubResource("GroundMat")\nsize = Vector2(%g, %g)\n' % g["size"])
         o += self.subres
         o.append(self.path.res("Path"))
-        root = '[node name="%s" type="Node3D"]\nscript = ExtResource("%s")\nambience = %s\nreel_title = %s\nreel_subtitle = %s\nend_line = %s\n' % (
-            self.name, self.res_id("res://core/reel_director.gd"), q(self.ambience), q(self.title), q(self.subtitle), q(self.end_line))
+        root = '[node name="%s" type="Node3D"]\nscript = ExtResource("%s")\nmusic = %s\nambience = %s\nreel_title = %s\nreel_subtitle = %s\nend_line = %s\n' % (
+            self.name, self.res_id("res://core/reel_director.gd"), q(self.music), q(self.ambience), q(self.title), q(self.subtitle), q(self.end_line))
         if self.next_reel:
             root += 'next_reel = %s\n' % q(self.next_reel)
         for k, v in self.extra.items():

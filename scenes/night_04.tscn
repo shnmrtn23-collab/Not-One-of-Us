@@ -52,12 +52,13 @@ _data = {
 }
 point_count = 11
 
-[node name="Night03" type="Node3D"]
+[node name="Night04" type="Node3D"]
 script = ExtResource("1_r")
+music = "m_town"
 ambience = "night"
-reel_title = "NIGHT 3: THE SHERIFF'S OFFICE"
+reel_title = "NIGHT 4: THE SHERIFF'S OFFICE"
 reel_subtitle = "NOBODY IS COMING"
-end_line = "END OF NIGHT 3 - NEXT: MAIN STREET"
+end_line = "END OF NIGHT 4 - NEXT: MAIN STREET"
 next_reel = "res://scenes/night_05.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -96,7 +97,7 @@ at_distance = 0.5
 kind = 6
 wave = 0
 speaker = "GUS"
-text = "It... dropped us. Smack in the middle of Route 9."
+text = "This milk truck ain't my pickup... but she'll do."
 radio = false
 max_wait = 20
 
@@ -116,7 +117,7 @@ at_distance = 0.5
 kind = 6
 wave = 0
 speaker = "GUS"
-text = "Sheriff Tate's place is just up the road. Hang on, friend."
+text = "Sheriff Tate's place is just up Route 9. Hang on, friend."
 radio = false
 max_wait = 20
 

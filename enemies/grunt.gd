@@ -1,3 +1,4 @@
+class_name PodPerson
 extends EnemyBase
 ## Pod person: a duplicate grown from a seed pod, wearing a townsperson's
 ## face. It walks up calmly, arms at its sides, staring - the tell. When it

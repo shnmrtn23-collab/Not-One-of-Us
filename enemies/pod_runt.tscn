@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/grunt.gd" id="1"]
+
+[node name="PodRunt" type="Node3D"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+script = ExtResource("1")
+max_health = 1.0
+move_speed = 4.4
+stop_distance = 3.5
+telegraph_time = 1.8
+score_value = 50
+lane_spread = 3.0
+rise_time = 0.25

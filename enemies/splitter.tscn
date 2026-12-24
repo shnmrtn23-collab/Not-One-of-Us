@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/splitter.gd" id="1"]
+
+[node name="Splitter" type="Node3D"]
+script = ExtResource("1")
+max_health = 4.0
+move_speed = 1.8
+stop_distance = 5.5
+telegraph_time = 2.8
+score_value = 200

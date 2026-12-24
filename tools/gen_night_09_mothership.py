@@ -7,7 +7,7 @@ import sys
 from reel_kit import *
 
 r = Reel("Night09", title="NIGHT 9: THE MOTHERSHIP", subtitle="THE LAST NIGHT",
-         end_line="THE END... ?", next_reel="")
+         end_line="THE END... ?", next_reel="", music="m_ship")
 r.ground = dict(color=(0.24, 0.25, 0.22), size=(1600, 2200), center=(150, 0, -850))
 r.camera_far = 2600.0
 r.fog = 0.0035

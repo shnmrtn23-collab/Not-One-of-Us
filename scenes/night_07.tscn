@@ -66,13 +66,14 @@ _data = {
 }
 point_count = 23
 
-[node name="Reel03" type="Node3D"]
+[node name="Night07" type="Node3D"]
 script = ExtResource("1_dir")
+music = "m_fair"
 ambience = "midway"
-next_reel = "res://scenes/night_09.tscn"
-reel_title = "NIGHT 6: THE COUNTY FAIR"
+next_reel = "res://scenes/night_08.tscn"
+reel_title = "NIGHT 7: THE COUNTY FAIR"
 reel_subtitle = "THE GUARD IN THE BIG TOP"
-end_line = "END OF NIGHT 6 - NEXT: THE MOTHERSHIP"
+end_line = "END OF NIGHT 7 - NEXT: THE BUNKER"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

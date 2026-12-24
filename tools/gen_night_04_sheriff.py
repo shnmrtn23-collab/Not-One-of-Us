@@ -6,7 +6,7 @@ import sys
 from reel_kit import *
 
 r = Reel("Night04", title="NIGHT 4: THE SHERIFF'S OFFICE", subtitle="NOBODY IS COMING",
-         end_line="END OF NIGHT 4 - NEXT: MAIN STREET", next_reel="res://scenes/night_05.tscn")
+         end_line="END OF NIGHT 4 - NEXT: MAIN STREET", next_reel="res://scenes/night_05.tscn", music="m_town")
 r.ground = dict(color=(0.22, 0.22, 0.21), size=(700, 800), center=(0, 0, -200))
 P = Curve([(0, Y, 10), (0, Y, -60), (2, Y, -120), (0, Y, -180), (-3, Y, -225), (-6, Y, -255), (-10, Y, -280),
            (-20, Y, -298), (-34, Y, -305), (-44, Y, -306), (-50, Y, -306)])

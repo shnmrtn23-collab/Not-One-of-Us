@@ -39,6 +39,14 @@ const LOOPS := {
 	"projector": preload("res://audio/projector.wav"),
 	"night": preload("res://audio/night.wav"),
 	"midway": preload("res://audio/midway.wav"),
+	"m_farm": preload("res://audio/m_farm.wav"),
+	"m_creek": preload("res://audio/m_creek.wav"),
+	"m_town": preload("res://audio/m_town.wav"),
+	"m_mill": preload("res://audio/m_mill.wav"),
+	"m_fair": preload("res://audio/m_fair.wav"),
+	"m_bunker": preload("res://audio/m_bunker.wav"),
+	"m_ship": preload("res://audio/m_ship.wav"),
+	"boss": preload("res://audio/boss.wav"),
 }
 ## Every spoken line, packed in one bank (see tools/make_voices.py).
 const VOICE_BANK := "res://audio/voice/voices.wav"

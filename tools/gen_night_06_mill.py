@@ -6,7 +6,7 @@ import sys
 from reel_kit import *
 
 r = Reel("Night06", title="NIGHT 6: THE COTTON MILL", subtitle="WHERE THEY GROW",
-         end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn")
+         end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn", music="m_mill")
 r.ground = dict(color=(0.23, 0.22, 0.2), size=(600, 900), center=(0, 0, -250))
 CW = 10.2  # camera height on the catwalk
 P = Curve([(0, Y, 10), (0, Y, -40), (3, Y, -80), (0, Y, -108), (0, Y, -130), (0, Y, -172),

@@ -34,6 +34,9 @@ static var skip_wait_once := false
 @export var ambience := ""
 ## Music loop for this night (Sfx.LOOPS key); bosses switch to "boss".
 @export var music := "theme"
+## Dr. Cross talks over the radio (false on the nights he rides along).
+@export var cross_on_radio := true
+var _cross_on_radio := true
 @export var reel_title := "REEL 1"
 @export var reel_subtitle := ""
 @export var max_hearts := 5
@@ -135,6 +138,7 @@ func _ready() -> void:
 		_env = we.environment
 		_ambient = _env.ambient_light_energy
 	_apply_difficulty()
+	_cross_on_radio = cross_on_radio
 	var save := get_node_or_null("/root/Save")
 	if save and scene_file_path != "":
 		save.started(scene_file_path)
@@ -481,7 +485,7 @@ func _spawn_townsfolk(spawner: EnemySpawner) -> void:
 	t.impostor = spawner.impostor
 	t.outfit = spawner.outfit
 	t.position = spawner.global_position
-	if t.position.y < 1.0:
+	if absf(t.position.y) < 1.0:
 		t.position.y = 0.0
 	t.saved.connect(_on_townsfolk_saved)
 	t.lost.connect(_on_townsfolk_lost)
@@ -900,6 +904,7 @@ func _spawn_from(spawner: EnemySpawner) -> void:
 	_enemy_root.add_child(enemy)
 	if _game_over:
 		enemy.active = false
+	_introduce(enemy)
 
 
 func _wave_alive(wave: int) -> bool:
@@ -1097,6 +1102,20 @@ func _apply_difficulty() -> void:
 		2:
 			max_hearts = maxi(2, max_hearts - 2)
 			telegraph_scale *= 0.8
+
+
+## The first time a new kind of enemy shows up (this session), Gus or the
+## Doc says what it is and how to beat it.
+static var introduced := {}
+func _introduce(enemy: EnemyBase) -> void:
+	var line = enemy.get("intro")
+	if not (line is Array) or line.size() < 2:
+		return
+	var key: String = enemy.get_script().resource_path
+	if introduced.has(key):
+		return
+	introduced[key] = true
+	say(line[0], line[1], 0.0, line[0] == "DR. CROSS" and _cross_on_radio, false, 6.0)
 
 
 ## Bosses get their own music; the night's music comes back when they fall.

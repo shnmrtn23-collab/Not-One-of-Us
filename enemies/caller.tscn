@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/caller.gd" id="1"]
+
+[node name="Caller" type="Node3D"]
+script = ExtResource("1")
+max_health = 3.0
+move_speed = 0.0
+telegraph_time = 4.0
+score_value = 300
+stationary = true
+attack_range = 26.0
+rise_time = 0.6

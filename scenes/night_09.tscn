@@ -1525,10 +1525,11 @@ _data = {
 }
 point_count = 38
 
-[node name="Night07" type="Node3D"]
+[node name="Night09" type="Node3D"]
 script = ExtResource("1_r")
+music = "m_ship"
 ambience = "night"
-reel_title = "NIGHT 7: THE MOTHERSHIP"
+reel_title = "NIGHT 9: THE MOTHERSHIP"
 reel_subtitle = "THE LAST NIGHT"
 end_line = "THE END... ?"
 

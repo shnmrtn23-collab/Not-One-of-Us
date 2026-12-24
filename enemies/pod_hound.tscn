@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/pod_hound.gd" id="1"]
+
+[node name="PodHound" type="Node3D"]
+script = ExtResource("1")
+max_health = 1.0
+move_speed = 6.5
+stop_distance = 5.0
+telegraph_time = 1.7
+score_value = 150
+lane_spread = 4.0
+rise_time = 0.3
