@@ -730,52 +730,52 @@ script = ExtResource("9_r")
 [node name="Car0" type="Node3D" parent="."]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -4, 0, -36)
 script = ExtResource("10_r")
-tone = "0.4"
+tone = 0.4
 
 [node name="Car1" type="Node3D" parent="."]
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 5, 0, -52)
 script = ExtResource("10_r")
-tone = "0.6"
+tone = 0.6
 
 [node name="Car2" type="Node3D" parent="."]
 transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -5, 0, -76)
 script = ExtResource("10_r")
-tone = "0.3"
+tone = 0.3
 
 [node name="Car3" type="Node3D" parent="."]
 transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 6, 0, -90)
 script = ExtResource("10_r")
-tone = "0.7"
+tone = 0.7
 
 [node name="Car4" type="Node3D" parent="."]
 transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -7, 0, -140)
 script = ExtResource("10_r")
-tone = "0.5"
+tone = 0.5
 
 [node name="Car5" type="Node3D" parent="."]
 transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 7, 0, -150)
 script = ExtResource("10_r")
-tone = "0.35"
+tone = 0.35
 
 [node name="Car6" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9, 0, -230)
 script = ExtResource("10_r")
-tone = "0.55"
+tone = 0.55
 
 [node name="Cruiser0" type="Node3D" parent="."]
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -3, 0, -190)
 script = ExtResource("10_r")
-cruiser = "true"
+cruiser = true
 
 [node name="Cruiser1" type="Node3D" parent="."]
 transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, 4, 0, -192)
 script = ExtResource("10_r")
-cruiser = "true"
+cruiser = true
 
 [node name="Cruiser2" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0, -252)
 script = ExtResource("10_r")
-cruiser = "true"
+cruiser = true
 
 [node name="Billboard" type="Node3D" parent="."]
 transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -14, 0, -60)
@@ -800,45 +800,45 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -70, 0, -340)
 script = ExtResource("12_r")
 sign_text = ""
 size = Vector3(6, 6, 6)
-tone = "0.2"
-awning = "false"
-lit_windows = "false"
+tone = 0.2
+awning = false
+lit_windows = false
 
 [node name="Shed1" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -60, 0, -350)
 script = ExtResource("12_r")
 sign_text = ""
 size = Vector3(6, 6, 6)
-tone = "0.2"
-awning = "false"
-lit_windows = "false"
+tone = 0.2
+awning = false
+lit_windows = false
 
 [node name="Shed2" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -50, 0, -352)
 script = ExtResource("12_r")
 sign_text = ""
 size = Vector3(6, 6, 6)
-tone = "0.2"
-awning = "false"
-lit_windows = "false"
+tone = 0.2
+awning = false
+lit_windows = false
 
 [node name="Shed3" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38, 0, -348)
 script = ExtResource("12_r")
 sign_text = ""
 size = Vector3(6, 6, 6)
-tone = "0.2"
-awning = "false"
-lit_windows = "false"
+tone = 0.2
+awning = false
+lit_windows = false
 
 [node name="Shed4" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -74, 0, -320)
 script = ExtResource("12_r")
 sign_text = ""
 size = Vector3(6, 6, 6)
-tone = "0.2"
-awning = "false"
-lit_windows = "false"
+tone = 0.2
+awning = false
+lit_windows = false
 
 [node name="LookTargets" type="Node3D" parent="."]
 

@@ -34,6 +34,7 @@ static func place(piece: String, parent: Node3D, pos := Vector3.ZERO, rot_y := 0
 		return null
 	var n := ps.instantiate() as Node3D
 	n.name = piece.to_pascal_case()
+	n.set_meta("kit_piece", piece)
 	n.position = pos
 	n.rotation_degrees.y = rot_y
 	n.scale = Vector3.ONE * scale

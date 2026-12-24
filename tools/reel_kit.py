@@ -3,7 +3,8 @@
 A night is a Reel: a rail curve, a timeline of RailEvents, enemy spawners,
 scripted set pieces and set dressing. Build one up and call write(path).
 
-    from reel_kit import *
+    from reel_kit import re
+import *
     r = Reel("Night01", title="NIGHT 1: ...", next_reel="res://scenes/night_02.tscn")
     r.path = Curve([(0, 2.2, 0), (0, 2.2, -50), ...])
     r.say(0.5, GUS, "Line", max_wait=20)
@@ -13,6 +14,7 @@ scripted set pieces and set dressing. Build one up and call write(path).
     r.write(sys.argv[1])
 """
 import math
+import re
 
 Y = 2.2
 GUS = "GUS"; CROSS = "DR. CROSS"
@@ -216,7 +218,9 @@ class Reel:
         sid = self.res_id(script)
         s = '[node name="%s" type="%s" parent="."]\ntransform = %s\nscript = ExtResource("%s")\n' % (name, typ, T(pos, ry), sid)
         for k, v in (props or {}).items():
-            s += "%s = %s\n" % (k, v if not isinstance(v, str) or v[:1] in '"[(' or v.startswith(("Vector", "Color", "ExtResource", "NodePath", "Array")) else q(v))
+            raw = not isinstance(v, str) or v[:1] in '"[(' or v.startswith(("Vector", "Color", "ExtResource", "NodePath", "Array")) \
+                or v in ("true", "false") or re.match(r"^-?\d+(\.\d+)?$", v)
+            s += "%s = %s\n" % (k, v if raw else q(v))
         self.nodes.append(s)
 
     def runner_child(self, name, script, pos=(0, 0, 0)):

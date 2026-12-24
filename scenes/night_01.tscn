@@ -843,7 +843,7 @@ enemy_scene = ExtResource("17_r")
 [node name="Sky" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 script = ExtResource("7_r")
-rate = "1.8"
+rate = 1.8
 
 [node name="Farmhouse" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -15, 0, 2)
@@ -862,9 +862,9 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17, 0, 
 script = ExtResource("11_r")
 sign_text = ""
 size = Vector3(7, 3.2, 5)
-tone = "0.75"
-awning = "false"
-lit_windows = "false"
+tone = 0.75
+awning = false
+lit_windows = false
 
 [node name="Windmill" type="Node3D" parent="."]
 transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, 14, 0, -82)
@@ -877,14 +877,14 @@ script = ExtResource("13_r")
 [node name="Tractor" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -24, 2, -200)
 script = ExtResource("14_r")
-roll_distance = "28.0"
-drop = "2.0"
+roll_distance = 28.0
+drop = 2.0
 
 [node name="Strike2" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -268)
 script = ExtResource("10_r")
 from_offset = Vector3(30, 60, -50)
-crater_radius = "3.0"
+crater_radius = 3.0
 
 [node name="Crater" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -402)
@@ -893,24 +893,24 @@ script = ExtResource("15_r")
 [node name="Corn" type="MultiMeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 script = ExtResource("16_r")
-x_min = "-45.0"
-x_max = "45.0"
-z_start = "-48.0"
-z_end = "-120.0"
-plant_size = "1.4"
-seed_value = "11"
+x_min = -45.0
+x_max = 45.0
+z_start = -48.0
+z_end = -120.0
+plant_size = 1.4
+seed_value = 11
 clear_rects = Array[Rect2]([Rect2(-15, -48, 12, 10), Rect2(9, -90, 10, 12)])
 road_path = NodePath("../Rail")
 
 [node name="Pasture" type="MultiMeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 script = ExtResource("16_r")
-x_min = "-60.0"
-x_max = "60.0"
-z_start = "-150.0"
-z_end = "-170.0"
-plant_size = "0.5"
-seed_value = "5"
+x_min = -60.0
+x_max = 60.0
+z_start = -150.0
+z_end = -170.0
+plant_size = 0.5
+seed_value = 5
 road_path = NodePath("../Rail")
 
 [node name="LookTargets" type="Node3D" parent="."]

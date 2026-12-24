@@ -1901,351 +1901,351 @@ mesh = SubResource("Box219")
 [node name="Tree0" type="Node3D" parent="."]
 transform = Transform3D(-0.999342, 0, -0.0362733, 0, 1, 0, 0.0362733, 0, -0.999342, -12.1508, 0, 1.98218)
 script = ExtResource("8_r")
-height = "10.4487"
+height = 10.4487
 
 [node name="Tree1" type="Node3D" parent="."]
 transform = Transform3D(0.99938, 0, 0.0352107, 0, 1, 0, -0.0352107, 0, 0.99938, 10.3328, 0, 0.446611)
 script = ExtResource("8_r")
-height = "9.36541"
+height = 9.36541
 
 [node name="Tree2" type="Node3D" parent="."]
 transform = Transform3D(-0.999955, 0, -0.00953467, 0, 1, 0, 0.00953467, 0, -0.999955, -12.1595, 0, -14.7687)
 script = ExtResource("8_r")
-height = "9.0099"
+height = 9.0099
 
 [node name="Tree3" type="Node3D" parent="."]
 transform = Transform3D(0.999977, 0, 0.00685314, 0, 1, 0, -0.00685314, 0, 0.999977, 11.3826, 0, -16.2797)
 script = ExtResource("8_r")
-height = "11.4467"
+height = 11.4467
 
 [node name="Tree4" type="Node3D" parent="."]
 transform = Transform3D(0.999751, 0, -0.0223281, 0, 1, 0, 0.0223281, 0, 0.999751, 10.3323, 0, -26.8928)
 script = ExtResource("8_r")
-height = "9.90879"
+height = 9.90879
 
 [node name="Tree5" type="Node3D" parent="."]
 transform = Transform3D(-0.990391, 0, 0.138292, 0, 1, 0, -0.138292, 0, -0.990391, -11.8392, 0, -44.8144)
 script = ExtResource("8_r")
-height = "11.1293"
+height = 11.1293
 
 [node name="Tree6" type="Node3D" parent="."]
 transform = Transform3D(-0.977446, 0, 0.211183, 0, 1, 0, -0.211183, 0, -0.977446, -11.1625, 0, -53.2233)
 script = ExtResource("8_r")
-height = "9.40737"
+height = 9.40737
 
 [node name="Tree7" type="Node3D" parent="."]
 transform = Transform3D(0.974179, 0, -0.225778, 0, 1, 0, 0.225778, 0, 0.974179, 12.475, 0, -50.0391)
 script = ExtResource("8_r")
-height = "8.78933"
+height = 8.78933
 
 [node name="Tree8" type="Node3D" parent="."]
 transform = Transform3D(0.968233, 0, -0.250048, 0, 1, 0, 0.250048, 0, 0.968233, 19.6335, 0, -65.6785)
 script = ExtResource("8_r")
-height = "10.1385"
+height = 10.1385
 
 [node name="Tree9" type="Node3D" parent="."]
 transform = Transform3D(-0.999772, 0, -0.0213669, 0, 1, 0, 0.0213669, 0, -0.999772, -1.98486, 0, -97.2596)
 script = ExtResource("8_r")
-height = "11.2672"
+height = 11.2672
 
 [node name="Tree10" type="Node3D" parent="."]
 transform = Transform3D(0.996347, 0, 0.0853972, 0, 1, 0, -0.0853972, 0, 0.996347, 20.8246, 0, -107.005)
 script = ExtResource("8_r")
-height = "8.68521"
+height = 8.68521
 
 [node name="Tree11" type="Node3D" parent="."]
 transform = Transform3D(0.984254, 0, 0.176757, 0, 1, 0, -0.176757, 0, 0.984254, 18.5032, 0, -125.966)
 script = ExtResource("8_r")
-height = "11.1667"
+height = 11.1667
 
 [node name="Tree12" type="Node3D" parent="."]
 transform = Transform3D(-0.980528, 0, -0.196377, 0, 1, 0, 0.196377, 0, -0.980528, -6.6252, 0, -133.334)
 script = ExtResource("8_r")
-height = "11.6871"
+height = 11.6871
 
 [node name="Tree13" type="Node3D" parent="."]
 transform = Transform3D(0.980462, 0, 0.19671, 0, 1, 0, -0.19671, 0, 0.980462, 17.9656, 0, -139.855)
 script = ExtResource("8_r")
-height = "11.2242"
+height = 11.2242
 
 [node name="Tree14" type="Node3D" parent="."]
 transform = Transform3D(-0.950134, 0, -0.311843, 0, 1, 0, 0.311843, 0, -0.950134, -12.4668, 0, -149.182)
 script = ExtResource("8_r")
-height = "11.294"
+height = 11.294
 
 [node name="Tree15" type="Node3D" parent="."]
 transform = Transform3D(-0.943082, 0, -0.33256, 0, 1, 0, 0.33256, 0, -0.943082, -15.0064, 0, -156.522)
 script = ExtResource("8_r")
-height = "8.03002"
+height = 8.03002
 
 [node name="Tree16" type="Node3D" parent="."]
 transform = Transform3D(0.968472, 0, 0.249121, 0, 1, 0, -0.249121, 0, 0.968472, 2.99328, 0, -181.297)
 script = ExtResource("8_r")
-height = "10.5144"
+height = 10.5144
 
 [node name="Tree17" type="Node3D" parent="."]
 transform = Transform3D(0.992821, 0, 0.119611, 0, 1, 0, -0.119611, 0, 0.992821, 0.789177, 0, -189.976)
 script = ExtResource("8_r")
-height = "11.4502"
+height = 11.4502
 
 [node name="Tree18" type="Node3D" parent="."]
 transform = Transform3D(-0.991336, 0, 0.13135, 0, 1, 0, -0.13135, 0, -0.991336, -20.9917, 0, -222.27)
 script = ExtResource("8_r")
-height = "8.19973"
+height = 8.19973
 
 [node name="Tree19" type="Node3D" parent="."]
 transform = Transform3D(0.993804, 0, -0.11115, 0, 1, 0, 0.11115, 0, 0.993804, 3.47065, 0, -215.318)
 script = ExtResource("8_r")
-height = "9.08559"
+height = 9.08559
 
 [node name="Tree20" type="Node3D" parent="."]
 transform = Transform3D(0.985333, 0, -0.170643, 0, 1, 0, 0.170643, 0, 0.985333, 3.27689, 0, -231.284)
 script = ExtResource("8_r")
-height = "9.07434"
+height = 9.07434
 
 [node name="Tree21" type="Node3D" parent="."]
 transform = Transform3D(0.967616, 0, -0.252428, 0, 1, 0, 0.252428, 0, 0.967616, 9.46654, 0, -245.405)
 script = ExtResource("8_r")
-height = "10.1091"
+height = 10.1091
 
 [node name="Tree22" type="Node3D" parent="."]
 transform = Transform3D(-0.950732, 0, 0.310014, 0, 1, 0, -0.310014, 0, -0.950732, -10.7047, 0, -266.871)
 script = ExtResource("8_r")
-height = "9.69194"
+height = 9.69194
 
 [node name="Tree23" type="Node3D" parent="."]
 transform = Transform3D(0.952342, 0, -0.305031, 0, 1, 0, 0.305031, 0, 0.952342, 9.45891, 0, -257.096)
 script = ExtResource("8_r")
-height = "9.8916"
+height = 9.8916
 
 [node name="Tree24" type="Node3D" parent="."]
 transform = Transform3D(-0.952863, 0, 0.303402, 0, 1, 0, -0.303402, 0, -0.952863, -8.85445, 0, -275.96)
 script = ExtResource("8_r")
-height = "11.106"
+height = 11.106
 
 [node name="Tree25" type="Node3D" parent="."]
 transform = Transform3D(0.951111, 0, -0.308849, 0, 1, 0, 0.308849, 0, 0.951111, 15.1903, 0, -265.237)
 script = ExtResource("8_r")
-height = "8.00723"
+height = 8.00723
 
 [node name="Tree26" type="Node3D" parent="."]
 transform = Transform3D(-0.980107, 0, 0.198471, 0, 1, 0, -0.198471, 0, -0.980107, -5.41915, 0, -292.448)
 script = ExtResource("8_r")
-height = "8.21933"
+height = 8.21933
 
 [node name="Tree27" type="Node3D" parent="."]
 transform = Transform3D(0.972944, 0, -0.231042, 0, 1, 0, 0.231042, 0, 0.972944, 19.0852, 0, -283.039)
 script = ExtResource("8_r")
-height = "8.50745"
+height = 8.50745
 
 [node name="Tree28" type="Node3D" parent="."]
 transform = Transform3D(-0.981827, 0, 0.189778, 0, 1, 0, -0.189778, 0, -0.981827, -2.11563, 0, -303.008)
 script = ExtResource("8_r")
-height = "8.4985"
+height = 8.4985
 
 [node name="Tree29" type="Node3D" parent="."]
 transform = Transform3D(0.982903, 0, -0.184127, 0, 1, 0, 0.184127, 0, 0.982903, 22.6991, 0, -301.108)
 script = ExtResource("8_r")
-height = "8.27367"
+height = 8.27367
 
 [node name="Tree30" type="Node3D" parent="."]
 transform = Transform3D(-0.990598, 0, 0.136806, 0, 1, 0, -0.136806, 0, -0.990598, 1.43786, 0, -317.16)
 script = ExtResource("8_r")
-height = "11.8988"
+height = 11.8988
 
 [node name="Tree31" type="Node3D" parent="."]
 transform = Transform3D(0.992028, 0, -0.126021, 0, 1, 0, 0.126021, 0, 0.992028, 25.1481, 0, -316.012)
 script = ExtResource("8_r")
-height = "11.4178"
+height = 11.4178
 
 [node name="Tree32" type="Node3D" parent="."]
 transform = Transform3D(-0.996199, 0, 0.0871072, 0, 1, 0, -0.0871072, 0, -0.996199, 1.67701, 0, -324.751)
 script = ExtResource("8_r")
-height = "8.34451"
+height = 8.34451
 
 [node name="Tree33" type="Node3D" parent="."]
 transform = Transform3D(0.996347, 0, -0.0853972, 0, 1, 0, 0.0853972, 0, 0.996347, 26.2153, 0, -322.876)
 script = ExtResource("8_r")
-height = "10.0085"
+height = 10.0085
 
 [node name="Tree34" type="Node3D" parent="."]
 transform = Transform3D(-0.999693, 0, -0.0247844, 0, 1, 0, 0.0247844, 0, -0.999693, 1.36781, 0, -337.845)
 script = ExtResource("8_r")
-height = "9.26358"
+height = 9.26358
 
 [node name="Tree35" type="Node3D" parent="."]
 transform = Transform3D(0.997394, 0, 0.072145, 0, 1, 0, -0.072145, 0, 0.997394, 25.5266, 0, -343.989)
 script = ExtResource("8_r")
-height = "9.25832"
+height = 9.25832
 
 [node name="Tree36" type="Node3D" parent="."]
 transform = Transform3D(-0.972203, 0, -0.23414, 0, 1, 0, 0.23414, 0, -0.972203, -2.50962, 0, -362.786)
 script = ExtResource("8_r")
-height = "9.40516"
+height = 9.40516
 
 [node name="Tree37" type="Node3D" parent="."]
 transform = Transform3D(-0.970593, 0, -0.240728, 0, 1, 0, 0.240728, 0, -0.970593, -6.45342, 0, -379.531)
 script = ExtResource("8_r")
-height = "10.5877"
+height = 10.5877
 
 [node name="Tree38" type="Node3D" parent="."]
 transform = Transform3D(0.970156, 0, 0.242481, 0, 1, 0, -0.242481, 0, 0.970156, 17.1877, 0, -384.614)
 script = ExtResource("8_r")
-height = "10.3465"
+height = 10.3465
 
 [node name="Tree39" type="Node3D" parent="."]
 transform = Transform3D(-0.966296, 0, -0.257434, 0, 1, 0, 0.257434, 0, -0.966296, -8.92217, 0, -394.221)
 script = ExtResource("8_r")
-height = "9.44334"
+height = 9.44334
 
 [node name="Tree40" type="Node3D" parent="."]
 transform = Transform3D(0.964778, 0, 0.263065, 0, 1, 0, -0.263065, 0, 0.964778, 12.1209, 0, -401.243)
 script = ExtResource("8_r")
-height = "8.76433"
+height = 8.76433
 
 [node name="Tree41" type="Node3D" parent="."]
 transform = Transform3D(-0.95887, 0, -0.283847, 0, 1, 0, 0.283847, 0, -0.95887, -13.0213, 0, -408.268)
 script = ExtResource("8_r")
-height = "9.31511"
+height = 9.31511
 
 [node name="Tree42" type="Node3D" parent="."]
 transform = Transform3D(0.959168, 0, 0.282838, 0, 1, 0, -0.282838, 0, 0.959168, 8.74337, 0, -415.495)
 script = ExtResource("8_r")
-height = "8.49502"
+height = 8.49502
 
 [node name="Tree43" type="Node3D" parent="."]
 transform = Transform3D(-0.970295, 0, -0.241924, 0, 1, 0, 0.241924, 0, -0.970295, -17.5961, 0, -419.673)
 script = ExtResource("8_r")
-height = "10.2221"
+height = 10.2221
 
 [node name="Tree44" type="Node3D" parent="."]
 transform = Transform3D(0.969171, 0, 0.24639, 0, 1, 0, -0.24639, 0, 0.969171, 6.45679, 0, -424.942)
 script = ExtResource("8_r")
-height = "10.8642"
+height = 10.8642
 
 [node name="Tree45" type="Node3D" parent="."]
 transform = Transform3D(0.9968, 0, 0.0799403, 0, 1, 0, -0.0799403, 0, 0.9968, 3.05699, 0, -440.887)
 script = ExtResource("8_r")
-height = "9.52095"
+height = 9.52095
 
 [node name="Tree46" type="Node3D" parent="."]
 transform = Transform3D(-0.999691, 0, 0.0248668, 0, 1, 0, -0.0248668, 0, -0.999691, -21.9142, 0, -452.59)
 script = ExtResource("8_r")
-height = "8.3196"
+height = 8.3196
 
 [node name="Tree47" type="Node3D" parent="."]
 transform = Transform3D(0.999999, 0, 0.00130686, 0, 1, 0, -0.00130686, 0, 0.999999, 2.56308, 0, -449.007)
 script = ExtResource("8_r")
-height = "8.71422"
+height = 8.71422
 
 [node name="Tree48" type="Node3D" parent="."]
 transform = Transform3D(-0.995579, 0, 0.0939317, 0, 1, 0, -0.0939317, 0, -0.995579, -20.9488, 0, -463.851)
 script = ExtResource("8_r")
-height = "9.4931"
+height = 9.4931
 
 [node name="Tree49" type="Node3D" parent="."]
 transform = Transform3D(-0.989736, 0, 0.142908, 0, 1, 0, -0.142908, 0, -0.989736, -19.0731, 0, -478.97)
 script = ExtResource("8_r")
-height = "10.4177"
+height = 10.4177
 
 [node name="Tree50" type="Node3D" parent="."]
 transform = Transform3D(0.989271, 0, -0.146092, 0, 1, 0, 0.146092, 0, 0.989271, 6.31944, 0, -479.597)
 script = ExtResource("8_r")
-height = "11.1305"
+height = 11.1305
 
 [node name="Tree51" type="Node3D" parent="."]
 transform = Transform3D(-0.989121, 0, 0.147107, 0, 1, 0, -0.147107, 0, -0.989121, -16.9835, 0, -492.996)
 script = ExtResource("8_r")
-height = "9.52106"
+height = 9.52106
 
 [node name="Tree52" type="Node3D" parent="."]
 transform = Transform3D(0.988505, 0, -0.151191, 0, 1, 0, 0.151191, 0, 0.988505, 8.05081, 0, -489.755)
 script = ExtResource("8_r")
-height = "11.2046"
+height = 11.2046
 
 [node name="Tree53" type="Node3D" parent="."]
 transform = Transform3D(-0.974185, 0, 0.22575, 0, 1, 0, -0.22575, 0, -0.974185, -14.3254, 0, -508.851)
 script = ExtResource("8_r")
-height = "10.4917"
+height = 10.4917
 
 [node name="Tree54" type="Node3D" parent="."]
 transform = Transform3D(0.97649, 0, -0.215561, 0, 1, 0, 0.215561, 0, 0.97649, 11.8235, 0, -499.707)
 script = ExtResource("8_r")
-height = "9.72637"
+height = 9.72637
 
 [node name="Tree55" type="Node3D" parent="."]
 transform = Transform3D(-0.993337, 0, 0.115248, 0, 1, 0, -0.115248, 0, -0.993337, -7.91571, 0, -538.981)
 script = ExtResource("8_r")
-height = "9.48968"
+height = 9.48968
 
 [node name="Tree56" type="Node3D" parent="."]
 transform = Transform3D(0.991103, 0, -0.133095, 0, 1, 0, 0.133095, 0, 0.991103, 18.8386, 0, -533.943)
 script = ExtResource("8_r")
-height = "9.98461"
+height = 9.98461
 
 [node name="Tree57" type="Node3D" parent="."]
 transform = Transform3D(-0.999925, 0, 0.0122323, 0, 1, 0, -0.0122323, 0, -0.999925, -5.14548, 0, -548.185)
 script = ExtResource("8_r")
-height = "10.8115"
+height = 10.8115
 
 [node name="Tree58" type="Node3D" parent="."]
 transform = Transform3D(0.999518, 0, -0.0310295, 0, 1, 0, 0.0310295, 0, 0.999518, 17.0451, 0, -545.226)
 script = ExtResource("8_r")
-height = "9.68206"
+height = 9.68206
 
 [node name="Tree59" type="Node3D" parent="."]
 transform = Transform3D(-0.998604, 0, -0.0528271, 0, 1, 0, 0.0528271, 0, -0.998604, -7.23415, 0, -559.43)
 script = ExtResource("8_r")
-height = "10.7765"
+height = 10.7765
 
 [node name="Tree60" type="Node3D" parent="."]
 transform = Transform3D(0.997509, 0, 0.0705367, 0, 1, 0, -0.0705367, 0, 0.997509, 18.6723, 0, -565.976)
 script = ExtResource("8_r")
-height = "9.84336"
+height = 9.84336
 
 [node name="Tree61" type="Node3D" parent="."]
 transform = Transform3D(0.9958, 0, 0.0915598, 0, 1, 0, -0.0915598, 0, 0.9958, 16.9895, 0, -586.929)
 script = ExtResource("8_r")
-height = "8.98033"
+height = 8.98033
 
 [node name="Tree62" type="Node3D" parent="."]
 transform = Transform3D(-0.98718, 0, -0.159608, 0, 1, 0, 0.159608, 0, -0.98718, -10.9262, 0, -599.857)
 script = ExtResource("8_r")
-height = "10.1433"
+height = 10.1433
 
 [node name="Tree63" type="Node3D" parent="."]
 transform = Transform3D(0.986922, 0, 0.161201, 0, 1, 0, -0.161201, 0, 0.986922, 15.2013, 0, -604.954)
 script = ExtResource("8_r")
-height = "10.7807"
+height = 10.7807
 
 [node name="Tree64" type="Node3D" parent="."]
 transform = Transform3D(-0.991488, 0, 0.130194, 0, 1, 0, -0.130194, 0, -0.991488, -17.1228, 0, -221.499)
 script = ExtResource("8_r")
-height = "8.3"
-branch = "7.5"
+height = 8.3
+branch = 7.5
 
 [node name="Tree65" type="Node3D" parent="."]
 transform = Transform3D(0.985055, 0, -0.172238, 0, 1, 0, 0.172238, 0, 0.985055, 0.83219, 0, -232.735)
 script = ExtResource("8_r")
-height = "8.3"
-branch = "7.5"
+height = 8.3
+branch = 7.5
 
 [node name="Tree66" type="Node3D" parent="."]
 transform = Transform3D(-0.965847, 0, 0.259114, 0, 1, 0, -0.259114, 0, -0.965847, -11.4758, 0, -251.998)
 script = ExtResource("8_r")
-height = "8.3"
-branch = "7.5"
+height = 8.3
+branch = 7.5
 
 [node name="Tree67" type="Node3D" parent="."]
 transform = Transform3D(0.95168, 0, -0.307092, 0, 1, 0, 0.307092, 0, 0.95168, 7.28428, 0, -258.859)
 script = ExtResource("8_r")
-height = "8.3"
-branch = "7.5"
+height = 8.3
+branch = 7.5
 
 [node name="Logjam" type="Node3D" parent="."]
 transform = Transform3D(-0.964063, 0, -0.265673, 0, 1, 0, 0.265673, 0, -0.964063, -7.42553, 0, -176.75)
 script = ExtResource("9_r")
-width = "20.0"
+width = 20.0
 
 [node name="CoveredBridge" type="Node3D" parent="."]
 transform = Transform3D(-0.989176, 0, 0.146732, 0, 1, 0, -0.146732, 0, -0.989176, 12.3832, 0, -313.656)

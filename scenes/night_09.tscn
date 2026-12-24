@@ -2441,7 +2441,7 @@ script = ExtResource("9_r")
 [node name="Hangar1" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24, 0, -70)
 script = ExtResource("10_r")
-windsock = "true"
+windsock = true
 
 [node name="Hangar2" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24, 0, -100)
@@ -2451,8 +2451,8 @@ sign_text = "CROP DUSTING - SINCE 1931"
 [node name="FuelTruck" type="Node3D" parent="."]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 8, 0, -146)
 script = ExtResource("11_r")
-truck = "true"
-blast_radius = "9.0"
+truck = true
+blast_radius = 9.0
 
 [node name="Runway" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.02, -140)

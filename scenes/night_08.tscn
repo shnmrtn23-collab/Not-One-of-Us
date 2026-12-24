@@ -708,15 +708,15 @@ script = ExtResource("8_r")
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 44, -8, -137)
 script = ExtResource("9_r")
 label_text = "DIESEL"
-blast_radius = "7.0"
+blast_radius = 7.0
 
 [node name="Courthouse" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -66)
 script = ExtResource("10_r")
 sign_text = "COUNTY COURTHOUSE"
 size = Vector3(30, 11, 16)
-tone = "0.7"
-awning = "false"
+tone = 0.7
+awning = false
 
 [node name="Shop0" type="Node3D" parent="."]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -18, 0, -10)
