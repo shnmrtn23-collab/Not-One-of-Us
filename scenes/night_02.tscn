@@ -60,6 +60,7 @@ point_count = 14
 
 [node name="Night02" type="Node3D"]
 script = ExtResource("1_dir")
+ambience = "amb_field"
 music = "m_farm"
 next_reel = "res://scenes/night_03.tscn"
 reel_title = "NIGHT 2: THE COTTON FIELD"

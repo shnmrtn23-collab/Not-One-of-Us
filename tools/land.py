@@ -22,7 +22,7 @@ def gd(v):
 
 def props(zones, **kw):
     """Node properties for a Landscape node."""
-    p = {k: (gd(v) if isinstance(v, (bool, tuple, list)) else v) for k, v in kw.items()}
+    p = {k: gd(v) for k, v in kw.items()}
     p["zones"] = "Array[Dictionary](%s)" % gd(zones)
     return p
 

@@ -37,6 +37,12 @@ const SOUNDS := {
 	"hum_wrong": preload("res://audio/hum_wrong.wav"),
 	"phone_ring": preload("res://audio/phone_ring.wav"),
 	"breath": preload("res://audio/breath.wav"),
+	# Night critters, played far off by scenery/ambient_life.gd (tools/make_ambience.py).
+	"dog_far": preload("res://audio/dog_far.wav"),
+	"owl": preload("res://audio/owl.wav"),
+	"whippoorwill": preload("res://audio/whippoorwill.wav"),
+	"bullfrog": preload("res://audio/bullfrog.wav"),
+	"screech": preload("res://audio/screech.wav"),
 }
 const LOOPS := {
 	"theme": preload("res://audio/theme.wav"),
@@ -52,6 +58,11 @@ const LOOPS := {
 	"m_ship": preload("res://audio/m_ship.wav"),
 	"boss": preload("res://audio/boss.wav"),
 	"radio_static": preload("res://audio/radio_static.wav"),
+	# Night beds (tools/make_ambience.py).
+	"amb_field": preload("res://audio/amb_field.wav"),
+	"amb_creek": preload("res://audio/amb_creek.wav"),
+	"amb_woods": preload("res://audio/amb_woods.wav"),
+	"amb_town": preload("res://audio/amb_town.wav"),
 }
 ## Every spoken line, packed in one bank (see tools/make_voices.py).
 const VOICE_BANK := "res://audio/voice/voices.wav"

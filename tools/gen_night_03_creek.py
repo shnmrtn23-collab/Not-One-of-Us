@@ -163,5 +163,6 @@ LAND = (land.woods(300, near=40, far=200, density=0.5)
            {"piece": "dead_tree", "band": "[0, -1, 16, 60, 0]", "count": 12, "clear": 16.0, "seed": 312}]
         + land.kudzu(313, 120, 300, side=1, count=12, near=18, far=40)
         + land.ground_cover(320, near=9, far=160, verge=(16, 22)))
-r.landscape(LAND, seed_value=3, road=False, water_width=7.6, water_color=land.color(*r.ground["color"]), flat_radius=34.0)
+r.landscape(LAND, life="creek", seed_value=3, road=False, water_width=7.6, water_color=land.color(*r.ground["color"]), flat_radius=34.0)
+r.ambience = "amb_creek"  # night bed (tools/make_ambience.py)
 r.write(sys.argv[1])

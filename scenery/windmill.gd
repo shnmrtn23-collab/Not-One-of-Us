@@ -16,5 +16,22 @@ func _ready() -> void:
 	Kit.place("windmill_rotor", _rotor)
 
 
+var _creak_t := 2.0
+var _creak: AudioStreamPlayer3D
+
+
 func _process(delta: float) -> void:
 	_rotor.rotation.z += delta * 1.4
+	# The old wheel creaks now and then as it turns.
+	_creak_t -= delta
+	if _creak_t <= 0.0:
+		_creak_t = randf_range(3.5, 7.0)
+		if _creak == null:
+			_creak = AudioStreamPlayer3D.new()
+			_creak.stream = Sfx.SOUNDS["creak"]
+			_creak.unit_size = 10.0
+			_creak.volume_db = -10.0
+			_creak.position = _rotor.position
+			add_child(_creak)
+		_creak.pitch_scale = randf_range(0.7, 0.9)
+		_creak.play()

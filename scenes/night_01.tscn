@@ -59,7 +59,7 @@ point_count = 12
 [node name="Night01" type="Node3D"]
 script = ExtResource("1_r")
 music = "m_farm"
-ambience = "night"
+ambience = "amb_field"
 reel_title = "NIGHT 1: THE NIGHT THEY FELL"
 reel_subtitle = "COTTON HOLLOW, GEORGIA - THE NIGHT BEFORE"
 end_line = "END OF NIGHT 1 - NEXT: THE COTTON FIELD"

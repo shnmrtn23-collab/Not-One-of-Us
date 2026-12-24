@@ -117,5 +117,6 @@ LAND = (land.woods(800, near=60, far=200, density=0.45)
         + [{"piece": "hedge", "rect": "Rect2(-34, -40, 68, 20)", "count": 10, "clear": 6.0, "seed": 812}]
         + land.ground_cover(820, near=6, far=160, rocks=False)
         + land.street_props(840, 4, 130, offset=7.0))
-r.landscape(LAND, seed_value=8, road=False, grass_color=land.color(*r.ground["color"]))
+r.landscape(LAND, life="town", seed_value=8, road=False, grass_color=land.color(*r.ground["color"]))
+r.ambience = "amb_town"  # night bed (tools/make_ambience.py)
 r.write(sys.argv[1])

@@ -86,7 +86,7 @@ point_count = 14
 script = ExtResource("1_dir")
 music = "m_town"
 alt_curve = SubResource("ShortCurve")
-ambience = "night"
+ambience = "amb_town"
 next_reel = "res://scenes/night_06.tscn"
 reel_title = "NIGHT 5: MAIN STREET"
 reel_subtitle = "NOBODY IS WHO THEY SEEM"
@@ -1474,6 +1474,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.7, 1.8, -202.2)
 
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("40_land")
+life = "town"
 seed_value = 5
 road = false
 grass_color = Color(0.2, 0.2, 0.21, 1)

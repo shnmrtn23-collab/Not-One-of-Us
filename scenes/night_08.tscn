@@ -60,7 +60,7 @@ point_count = 20
 [node name="Night08" type="Node3D"]
 script = ExtResource("1_r")
 music = "m_bunker"
-ambience = "night"
+ambience = "amb_town"
 reel_title = "NIGHT 8: THE BUNKER"
 reel_subtitle = "CAPACITY 200"
 end_line = "END OF NIGHT 8 - NEXT: THE MOTHERSHIP"
@@ -750,6 +750,7 @@ script = ExtResource("11_r")
 [node name="Landscape" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 script = ExtResource("12_r")
+life = "town"
 seed_value = 8
 road = false
 grass_color = Color(0.22, 0.22, 0.21, 1)

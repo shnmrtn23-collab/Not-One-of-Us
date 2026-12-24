@@ -177,4 +177,5 @@ LAND = ([{"piece": "pine_loblolly", "band": "[0, -1, 40, 300, 0]", "density": 0.
         + land.yard(940, 0, -85, 80, 70, 16, ("barrel", "barrel", "crate", "crate"), clear=9.0))
 r.landscape(LAND, seed_value=9, road=False, hill_height=0.0, treeline=False, max_piece=160.0,
             grass_color=land.color(*r.ground["color"]))
+r.ambience = "amb_field"  # night bed (tools/make_ambience.py)
 r.write(sys.argv[1])

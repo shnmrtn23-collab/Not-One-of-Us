@@ -160,4 +160,5 @@ r.look_target("Strike2", (STRIKE2[0], 1.0, STRIKE2[2]))
 r.look_target("CraterLook", (0, 1.6, -392))
 
 print("NIGHT 1 length %.1f  strike1 %.1f barn %.1f tractor %.1f miss %.1f crater %.1f" % (P.total, d1, db, dt, dm, dc))
+r.ambience = "amb_field"  # night bed (tools/make_ambience.py)
 r.write(sys.argv[1])

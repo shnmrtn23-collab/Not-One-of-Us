@@ -1010,7 +1010,7 @@ func _on_enemy_attacked(enemy: EnemyBase) -> void:
 
 ## Something reached a player: a swipe, a glob, a weevil on the coaster track.
 func _hurt_player(pid: int, from: Vector3) -> void:
-	if _game_over or _finished:
+	if _game_over or _finished or DevTools.god:
 		return
 	if not players[pid].active or players[pid].out:
 		pid = _pick_target()

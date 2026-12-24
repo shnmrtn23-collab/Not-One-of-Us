@@ -49,7 +49,9 @@ extends Node3D
 ## stand out against them the way they would on a real clear night.
 @export var hills_color := Color(0.19, 0.2, 0.24)
 @export var seed_value := 1
-@export var keep_out: Array[Rect2] = []  ## extra areas kept flat and plant-free (crop fields, creeks)
+@export var keep_out: Array[Rect2] = []
+## Night life (scenery/ambient_life.gd): "field", "creek", "woods", "town", "fair", "none".
+@export var life := "field"  ## extra areas kept flat and plant-free (crop fields, creeks)
 @export var zones: Array[Dictionary] = []
 
 const TALL := 1.6  ## plants taller than this keep out of sight lines
@@ -67,6 +69,7 @@ var _lane_grid := {}
 var _noise := FastNoiseLite.new()
 var _rail_len := 0.0
 var built := false
+var ambient: AmbientLife
 var counts := {}  # piece -> instances placed (for tests)
 
 
@@ -96,6 +99,14 @@ func _build() -> void:
 	for z in zones:
 		_scatter(z, i)
 		i += 1
+	if life != "none":
+		ambient = AmbientLife.new()
+		ambient.name = "AmbientLife"
+		ambient.profile = life
+		ambient.land = self
+		ambient.rail = _rail
+		add_child(ambient)
+		ambient.build()
 	var g := get_parent().get_node_or_null("Ground") as Node3D
 	if g:
 		g.visible = false
