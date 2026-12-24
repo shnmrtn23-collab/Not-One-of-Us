@@ -313,3 +313,68 @@ def water_drum():
 
 PIECES += [shooting_gallery_body, coaster_station_body, gallery_duck_cutout, crater_rim,
            meteor_shell, bunk, water_drum]
+
+
+# --- Cocoons and the last seed pod ----------------------------------------------
+
+def _silk_bands(rnd, y0, y1, r, n):
+    for i in range(n):
+        y = y0 + (y1 - y0) * (i + 0.5) / n
+        rr = r * (1.0 - abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2 * 0.55)
+        cyl(rr + 0.04, 0.05, (0, y, 0), "Silk", verts=10, rot=(rnd.uniform(-14, 14), 0, rnd.uniform(-14, 14)))
+
+
+def cocoon_body():
+    """A person sealed in silk, about 2.1 m, centred on the origin: an
+    elongated lumpy wrap with the shape of a head, shoulders and a hand
+    pressed against the inside, bound round with tighter bands and trailing
+    threads. The Silk material is swapped for cocoon.gd's pulsing glow."""
+    rnd = random.Random(51)
+    blob(0.5, (0, -0.05, 0), "Silk", scale=(0.9, 2.05, 0.85), subdiv=2, jitter=0.07, seed=52)
+    blob(0.26, (0, 0.78, 0.04), "Silk", scale=(1.0, 1.15, 1.0), subdiv=1, jitter=0.05, seed=53)  # head
+    for s in (-1, 1):
+        blob(0.2, (s * 0.3, 0.45, 0.0), "Silk", scale=(1.2, 0.8, 1.0), subdiv=1, jitter=0.06, seed=54 + s)  # shoulders
+    blob(0.12, (0.18, 0.1, 0.4), "Silk", scale=(1.0, 1.3, 0.5), subdiv=1, jitter=0.05, seed=57)  # a hand pushing out
+    for k in range(4):
+        cyl(0.018, 0.12, (0.12 + k * 0.05, 0.26, 0.42), "Silk", verts=4, rot=(80, 0, 0))  # fingers
+    _silk_bands(rnd, -0.95, 0.65, 0.46, 7)
+    for i in range(6):  # threads
+        a = rnd.uniform(0, math.tau)
+        cone(0.012, 0.002, rnd.uniform(0.25, 0.6), (math.cos(a) * 0.25, -0.9, math.sin(a) * 0.25), "Silk", verts=3,
+             rot=(180 + rnd.uniform(-15, 15), rnd.uniform(0, 360), 0))
+    cone(0.12, 0.04, 0.5, (0, 1.0, 0), "Silk", verts=6)  # where it's spun to the strand
+
+
+def cocoon_torn():
+    """The empty cocoon after it's cut open: two shredded flaps peeled back
+    from a dark slit, threads hanging, goo inside."""
+    rnd = random.Random(61)
+    for s in (-1, 1):
+        blob(0.48, (s * 0.2, -0.1, -0.05), "Silk", scale=(0.45, 1.9, 0.75), subdiv=1, jitter=0.12, seed=62 + s)
+    blob(0.4, (0, -0.1, -0.1), "K_Dark", scale=(0.5, 1.7, 0.5), subdiv=1, jitter=0.05, seed=65)
+    for i in range(8):
+        cone(0.02, 0.003, rnd.uniform(0.3, 0.8), (rnd.uniform(-0.35, 0.35), rnd.uniform(-0.9, 0.3), 0.25), "Silk", verts=3,
+             rot=(180 + rnd.uniform(-25, 25), rnd.uniform(0, 360), 0))
+    cone(0.12, 0.04, 0.5, (0, 0.85, 0), "Silk", verts=6)
+
+
+def cocoon_strand():
+    """The silk rope the cocoon hangs from: 1 m (scaled to the hang),
+    twisted from three threads, top at the origin, hanging down."""
+    for k in range(3):
+        a = k * math.tau / 3
+        box((0.03, 1.0, 0.03), (math.cos(a) * 0.03, -0.5, math.sin(a) * 0.03), "Silk", bevel=0.0, rot=(0, k * 40, 4))
+
+
+def seed_pod_half():
+    """One half of a seed pod's husk: ribbed, veined and leathery, split down
+    the middle (the glowing core stays in code). Radius ~0.55."""
+    blob(0.55, (0, 0, 0), "Husk", scale=(0.5, 1.0, 1.0), subdiv=2, jitter=0.08, seed=71)
+    for i in range(6):  # ribs
+        a = (i - 2.5) * 0.45
+        box((0.06, 0.95, 0.05), (0.27 - 0.02 * abs(i - 2.5), 0, math.sin(a) * 0.45), "Bark", bevel=0.0,
+            rot=(0, 0, math.degrees(a) * 0.2))
+    blob(0.12, (0, 0.55, 0), "Husk", scale=(0.6, 1.4, 0.6), subdiv=1, jitter=0.1, seed=72)  # stem stub
+
+
+PIECES += [cocoon_body, cocoon_torn, cocoon_strand, seed_pod_half]

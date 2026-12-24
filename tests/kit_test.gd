@@ -21,7 +21,8 @@ const PIECES := ["wall_siding", "wall_siding_window", "wall_siding_door", "wall_
 	"saucer_hull", "mothership_trim", "pickup_truck",
 	"cypress", "billboard", "road_sign", "log", "dynamite_box", "boiler_body", "blast_door_frame",
 	"blast_door_disc", "radio_mast", "radio_shack", "neon_board", "shooting_gallery_body",
-	"coaster_station_body", "gallery_duck_cutout", "crater_rim", "meteor_shell", "bunk", "water_drum"]
+	"coaster_station_body", "gallery_duck_cutout", "crater_rim", "meteor_shell", "bunk", "water_drum",
+	"cocoon_body", "cocoon_torn", "cocoon_strand", "seed_pod_half"]
 
 
 func _ready() -> void:

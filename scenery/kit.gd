@@ -13,7 +13,7 @@ const DIR := "res://models/kit/"
 const KEYS := ["Siding", "Trim", "Brick", "Roof", "Door", "Shutter", "Awning", "Sign",
 	"Wood", "Metal", "Concrete", "Cotton", "Canvas",
 	"Leaf", "Leaf2", "Bark", "Moss", "Grass", "Kudzu", "Rock", "Stalk",
-	"Paint", "Barn"]
+	"Paint", "Barn", "Silk", "Husk"]
 
 static var _cache := {}
 

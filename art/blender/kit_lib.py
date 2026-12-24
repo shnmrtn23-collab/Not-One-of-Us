@@ -44,6 +44,8 @@ COLORS = {
     "Paint": (0.42, 0.42, 0.4),
     # Farm: barn red sits mid-dark on film.
     "Barn": (0.22, 0.05, 0.035),
+    # Alien things: pale silk, leathery seed husk.
+    "Silk": (0.55, 0.58, 0.5), "Husk": (0.22, 0.2, 0.14),
     # A window lit from inside: warm and glowing.
     "K_Lit": (1.0, 0.85, 0.55),
 }

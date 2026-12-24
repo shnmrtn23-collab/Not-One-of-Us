@@ -11,21 +11,32 @@ var _hits := 0
 var _body: Node3D
 var _mat: StandardMaterial3D
 var _t := 0.0
+var _torn: Node3D
+
+
+## Swap the kit's Silk paint for the pulsing glow material.
+func _glow(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var base := m.mesh.surface_get_material(s)
+			if base and base.resource_name == "Silk":
+				m.set_surface_override_material(s, _mat)
 
 
 func _ready() -> void:
-	var strand := SetKit.mat(Color(0.75, 0.78, 0.7))
-	SetKit.box(self, Vector3(0.08, hang, 0.08), Vector3(0, -hang / 2, 0), strand)
+	# Kit pieces (art/blender/kit_props.py): the silk rope, the wrapped body
+	# with someone's head, shoulders and a hand pressing out, and the torn
+	# husk left behind. The silk glows faintly and pulses.
+	Kit.place("cocoon_strand", self).scale = Vector3(1, hang, 1)
 	_body = Node3D.new()
 	_body.position = Vector3(0, -hang - 1.0, 0)
 	add_child(_body)
 	_mat = SetKit.mat(Color(0.88, 0.9, 0.82), 0.4)
-	var c := SphereMesh.new()
-	c.radius = 0.5
-	c.height = 1.0
-	SetKit.mesh(_body, c, Vector3.ZERO, _mat).scale = Vector3(0.9, 2.1, 0.9)
-	for i in 5:
-		SetKit.box(_body, Vector3(0.95, 0.06, 0.95), Vector3(0, -0.8 + i * 0.4, 0), strand, Vector3(0, i * 30.0, 8.0 * (i % 2)))
+	_glow(Kit.place("cocoon_body", _body))
+	_torn = Kit.place("cocoon_torn", self, _body.position)
+	_torn.visible = false
+	_glow(_torn)
 	var zone := HitZone.new()
 	zone.target = self
 	zone.monitoring = false
@@ -78,6 +89,9 @@ func receive_hit(_damage: float, player_id: int, _weak: bool, pos: Vector3) -> b
 		(z as HitZone).collision_layer = 0
 	Fx.puff(get_parent(), aim_point(), Color(Fx.GOO, 0.7), 1.4, 0.5)
 	_body.visible = false
+	_torn.visible = true
+	_torn.rotation.y = _body.rotation.y
+	_torn.create_tween().tween_property(_torn, "rotation:z", 0.12, 0.4).set_trans(Tween.TRANS_BOUNCE)
 	var d := _director()
 	if d and not d._finished:
 		var ground := aim_point()

@@ -20,7 +20,6 @@ func _ready() -> void:
 		var a := TAU * i / 30.0 + randf() * 0.1
 		Kit.place("cattail", self, Vector3(cos(a) * (radius + 0.6), 0, sin(a) * (radius + 0.6)), randf() * 360.0, {}, randf_range(0.8, 1.2))
 	# The last pod, half-buried on the bank ahead (local -Z side).
-	var husk := SetKit.mat(Color(0.6, 0.58, 0.5))
 	_pod_core = SetKit.mat(Color(0.95, 1.0, 0.85), 0.0)
 	var pod := Node3D.new()
 	pod.position = Vector3(1.5, 0.4, -radius - 2.5)
@@ -32,10 +31,7 @@ func _ready() -> void:
 	for s in [-1.0, 1.0]:
 		var h := Node3D.new()
 		pod.add_child(h)
-		var half := SphereMesh.new()
-		half.radius = 0.55
-		half.height = 1.0
-		SetKit.mesh(h, half, Vector3(s * 0.22, 0.2, 0), husk).scale = Vector3(0.55, 1.0, 1.0)
+		Kit.place("seed_pod_half", h, Vector3(s * 0.22, 0.2, 0), 0.0 if s > 0 else 180.0)  # art/blender/kit_props.py
 		_pod_halves.append(h)
 	var mark := Marker3D.new()
 	mark.name = "LastPod"
