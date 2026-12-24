@@ -6,6 +6,7 @@ generator hall, the vault: hold the hall while the survivors run, seal the
 door, and out the emergency exit to the road to Hatcher's airfield."""
 import sys
 from reel_kit import *
+import land
 
 r = Reel("Night08", title="NIGHT 8: THE BUNKER", subtitle="CAPACITY 200",
          end_line="END OF NIGHT 8 - NEXT: THE MOTHERSHIP", next_reel="res://scenes/night_09.tscn", music="m_bunker")
@@ -109,4 +110,11 @@ r.look_target("VaultLook", (41, F + 1.8, -188))
 r.look_target("HallLook", (40, F + 1.5, -140))
 
 print("NIGHT 8 length %.1f  square %.1f bunks %.1f generator %.1f vault %.1f" % (P.total, d1, db, dg, dv))
+# --- Town square and the woods past it (scenery/landscape.gd). -----------------
+LAND = (land.woods(800, near=60, far=200, density=0.45)
+        + land.scattered("magnolia", 810, 4, rect="Rect2(-30, -60, 60, 30)", clear=10.0)
+        + land.scattered("oak_moss", 811, 5, rect="Rect2(-60, -120, 120, 60)", clear=16.0)
+        + [{"piece": "hedge", "rect": "Rect2(-34, -40, 68, 20)", "count": 10, "clear": 6.0, "seed": 812}]
+        + land.ground_cover(820, near=6, far=160, rocks=False))
+r.landscape(LAND, seed_value=8, road=False, grass_color=land.color(*r.ground["color"]))
 r.write(sys.argv[1])

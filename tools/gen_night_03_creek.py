@@ -6,6 +6,7 @@ covered bridge, the rapids, stuck on a sandbar with a caller, and the
 Route 9 bridge where Hollow Dairy's milk truck sits with the keys in it."""
 import math, random, sys
 from reel_kit import *
+import land
 
 random.seed(3)
 BY = 1.6  # camera height in the boat
@@ -155,4 +156,12 @@ r.node("Sandbar", "res://scenery/roadside.gd", P.at(dsb, 6, 20, 0), props={"kind
 r.box("SandbarMound", (9, 0.5, 6), P.at(dsb, 3, 14, 0.1), (0.4, 0.37, 0.32))
 
 print("NIGHT 3 length %.1f  logjam %.1f bridge %.1f rapids %.1f sandbar %.1f end %.1f" % (P.total, dj, dbr, dra, dsb, dend))
+# --- The land beyond the banks (scenery/landscape.gd). -------------------------
+LAND = (land.woods(300, near=40, far=200, density=0.5)
+        + [{"piece": "cattail", "band": "[0, -1, 6.6, 7.6, 0]", "density": 9.0, "clear": 6.2, "over": True, "seed": 310},
+           {"piece": "oak_moss", "band": "[0, -1, 18, 40, 0]", "count": 34, "clear": 17.0, "seed": 311},
+           {"piece": "dead_tree", "band": "[0, -1, 16, 60, 0]", "count": 12, "clear": 16.0, "seed": 312}]
+        + land.kudzu(313, 120, 300, side=1, count=12, near=18, far=40)
+        + land.ground_cover(320, near=9, far=160, verge=(16, 22)))
+r.landscape(LAND, seed_value=3, road=False, water_width=7.6, water_color=land.color(*r.ground["color"]), flat_radius=34.0)
 r.write(sys.argv[1])

@@ -4,6 +4,7 @@ people in them, the boiler, up the cotton belt to the catwalk over the
 nursery vats, and down into the vat room where the Pod Mother grows."""
 import sys
 from reel_kit import *
+import land
 
 r = Reel("Night06", title="NIGHT 6: THE COTTON MILL", subtitle="WHERE THEY GROW",
          end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn", music="m_mill",
@@ -111,4 +112,12 @@ r.look_target("BoilerLook", (8, 2.5, -162))
 r.look_target("MotherLook", (0, 4.2, -291))
 
 print("NIGHT 5 length %.1f  yard %.1f cocoons %.1f boiler %.1f catwalk %.1f mother %.1f" % (P.total, dy, dc, db, dw, dm))
+# --- Mill country (scenery/landscape.gd). ---------------------------------------
+LAND = (land.woods(600, near=40, far=200, density=0.5)
+        + land.kudzu(610, 40, 200, side=-1, count=16, near=18, far=38)
+        + land.kudzu(611, 40, 200, side=1, count=14, near=18, far=38)
+        + land.scattered("pecan", 612, 10, rect="Rect2(-60, -60, 30, 50)", clear=20.0)
+        + land.fence(613, 0, 100, offset=19.0)
+        + land.ground_cover(620))
+r.landscape(LAND, seed_value=6, road=False)
 r.write(sys.argv[1])

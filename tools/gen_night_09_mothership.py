@@ -5,6 +5,7 @@ the core chamber where the Overseer hangs; the escape in Gus's truck out
 the rim door, a parachute, the ship going up, and the pond at dawn."""
 import sys
 from reel_kit import *
+import land
 
 r = Reel("Night09", title="NIGHT 9: THE MOTHERSHIP", subtitle="THE LAST NIGHT",
          end_line="THE END... ?", next_reel="", music="m_ship", extra={"cross_on_radio": "false"})
@@ -169,4 +170,10 @@ r.look_target("TruckLook", (72, 139.5, -1548))
 r.look_target("ShipBack", SHIP)
 
 print("NIGHT 7 length %.1f  runway %.1f/%.1f takeoff %.1f beam %.1f bay %.1f corridor %.1f core %.1f truck %.1f exit %.1f" % (P.total, d1, d2, dto, db, d6, d7, d8, dt, dx))
+# --- Woods between the fields (scenery/landscape.gd). ----------------------------
+LAND = ([{"piece": "pine_loblolly", "band": "[0, -1, 40, 300, 0]", "density": 0.22, "scale": "[0.8, 1.3]", "seed": 900},
+         {"piece": "oak_moss", "band": "[0, -1, 30, 200, 0]", "density": 0.03, "seed": 901}]
+        + land.ground_cover(910, near=10, far=120, d1=360))
+r.landscape(LAND, seed_value=9, road=False, hill_height=0.0, treeline=False, max_piece=160.0,
+            grass_color=land.color(*r.ground["color"]))
 r.write(sys.argv[1])

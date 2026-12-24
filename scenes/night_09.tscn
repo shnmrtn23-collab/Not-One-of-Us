@@ -12,11 +12,12 @@
 [ext_resource type="Script" path="res://scenery/hangar.gd" id="10_r"]
 [ext_resource type="Script" path="res://scenery/gas_pump.gd" id="11_r"]
 [ext_resource type="Script" path="res://scenery/farmhouse.gd" id="12_r"]
-[ext_resource type="PackedScene" path="res://enemies/grunt.tscn" id="13_r"]
-[ext_resource type="PackedScene" path="res://enemies/scout_saucer.tscn" id="14_r"]
-[ext_resource type="PackedScene" path="res://enemies/sentinel.tscn" id="15_r"]
-[ext_resource type="PackedScene" path="res://enemies/splitter.tscn" id="16_r"]
-[ext_resource type="PackedScene" path="res://enemies/overseer.tscn" id="17_r"]
+[ext_resource type="Script" path="res://scenery/landscape.gd" id="13_r"]
+[ext_resource type="PackedScene" path="res://enemies/grunt.tscn" id="14_r"]
+[ext_resource type="PackedScene" path="res://enemies/scout_saucer.tscn" id="15_r"]
+[ext_resource type="PackedScene" path="res://enemies/sentinel.tscn" id="16_r"]
+[ext_resource type="PackedScene" path="res://enemies/splitter.tscn" id="17_r"]
+[ext_resource type="PackedScene" path="res://enemies/overseer.tscn" id="18_r"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.02, 0.025, 0.06, 1)
@@ -2151,280 +2152,280 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 0, -70)
 script = ExtResource("4_r")
 wave = 1
 delay = 0
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt1" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15, 0, -66)
 script = ExtResource("4_r")
 wave = 1
 delay = 1
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt2" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 0, -74)
 script = ExtResource("4_r")
 wave = 1
 delay = 2
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt3" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -100)
 script = ExtResource("4_r")
 wave = 1
 delay = 1.5
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt4" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15, 0, -96)
 script = ExtResource("4_r")
 wave = 1
 delay = 2.5
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt5" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -104)
 script = ExtResource("4_r")
 wave = 1
 delay = 3.5
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W1_Grunt6" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, -68)
 script = ExtResource("4_r")
 wave = 1
 delay = 4.5
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt7" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -142)
 script = ExtResource("4_r")
 wave = 2
 delay = 0
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt8" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -146)
 script = ExtResource("4_r")
 wave = 2
 delay = 0.6
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt9" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -148)
 script = ExtResource("4_r")
 wave = 2
 delay = 1.2
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt10" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -139)
 script = ExtResource("4_r")
 wave = 2
 delay = 1.8
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt11" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -150)
 script = ExtResource("4_r")
 wave = 2
 delay = 2.6
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt12" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -140)
 script = ExtResource("4_r")
 wave = 2
 delay = 3.4
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W2_Grunt13" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -144)
 script = ExtResource("4_r")
 wave = 2
 delay = 4.4
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W3_Flyer14" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.22, 71.67, -625.71)
 script = ExtResource("4_r")
 wave = 3
 delay = 0
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W3_Flyer15" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 41.75, 73.18, -630.07)
 script = ExtResource("4_r")
 wave = 3
 delay = 0.9
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W3_Flyer16" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30.38, 74.68, -637.29)
 script = ExtResource("4_r")
 wave = 3
 delay = 1.8
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W3_Flyer17" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.83, 73.11, -642.09)
 script = ExtResource("4_r")
 wave = 3
 delay = 2.7
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer18" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.33, 84.34, -881.55)
 script = ExtResource("4_r")
 wave = 4
 delay = 0
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer19" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.3, 85.48, -891.74)
 script = ExtResource("4_r")
 wave = 4
 delay = 1.2
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer20" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.08, 86.64, -894.4)
 script = ExtResource("4_r")
 wave = 4
 delay = 2.4
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer21" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.13, 84.78, -902.26)
 script = ExtResource("4_r")
 wave = 4
 delay = 3.6
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer22" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2, 85.91, -903.63)
 script = ExtResource("4_r")
 wave = 4
 delay = 4.8
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W4_Flyer23" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.05, 87.07, -915.62)
 script = ExtResource("4_r")
 wave = 4
 delay = 6
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W5_Flyer24" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.44, 101.4, -1255.88)
 script = ExtResource("4_r")
 wave = 5
 delay = 0
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W5_Flyer25" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.07, 102.89, -1260.36)
 script = ExtResource("4_r")
 wave = 5
 delay = 1
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W5_Flyer26" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.32, 104.4, -1267.56)
 script = ExtResource("4_r")
 wave = 5
 delay = 2
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W5_Flyer27" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.15, 102.9, -1272.55)
 script = ExtResource("4_r")
 wave = 5
 delay = 3
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W5_Flyer28" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.29, 104.46, -1279.83)
 script = ExtResource("4_r")
 wave = 5
 delay = 4
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W6_Grunt29" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 137.8, -1484)
 script = ExtResource("4_r")
 wave = 6
 delay = 0
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W6_Grunt30" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 137.8, -1486)
 script = ExtResource("4_r")
 wave = 6
 delay = 0.8
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W6_Grunt31" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 137.8, -1489)
 script = ExtResource("4_r")
 wave = 6
 delay = 1.6
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W6_Grunt32" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 137.8, -1480)
 script = ExtResource("4_r")
 wave = 6
 delay = 2.6
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W6_Grunt33" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 137.8, -1488)
 script = ExtResource("4_r")
 wave = 6
 delay = 3.6
-enemy_scene = ExtResource("13_r")
+enemy_scene = ExtResource("14_r")
 
 [node name="W6_Flyer34" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 141.8, -1490)
 script = ExtResource("4_r")
 wave = 6
 delay = 2
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W6_Flyer35" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 141.8, -1490)
 script = ExtResource("4_r")
 wave = 6
 delay = 3
-enemy_scene = ExtResource("14_r")
+enemy_scene = ExtResource("15_r")
 
 [node name="W7_Sentinel36" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 137.8, -1542)
 script = ExtResource("4_r")
 wave = 7
 delay = 0.5
-enemy_scene = ExtResource("15_r")
+enemy_scene = ExtResource("16_r")
 
 [node name="W7_Splitter37" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 137.8, -1534)
 script = ExtResource("4_r")
 wave = 7
 delay = 2
-enemy_scene = ExtResource("16_r")
+enemy_scene = ExtResource("17_r")
 
 [node name="W7_Splitter38" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 137.8, -1536)
 script = ExtResource("4_r")
 wave = 7
 delay = 3.5
-enemy_scene = ExtResource("16_r")
+enemy_scene = ExtResource("17_r")
 
 [node name="W8_Overseer39" type="Marker3D" parent="Spawners"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 144, -1582)
 script = ExtResource("4_r")
 wave = 8
 delay = 22
-enemy_scene = ExtResource("17_r")
+enemy_scene = ExtResource("18_r")
 
 [node name="Plane" type="Node3D" parent="Rail/Runner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
@@ -3189,6 +3190,17 @@ script = ExtResource("12_r")
 [node name="House2" type="Node3D" parent="."]
 transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 420, 0, -1528)
 script = ExtResource("12_r")
+
+[node name="Landscape" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("13_r")
+seed_value = 9
+road = false
+hill_height = 0.0
+treeline = false
+max_piece = 160.0
+grass_color = Color(0.24, 0.25, 0.22, 1)
+zones = Array[Dictionary]([{"piece": "pine_loblolly", "band": [0, -1, 40, 300, 0], "density": 0.22, "scale": [0.8, 1.3], "seed": 900}, {"piece": "oak_moss", "band": [0, -1, 30, 200, 0], "density": 0.03, "seed": 901}, {"piece": "grass_tuft", "band": [0, 360, 10, 120, 0], "density": 6, "scale": [0.6, 1.0], "seed": 910}, {"piece": "tall_grass", "band": [0, 360, 4.5, 12, 0], "density": 4, "seed": 911}, {"piece": "tall_grass", "band": [0, 360, 30, 60, 0], "density": 1.5, "seed": 912}, {"piece": ["rock", "rock", "rock_big"], "band": [0, 360, 10, 90, 0], "density": 0.12, "seed": 913}, {"piece": "shrub", "band": [0, 360, 14, 50, 0], "density": 0.25, "seed": 914}])
 
 [node name="LookTargets" type="Node3D" parent="."]
 

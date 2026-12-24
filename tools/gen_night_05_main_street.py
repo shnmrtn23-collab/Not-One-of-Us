@@ -3,6 +3,7 @@ Two routes fork at the end of Main Street: LONG (past the depot) and SHORT
 (through the silo yard, if the padlock is shot). They share the start and the
 town-square finale."""
 import math, sys
+import land
 
 Y = 2.2
 def norm(v):
@@ -274,6 +275,7 @@ res = [
  ("Script", "res://scenery/silo.gd", "16_silo"), ("Script", "res://scenery/silo_gate.gd", "17_gate"),
  ("Script", "res://scenery/depot.gd", "18_depot"), ("Script", "res://scenery/church.gd", "19_church"),
  ("Script", "res://scenery/fair_glimpse.gd", "20_fair"),
+ ("Script", "res://scenery/landscape.gd", "40_land"),
  ("PackedScene", "res://enemies/dropper.tscn", "21_drop"), ("PackedScene", "res://enemies/pod_crow.tscn", "22_crow"),
  ("PackedScene", "res://enemies/shield_pod.tscn", "23_shield"),
 ]
@@ -388,6 +390,15 @@ o.append('[node name="LookTargets" type="Node3D" parent="."]\n')
 o.append('[node name="DinerDoor" type="Marker3D" parent="LookTargets"]\ntransform = %s\n' % T((7, 1.6, -69)))
 o.append('[node name="CinemaDoor" type="Marker3D" parent="LookTargets"]\ntransform = %s\n' % T((-5, 1.6, -92)))
 o.append('[node name="Boxcar" type="Marker3D" parent="LookTargets"]\ntransform = %s\n' % T((boxcar[0], 1.8, boxcar[2])))
+# The land past the end of Main Street (scenery/landscape.gd): woods behind
+# the shops, magnolias and hedges on the church lawn, kudzu by the rail yard.
+LAND = (land.woods(500, near=45, far=200, density=0.45)
+        + land.scattered("magnolia", 510, 4, rect="Rect2(-30, -415, 60, 40)", clear=10.0)
+        + [{"piece": "hedge", "rect": "Rect2(-30, -380, 60, 6)", "count": 8, "clear": 5.0, "seed": 511}]
+        + land.scattered("oak_moss", 512, 10, band="[200, -1, 16, 40, 0]", clear=16.0)
+        + land.kudzu(513, 190, 330, side=0, count=10)
+        + land.ground_cover(520, near=12, far=160, verge=(13, 18), rocks=False))
+o.append(land.node_text(LAND, "40_land", seed_value=5, road=False, grass_color=land.color(0.2, 0.2, 0.21)))
 o.append('[node name="Gun" type="Node" parent="."]\nscript = ExtResource("6_gun")\n')
 o.append('[node name="HUD" type="CanvasLayer" parent="."]\nscript = ExtResource("7_hud")\n')
 open(sys.argv[1], "w").write("\n".join(o))

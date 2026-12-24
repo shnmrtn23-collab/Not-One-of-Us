@@ -149,12 +149,7 @@ LAND = [
     {"piece": "fence_rail", "line": "[20, 230, 6.5, 0, 4.0]", "keep": 0.8, "seed": 47},
     {"piece": "telephone_pole", "line": "[30, -1, 8.5, 1, 38.0]", "seed": 48},
 ]
-def gd(v):
-    if isinstance(v, dict): return "{" + ", ".join('"%s": %s' % (k, gd(x)) for k, x in v.items()) + "}"
-    if isinstance(v, list): return "[" + ", ".join(gd(x) for x in v) + "]"
-    if isinstance(v, (int, float)): return "%g" % v
-    return v if v[:1] in "[" or v.startswith("Rect2") else '"%s"' % v
-r.node("Landscape", "res://scenery/landscape.gd", (0, 0, 0), props={"seed_value": 7, "zones": "Array[Dictionary](%s)" % gd(LAND)})
+r.landscape(LAND, seed_value=7)
 r.look_target("Strike1", (STRIKE1[0], 1.2, STRIKE1[2]))
 r.look_target("BarnDoor", (BARN[0] - 4.5, 1.8, BARN[2]))
 r.look_target("TractorLook", (-6, 1.6, -199))

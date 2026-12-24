@@ -171,6 +171,18 @@ def cotton_plant():
         blob(0.085, (math.cos(a) * rr, rnd.uniform(0.45, 0.98), math.sin(a) * rr), "Cotton", subdiv=0, jitter=0.15, seed=80 + i)
 
 
+def cotton_plant_lo():
+    """The cheap cotton plant for whole fields (Night 2): ~150 triangles.
+    Mostly white bolls on a thin stalk, so a field reads as cotton, not rocks."""
+    rnd = random.Random(12)
+    cyl(0.025, 0.75, (0, 0.375, 0), "Stalk", verts=3)
+    blob(0.22, (0, 0.5, 0), "Leaf2", scale=(1.2, 0.6, 1.2), subdiv=0, jitter=0.12, seed=75)
+    for i in range(6):
+        a = i * 1.05 + rnd.uniform(-0.25, 0.25)
+        rr = rnd.uniform(0.12, 0.26)
+        blob(0.115, (math.cos(a) * rr, rnd.uniform(0.62, 1.0), math.sin(a) * rr), "Cotton", subdiv=0, jitter=0.15, seed=85 + i)
+
+
 def corn_stalk():
     rnd = random.Random(11)
     cyl(0.035, 2.3, (0, 1.15, 0), "Stalk", verts=5)
@@ -214,5 +226,5 @@ def kudzu_giant():
 PIECES = [
     pine_loblolly, pine_young, oak_moss, magnolia, pecan, dead_tree,
     shrub, hedge, grass_tuft, tall_grass, cattail, stump, rock, rock_big,
-    cotton_plant, corn_stalk, kudzu_mound, kudzu_figure, kudzu_giant,
+    cotton_plant, cotton_plant_lo, corn_stalk, kudzu_mound, kudzu_figure, kudzu_giant,
 ]

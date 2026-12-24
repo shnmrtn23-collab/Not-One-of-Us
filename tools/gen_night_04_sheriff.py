@@ -4,6 +4,7 @@ a roadblock of deputies (some of them aren't), the jail, and a stand in the
 radio tower yard while Dr. Cross calls the National Guard."""
 import sys
 from reel_kit import *
+import land
 
 r = Reel("Night04", title="NIGHT 4: THE SHERIFF'S OFFICE", subtitle="NOBODY IS COMING",
          end_line="END OF NIGHT 4 - NEXT: MAIN STREET", next_reel="res://scenes/night_05.tscn", music="m_town",
@@ -116,4 +117,13 @@ r.look_target("FieldLook", (-58, 1.5, -300))
 r.look_target("LotLook", (-22, 1.5, -316))
 
 print("NIGHT 3 length %.1f  gas %.1f roadblock %.1f station %.1f defense %.1f" % (P.total, dg, dr, ds, dd))
+# --- Route 9 country (scenery/landscape.gd). -----------------------------------
+LAND = (land.woods(400, near=36, far=200, density=0.5)
+        + land.kudzu(410, 30, 190, side=-1, count=18)
+        + land.kudzu(411, 60, 200, side=1, count=8, near=20, far=40)
+        + land.poles(412, d0=10, side=-1, offset=9.5, step=36.0)
+        + land.scattered("dead_tree", 413, 8, band="[0, -1, 18, 60, 0]")
+        + land.scattered("oak_moss", 414, 4, rect="Rect2(-40, -290, 28, 40)")
+        + land.ground_cover(420))
+r.landscape(LAND, seed_value=4, road=False)
 r.write(sys.argv[1])

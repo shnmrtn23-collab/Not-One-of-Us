@@ -223,6 +223,11 @@ class Reel:
             s += "%s = %s\n" % (k, v if raw else q(v))
         self.nodes.append(s)
 
+    def landscape(self, zones, **kw):
+        """Rolling ground, horizon and plants (scenery/landscape.gd); see land.py."""
+        import land
+        self.node("Landscape", "res://scenery/landscape.gd", (0, 0, 0), props=land.props(zones, **kw))
+
     def runner_child(self, name, script, pos=(0, 0, 0)):
         """A node that rides along with the rail (under the Runner), e.g. a plane."""
         self.nodes.append('[node name="%s" type="Node3D" parent="Rail/Runner"]\ntransform = %s\nscript = ExtResource("%s")\n' % (name, T(pos), self.res_id(script)))

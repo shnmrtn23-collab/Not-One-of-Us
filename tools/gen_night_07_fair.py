@@ -2,6 +2,7 @@
 Midway rescue, spore pods on the roofs, the shooting gallery, the Ferris wheel
 roll, the Hall of Mirrors, the Thunderbolt coaster, and the robot guard at the big top."""
 import math, sys
+import land
 
 Y = 2.2
 def norm(v):
@@ -280,7 +281,8 @@ res = [
  ("Script", "res://scenery/ferris_wheel.gd", "14_wheel"), ("Script", "res://scenery/hall_of_mirrors.gd", "15_hall"),
  ("Script", "res://scenery/coaster_track.gd", "16_track"), ("Script", "res://scenery/coaster_station.gd", "17_station"),
  ("Script", "res://scenery/big_top.gd", "18_bigtop"), ("Script", "res://scenery/fair_glimpse.gd", "19_glimpse"),
- ("Script", "res://scenery/street_lamp.gd", "20_lamp"), ("PackedScene", "res://enemies/spitter.tscn", "21_spit"), ("PackedScene", "res://enemies/sentinel.tscn", "22_sen"),
+ ("Script", "res://scenery/street_lamp.gd", "20_lamp"),
+ ("Script", "res://scenery/landscape.gd", "40_land"), ("PackedScene", "res://enemies/spitter.tscn", "21_spit"), ("PackedScene", "res://enemies/sentinel.tscn", "22_sen"),
  ("PackedScene", "res://enemies/pod_crow.tscn", "23_crow"), ("PackedScene", "res://enemies/pod_hound.tscn", "24_hound"), ("PackedScene", "res://enemies/caller.tscn", "25_caller"),
 ]
 for t, p, i in res:
@@ -378,6 +380,12 @@ for i, (x, z) in enumerate([(-30, -60), (-34, -110), (30, -70), (34, -150), (-40
     o.append('[node name="Tent%d" type="Node3D" parent="."]\ntransform = %s\nscript = ExtResource("10_booth")\nsign_text = ""\nwidth = 8.0\n' % (i, T((x, 0, z), 90 if x < 0 else -90)))
 o.append('[node name="LookTargets" type="Node3D" parent="."]\n')
 o.append('[node name="Gallery" type="Marker3D" parent="LookTargets"]\ntransform = %s\n' % T((7, 2.2, -104)))
+# The fairground's edge (scenery/landscape.gd): a pine treeline well back
+# from the tents, a few live oaks, grass and broomsedge.
+LAND = (land.woods(700, near=95, far=220, density=0.45)
+        + land.scattered("oak_moss", 710, 8, band="[0, -1, 50, 90, 0]", clear=40.0)
+        + land.ground_cover(720, near=12, far=160, verge=(14, 24)))
+o.append(land.node_text(LAND, "40_land", seed_value=70, road=False, grass_color=land.color(0.3, 0.28, 0.25), flat_radius=90.0))
 o.append('[node name="Gun" type="Node" parent="."]\nscript = ExtResource("6_gun")\n')
 o.append('[node name="HUD" type="CanvasLayer" parent="."]\nscript = ExtResource("7_hud")\n')
 open(sys.argv[1], "w").write("\n".join(o))

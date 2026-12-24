@@ -17,6 +17,8 @@ extends MultiMeshInstance3D
 ## Keep the cotton this far (m) from the rail, so the road follows the path.
 @export var road_path: NodePath
 @export var road_half_width := 5.5
+## Plant a kit piece (e.g. "cotton_plant_lo") instead of grey-box lumps.
+@export var kit_piece := ""
 
 
 func _ready() -> void:
@@ -40,10 +42,21 @@ func _ready() -> void:
 			z -= plant_spacing
 		x += row_spacing
 
-	var mesh := BoxMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.84, 0.78)
-	mesh.material = mat
+	var mesh: Mesh
+	var info := Landscape.piece_mesh(kit_piece) if kit_piece != "" else []
+	if info.is_empty():
+		mesh = BoxMesh.new()
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.85, 0.84, 0.78)
+		(mesh as BoxMesh).material = mat
+	else:
+		# Kit plants stand on their base and are about a metre tall already.
+		mesh = info[0]
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in transforms.size():
+			var t := transforms[i]
+			var k := 1.0 / plant_size
+			transforms[i] = Transform3D(t.basis.scaled(Vector3(k, k, k)), Vector3(t.origin.x, 0.0, t.origin.z)) * info[1]
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

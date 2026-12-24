@@ -45,6 +45,39 @@ func _ready() -> void:
 				blocked.append(mmi.name)
 				break
 	_check(blocked.is_empty(), "no tall plant stands in a sight line %s" % str(blocked))
+	r.queue_free()
+	await get_tree().process_frame
+	# Every other night: builds, flat along the rail, fair sight lines.
+	for n in range(2, 10):
+		var s = load("res://scenes/night_%02d.tscn" % n).instantiate()
+		s.wait_for_phone = false
+		add_child(s)
+		for i in 3:
+			await get_tree().process_frame
+		var ln: Landscape = s.get_node_or_null("Landscape")
+		_check(ln != null and ln.built, "night %d: the landscape builds" % n)
+		if ln == null:
+			continue
+		var rp: Path3D = s.get_node("Rail")
+		var w := 0.0
+		var dd := 0.0
+		while dd < rp.curve.get_baked_length():
+			var q := rp.to_global(rp.curve.sample_baked(dd))
+			w = maxf(w, absf(ln.height_at(q.x, q.z)))
+			dd += 5.0
+		var bad := []
+		for mmi in ln.find_children("*", "MultiMeshInstance3D", false, false):
+			var m: MultiMesh = (mmi as MultiMeshInstance3D).multimesh
+			if m.mesh.get_aabb().end.y < Landscape.TALL:
+				continue
+			for i in m.instance_count:
+				var o := m.get_instance_transform(i).origin
+				if ln._in_lane(Vector2(o.x, o.z)):
+					bad.append(mmi.name)
+					break
+		_check(w < 0.05 and bad.is_empty(), "night %d: flat road (%.2f m), clear sight lines %s, %d plants" % [n, w, str(bad), ln.counts.values().reduce(func(a, b): return a + b, 0)])
+		s.queue_free()
+		await get_tree().process_frame
 	print("DONE failures=%d" % _failures)
 	get_tree().quit()
 

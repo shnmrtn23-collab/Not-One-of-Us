@@ -24,6 +24,7 @@ extends Node3D
 ##   scale    [min, max] (default [0.8, 1.25])
 ##   colors   kit paint overrides, e.g. {"Leaf": Color(...)}
 ##   seed     int
+##   over     true: may stand inside set-piece footprints (cattails on a bank)
 
 @export var rail_path: NodePath = ^"../Rail"
 @export var hill_height := 9.0
@@ -36,12 +37,19 @@ extends Node3D
 @export var dirt_color := Color(0.36, 0.33, 0.28)
 @export var road := true  ## a dirt road under the rail
 @export var road_width := 4.0
+@export var water_width := 0.0  ## > 0: the ground along the rail is creek water this wide each side
+@export var water_color := Color(0.08, 0.09, 0.11)
+@export var max_piece := 140.0  ## set pieces bigger than this don't get a flat, clear footprint
 @export var treeline := true
+## Take the treeline and hills colours from the night's fog, so a bright
+## foggy dusk (Night 2) gets pale grey woods and a black night gets black.
+@export var horizon_from_fog := true
 @export var treeline_color := Color(0.045, 0.05, 0.06)
 ## Far hills sit LIGHTER than the treeline - moonlit haze - so the woods
 ## stand out against them the way they would on a real clear night.
 @export var hills_color := Color(0.19, 0.2, 0.24)
 @export var seed_value := 1
+@export var keep_out: Array[Rect2] = []  ## extra areas kept flat and plant-free (crop fields, creeks)
 @export var zones: Array[Dictionary] = []
 
 const TALL := 1.6  ## plants taller than this keep out of sight lines
@@ -78,6 +86,7 @@ func _build() -> void:
 	_path = path
 	_sample_rail(path)
 	_collect_set_pieces()
+	_rects.append_array(keep_out)
 	_collect_lanes()
 	_make_fields()
 	_make_ground()
@@ -98,11 +107,17 @@ func _build() -> void:
 
 func _sample_rail(path: Path3D) -> void:
 	_rail_len = path.curve.get_baked_length()
-	var d := 0.0
-	while d <= _rail_len:
-		var p := path.to_global(path.curve.sample_baked(d))
-		_rail.append(Vector2(p.x, p.z))
-		d += 3.0
+	# A night with a shortcut (Night 5) keeps both roads flat and clear.
+	var curves: Array[Curve3D] = [path.curve]
+	var alt = get_parent().get("alt_curve")
+	if alt is Curve3D:
+		curves.append(alt)
+	for c in curves:
+		var d := 0.0
+		while d <= c.get_baked_length():
+			var p := path.to_global(c.sample_baked(d))
+			_rail.append(Vector2(p.x, p.z))
+			d += 3.0
 
 
 var _path: Path3D
@@ -136,7 +151,7 @@ func _collect_set_pieces() -> void:
 			var a: AABB = (vi as VisualInstance3D).global_transform * (vi as VisualInstance3D).get_aabb()
 			bb = a if first else bb.merge(a)
 			first = false
-		if first or bb.position.y > 3.0 or bb.size.x > 140.0 or bb.size.z > 140.0:
+		if first or bb.position.y > 3.0 or bb.size.x > max_piece or bb.size.z > max_piece:
 			continue
 		_rects.append(Rect2(bb.position.x - 2.0, bb.position.z - 2.0, bb.size.x + 4.0, bb.size.z + 4.0))
 
@@ -293,6 +308,8 @@ func _make_ground() -> void:
 			if road:
 				t = maxf(t, 1.0 - smoothstep(road_width * 0.6, road_width * 1.4, _d_rail[k]))
 			colors[k] = grass_color.lerp(dirt_color, t)
+			if water_width > 0.0:
+				colors[k] = colors[k].lerp(water_color, 1.0 - smoothstep(water_width - 1.0, water_width + 1.5, _d_rail[k]))
 	for j in _nz - 1:
 		for i in _nx - 1:
 			var a := j * _nx + i
@@ -331,8 +348,15 @@ func _make_treeline() -> void:
 	var half := (hi - lo) * 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 3
-	add_child(_ring("Hills", c, half + Vector2(margin + 40.0, margin + 40.0), hills_color, 16.0, 32.0, 18.0, false, rng))
-	add_child(_ring("Treeline", c, half + Vector2(margin * 0.72, margin * 0.72), treeline_color, 13.0, 22.0, 3.2, true, rng))
+	var tc := treeline_color
+	var hc := hills_color
+	var we := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if horizon_from_fog and we and we.environment and we.environment.fog_enabled:
+		var fog := we.environment.fog_light_color
+		tc = fog.darkened(0.5)
+		hc = fog.lerp(Color.WHITE, 0.12) if fog.v < 0.3 else fog.darkened(0.08)
+	add_child(_ring("Hills", c, half + Vector2(margin + 40.0, margin + 40.0), hc, 16.0, 32.0, 18.0, false, rng))
+	add_child(_ring("Treeline", c, half + Vector2(margin * 0.72, margin * 0.72), tc, 13.0, 22.0, 3.2, true, rng))
 
 
 func _ring(nm: String, c: Vector2, r: Vector2, col: Color, h0: float, h1: float, step: float, spiky: bool, rng: RandomNumberGenerator) -> MeshInstance3D:
@@ -414,7 +438,7 @@ func _scatter(z: Dictionary, zi: int) -> void:
 			continue
 		var tall: bool = info[2] > TALL
 		var clear: float = z.get("clear", 12.0 if tall else 4.0)
-		if rail_distance(p.x, p.y) < clear or _in_rect(p):
+		if rail_distance(p.x, p.y) < clear or (_in_rect(p) and not z.get("over", false)):
 			continue
 		if tall and _in_lane(p):
 			continue
