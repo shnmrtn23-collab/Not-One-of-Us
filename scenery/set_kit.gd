@@ -13,6 +13,42 @@ static func mat(c: Color, glow := 0.0) -> StandardMaterial3D:
 	return m
 
 
+## Brick that tiles in world space, for big walls built from boxes (the
+## mill): the kit's brick texture, tinted `tint`, one course pattern per 2 m.
+static func brick(tint := Color(1, 1, 1)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://models/kit/wall_brick_brick.png")
+	m.albedo_color = tint
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.5, 0.5, 0.5)
+	m.roughness = 0.9
+	return m
+
+
+## Poured concrete: a faint mottled grain in world space (bunker walls).
+static func concrete(c := Color(0.5, 0.5, 0.48)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var tex := NoiseTexture2D.new()
+	tex.seamless = true
+	tex.width = 256
+	tex.height = 256
+	var n := FastNoiseLite.new()
+	n.frequency = 0.04
+	n.fractal_octaves = 4
+	tex.noise = n
+	var ramp := Gradient.new()
+	ramp.set_color(0, c.darkened(0.18))
+	ramp.set_color(1, c.lightened(0.1))
+	tex.color_ramp = ramp
+	m.albedo_texture = tex
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.15, 0.15, 0.15)
+	m.roughness = 0.95
+	return m
+
+
 static func box(parent: Node3D, size: Vector3, pos: Vector3, m: Material, rot_deg := Vector3.ZERO) -> MeshInstance3D:
 	var b := BoxMesh.new()
 	b.size = size

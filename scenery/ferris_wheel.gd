@@ -48,8 +48,7 @@ func _ready() -> void:
 		var g := Node3D.new()
 		g.position = Vector3(cos(a) * radius, sin(a) * radius, 0)
 		_wheel.add_child(g)
-		SetKit.box(g, Vector3(1.6, 1.1, 1.4), Vector3(0, -0.9, 0), SetKit.mat(Color(0.85, 0.83, 0.78)))
-		SetKit.box(g, Vector3(1.7, 0.12, 1.5), Vector3(0, -0.25, 0), dark)
+		Kit.place("ferris_gondola", g, Vector3.ZERO, 0.0, {"Paint": Color(0.85, 0.83, 0.78)})
 	for z in [-1.6, 1.6]:
 		var bolt := TowerBrace.new()
 		bolt.start_armed = false

@@ -12,7 +12,8 @@ const DIR := "res://models/kit/"
 ## Paint names the kit uses (see art/README.md).
 const KEYS := ["Siding", "Trim", "Brick", "Roof", "Door", "Shutter", "Awning", "Sign",
 	"Wood", "Metal", "Concrete", "Cotton", "Canvas",
-	"Leaf", "Leaf2", "Bark", "Moss", "Grass", "Kudzu", "Rock", "Stalk"]
+	"Leaf", "Leaf2", "Bark", "Moss", "Grass", "Kudzu", "Rock", "Stalk",
+	"Paint", "Barn"]
 
 static var _cache := {}
 
@@ -59,3 +60,16 @@ static func recolor(root: Node, colors: Dictionary) -> void:
 			var mat := base.duplicate() as BaseMaterial3D
 			mat.albedo_color = colors[key]
 			m.set_surface_override_material(s, mat)
+
+
+## Takes every mesh under `root` out of the fog (for things far up in the
+## sky, like the mothership, that should stay a crisp shape).
+static func no_fog(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var base := m.get_active_material(s)
+			if base is BaseMaterial3D:
+				var mat := base.duplicate() as BaseMaterial3D
+				mat.disable_fog = true
+				m.set_surface_override_material(s, mat)

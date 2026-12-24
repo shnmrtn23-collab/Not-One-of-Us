@@ -5,6 +5,7 @@ Bessie the runaway tractor, a near miss on the road, and the big crater in
 the north pasture where the seeds take to the wind."""
 import sys
 from reel_kit import *
+import land
 
 r = Reel("Night01", title="NIGHT 1: THE NIGHT THEY FELL", subtitle="COTTON HOLLOW, GEORGIA - THE NIGHT BEFORE",
          end_line="END OF NIGHT 1 - NEXT: THE COTTON FIELD", next_reel="res://scenes/night_02.tscn", music="m_farm")
@@ -149,6 +150,8 @@ LAND = [
     {"piece": "fence_rail", "line": "[20, 230, 6.5, 0, 4.0]", "keep": 0.8, "seed": 47},
     {"piece": "telephone_pole", "line": "[30, -1, 8.5, 1, 38.0]", "seed": 48},
 ]
+LAND += (land.yard(140, 15, -140, 40, 40, 12) + land.yard(141, -15, 2, 24, 20, 5, ("crate", "barrel"))
+         + land.mailboxes(142, 0, 30, side=-1, step=40.0, keep=1.0) + land.mailboxes(143, 60, -1))
 r.landscape(LAND, seed_value=7)
 r.look_target("Strike1", (STRIKE1[0], 1.2, STRIKE1[2]))
 r.look_target("BarnDoor", (BARN[0] - 4.5, 1.8, BARN[2]))

@@ -27,8 +27,8 @@ func _ready() -> void:
 	_roof = Node3D.new()
 	_roof.position = Vector3(0, 6.0, 0)
 	add_child(_roof)
-	SetKit.cyl(_roof, 0.0, radius + 0.4, 8.0, Vector3(0, 4.0, 0), a, Vector3.ZERO, n)
-	SetKit.cyl(_roof, 0.15, 0.15, 4.0, Vector3(0, 9.5, 0), pole, Vector3.ZERO, 6)
+	Kit.place("big_top_roof", _roof).scale = Vector3(radius / 16.0, 1.0, radius / 16.0)  # art/blender/kit_fair.py
+	SetKit.cyl(_roof, 0.15, 0.15, 4.0, Vector3(0, 9.8, 0), pole, Vector3.ZERO, 6)
 	var flag := SetKit.box(_roof, Vector3(1.4, 0.8, 0.05), Vector3(0.7, 11.2, 0), b)
 	flag.name = "Flag"
 	var dot := SphereMesh.new()

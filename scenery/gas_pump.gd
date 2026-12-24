@@ -12,32 +12,29 @@ func _ready() -> void:
 	add_child(_model)
 	var body := StandardMaterial3D.new()
 	body.albedo_color = Color(0.82, 0.8, 0.76)
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.15, 0.15, 0.16)
 	_band_mat = StandardMaterial3D.new()
 	_band_mat.albedo_color = Color(0.95, 0.9, 0.8)
 	_band_mat.emission_enabled = true
 	_band_mat.emission = Color(1, 0.95, 0.85)
 	var zone_size := Vector3(0.9, 2.0, 0.7)
 	var zone_pos := Vector3(0, 1.0, 0)
+	# The truck and the pump are kit pieces (art/blender/kit_vehicles.py); the
+	# glowing band stays here so it can pulse as a hint.
 	if truck:
-		_add_mesh(_box(2.4, 2.0, 6.0), body, Vector3(0, 1.6, 0))
-		_add_mesh(_box(2.4, 1.8, 2.0), dark, Vector3(0, 1.5, -4.0))
-		_add_mesh(_box(2.5, 0.25, 6.1), _band_mat, Vector3(0, 2.0, 0))
-		for z in [-4.0, -1.5, 2.0]:
-			for x in [-1.1, 1.1]:
-				var w := CylinderMesh.new()
-				w.top_radius = 0.5
-				w.bottom_radius = 0.5
-				w.height = 0.35
-				_add_mesh(w, dark, Vector3(x, 0.5, z), Vector3.ONE, Vector3(0, 0, 90))
+		Kit.place("fuel_truck", _model, Vector3.ZERO, 0.0, {"Paint": body.albedo_color})
+		var ring := CylinderMesh.new()
+		ring.top_radius = 1.05
+		ring.bottom_radius = 1.05
+		ring.height = 0.3
+		_add_mesh(ring, _band_mat, Vector3(0, 2.0, 0.2), Vector3.ONE, Vector3(90, 0, 0))
 		zone_size = Vector3(2.6, 2.4, 6.4)
 		zone_pos = Vector3(0, 1.6, 0)
 	else:
-		_add_mesh(_box(0.8, 1.7, 0.6), body, Vector3(0, 0.85, 0))
-		_add_mesh(_box(0.9, 0.5, 0.65), _band_mat, Vector3(0, 1.95, 0))  # lit globe-top
-		_add_mesh(_box(0.5, 0.35, 0.05), dark, Vector3(0, 1.2, -0.31))   # dial face
-		_add_mesh(_box(0.08, 0.6, 0.08), dark, Vector3(0.45, 1.0, 0))    # hose
+		Kit.place("gas_pump", _model, Vector3.ZERO, 0.0, {"Paint": body.albedo_color})
+		var globe := SphereMesh.new()
+		globe.radius = 0.3
+		globe.height = 0.5
+		_add_mesh(globe, _band_mat, Vector3(0, 1.95, 0))  # lit globe-top
 	var label := Label3D.new()
 	label.text = label_text if label_text != "" else ("FUEL" if truck else "HIGH-TEST")
 	label.font_size = 96

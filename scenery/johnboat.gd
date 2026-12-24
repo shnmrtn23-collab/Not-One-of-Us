@@ -10,16 +10,7 @@ var _last := Vector3.ZERO
 
 
 func _ready() -> void:
-	var tin := SetKit.mat(Color(0.55, 0.56, 0.54))
-	var dark := SetKit.mat(Color(0.2, 0.2, 0.2))
-	var wood := SetKit.mat(Color(0.4, 0.33, 0.25))
-	SetKit.box(self, Vector3(1.6, 0.1, 3.2), Vector3(0, -1.35, -1.2), tin)  # floor
-	for s in [-1.0, 1.0]:
-		SetKit.box(self, Vector3(0.08, 0.5, 3.4), Vector3(s * 0.8, -1.1, -1.2), tin)  # sides
-		SetKit.box(self, Vector3(0.12, 0.06, 3.4), Vector3(s * 0.8, -0.83, -1.2), dark)  # gunwale rail
-	SetKit.box(self, Vector3(1.6, 0.4, 0.08), Vector3(0, -1.0, -2.95), tin, Vector3(-35, 0, 0))  # blunt bow
-	SetKit.box(self, Vector3(1.5, 0.08, 0.35), Vector3(0, -1.0, -1.9), wood)  # bow seat
-	SetKit.box(self, Vector3(0.5, 0.12, 0.05), Vector3(0, -0.85, -2.98), dark)
+	Kit.place("johnboat_view", self)
 
 
 func _process(delta: float) -> void:

@@ -3200,7 +3200,7 @@ hill_height = 0.0
 treeline = false
 max_piece = 160.0
 grass_color = Color(0.24, 0.25, 0.22, 1)
-zones = Array[Dictionary]([{"piece": "pine_loblolly", "band": [0, -1, 40, 300, 0], "density": 0.22, "scale": [0.8, 1.3], "seed": 900}, {"piece": "oak_moss", "band": [0, -1, 30, 200, 0], "density": 0.03, "seed": 901}, {"piece": "grass_tuft", "band": [0, 360, 10, 120, 0], "density": 6, "scale": [0.6, 1.0], "seed": 910}, {"piece": "tall_grass", "band": [0, 360, 4.5, 12, 0], "density": 4, "seed": 911}, {"piece": "tall_grass", "band": [0, 360, 30, 60, 0], "density": 1.5, "seed": 912}, {"piece": ["rock", "rock", "rock_big"], "band": [0, 360, 10, 90, 0], "density": 0.12, "seed": 913}, {"piece": "shrub", "band": [0, 360, 14, 50, 0], "density": 0.25, "seed": 914}])
+zones = Array[Dictionary]([{"piece": "pine_loblolly", "band": [0, -1, 40, 300, 0], "density": 0.22, "scale": [0.8, 1.3], "seed": 900}, {"piece": "oak_moss", "band": [0, -1, 30, 200, 0], "density": 0.03, "seed": 901}, {"piece": "grass_tuft", "band": [0, 360, 10, 120, 0], "density": 6, "scale": [0.6, 1.0], "seed": 910}, {"piece": "tall_grass", "band": [0, 360, 4.5, 12, 0], "density": 4, "seed": 911}, {"piece": "tall_grass", "band": [0, 360, 30, 60, 0], "density": 1.5, "seed": 912}, {"piece": ["rock", "rock", "rock_big"], "band": [0, 360, 10, 90, 0], "density": 0.12, "seed": 913}, {"piece": "shrub", "band": [0, 360, 14, 50, 0], "density": 0.25, "seed": 914}, {"piece": ["barrel", "barrel", "crate", "crate"], "rect": Rect2(-40, -120, 80, 70), "count": 16, "clear": 9, "seed": 940}])
 
 [node name="LookTargets" type="Node3D" parent="."]
 

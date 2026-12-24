@@ -8,17 +8,9 @@ var played := false
 
 
 func _ready() -> void:
-	var white := SetKit.mat(Color(0.88, 0.88, 0.85))
-	var dark := SetKit.mat(Color(0.12, 0.12, 0.12))
-	var glass := SetKit.mat(Color(0.35, 0.38, 0.42))
-	SetKit.box(self, Vector3(2.3, 2.6, 4.2), Vector3(0, 1.75, 0.8), white)
-	SetKit.box(self, Vector3(2.2, 1.9, 1.8), Vector3(0, 1.4, -2.2), white)
-	SetKit.box(self, Vector3(2.0, 0.7, 0.05), Vector3(0, 1.9, -3.12), glass)
-	for z in [-2.4, 1.8]:
-		for x in [-1.1, 1.1]:
-			SetKit.cyl(self, 0.45, 0.45, 0.3, Vector3(x, 0.45, z), dark, Vector3(0, 0, 90), 12)
+	Kit.place("truck_milk", self, Vector3.ZERO, 0.0, {"Paint": Color(0.88, 0.88, 0.85)})
 	for s in [-1.0, 1.0]:
-		var l := SetKit.label(self, "HOLLOW DAIRY\nFRESH DAILY", Vector3(s * 1.17, 2.0, 0.8), 0.009, Color(0.1, 0.1, 0.1), 96)
+		var l := SetKit.label(self, "HOLLOW DAIRY\nFRESH DAILY", Vector3(s * 1.19, 2.0, 0.8), 0.009, Color(0.1, 0.1, 0.1), 96)
 		l.rotation_degrees.y = 90 * s
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, 3.2, -1)

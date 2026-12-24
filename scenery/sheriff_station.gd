@@ -12,29 +12,11 @@ var _door: Node3D
 
 
 func _ready() -> void:
-	var brick := SetKit.mat(Color(0.48, 0.42, 0.38))
 	var trim := SetKit.mat(Color(0.82, 0.8, 0.74))
-	var dark := SetKit.mat(Color(0.06, 0.06, 0.07))
-	var lit := SetKit.mat(Color(1, 0.96, 0.85), 2.5)
 	var bars := SetKit.mat(Color(0.2, 0.2, 0.22))
-	# Office.
-	SetKit.box(self, Vector3(12, 5, 9), Vector3(-4, 2.5, 0), brick)
-	SetKit.box(self, Vector3(12.4, 0.5, 9.4), Vector3(-4, 5.2, 0), trim)
-	SetKit.box(self, Vector3(4.2, 1.2, 0.2), Vector3(-4, 6.2, 4.6), trim)
+	Kit.place("sheriff_station_body", self)  # art/blender/kit_landmarks.py
 	SetKit.label(self, "COUNTY SHERIFF", Vector3(-4, 6.2, 4.72), 0.011, Color(0.08, 0.08, 0.08), 110)
-	SetKit.box(self, Vector3(1.6, 2.6, 0.1), Vector3(-4, 1.3, 4.52), dark)
-	for x in [-8.0, -6.3, -1.7, 0.0]:
-		SetKit.box(self, Vector3(1.2, 1.4, 0.08), Vector3(x, 2.4, 4.52), lit)
-	SetKit.box(self, Vector3(0.12, 7, 0.12), Vector3(-9.5, 8.5, 0), bars)  # flag pole
-	# Jail wing: barred windows, a heavy door with a padlock.
-	SetKit.box(self, Vector3(9, 4.4, 8), Vector3(6.5, 2.2, -0.5), brick)
-	SetKit.box(self, Vector3(9.3, 0.4, 8.3), Vector3(6.5, 4.6, -0.5), trim)
 	SetKit.label(self, "JAIL", Vector3(6.5, 3.9, 3.56), 0.01, Color(0.9, 0.9, 0.85), 110)
-	for x in [3.5, 9.5]:
-		SetKit.box(self, Vector3(1.4, 1.0, 0.06), Vector3(x, 2.8, 3.52), lit)
-		for i in 5:
-			SetKit.box(self, Vector3(0.06, 1.1, 0.12), Vector3(x - 0.56 + i * 0.28, 2.8, 3.58), bars)
-	SetKit.box(self, Vector3(2.0, 3.0, 0.12), Vector3(6.5, 1.5, 3.5), dark)
 	_door = Node3D.new()
 	_door.position = Vector3(5.5, 0, 3.62)
 	add_child(_door)

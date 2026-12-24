@@ -25,7 +25,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	var brick := SetKit.mat(Color(0.42, 0.36, 0.32))
+	var brick := SetKit.brick(Color(0.85, 0.8, 0.78))
 	var dark := SetKit.mat(Color(0.12, 0.12, 0.13))
 	var trim := SetKit.mat(Color(0.7, 0.68, 0.62))
 	var lit := SetKit.mat(Color(0.92, 1.0, 0.85), 2.2)

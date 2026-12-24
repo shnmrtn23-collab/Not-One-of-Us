@@ -88,3 +88,22 @@ def scattered(piece, seed, count, band=None, rect=None, clear=14.0):
     else:
         z["band"] = band
     return [z]
+
+
+# --- Props -------------------------------------------------------------------
+
+def street_props(seed, d0, d1, offset=8.2, step=9.0, keep=0.5):
+    """Benches, bins and hydrants along a sidewalk (they may stand in a
+    shop's footprint - the sidewalk is part of it)."""
+    return [{"piece": ["bench", "trash_can", "hydrant", "bench", "street_lamp"],
+             "line": "[%g, %g, %g, 0, %g]" % (d0, d1, offset, step), "keep": keep, "over": True, "seed": seed}]
+
+
+def mailboxes(seed, d0=0, d1=-1, offset=5.2, step=70.0, keep=0.6, side=0):
+    return [{"piece": "mailbox", "line": "[%g, %g, %g, %d, %g]" % (d0, d1, offset, side, step), "keep": keep, "seed": seed}]
+
+
+def yard(seed, x, z, w=28, d=28, count=10, pieces=("barrel", "crate", "crate", "barrel", "hay_bale"), clear=5.0):
+    """Clutter around a farm building or yard centred on (x, z)."""
+    return [{"piece": list(pieces), "rect": "Rect2(%g, %g, %g, %g)" % (x - w / 2, z - d / 2, w, d),
+             "count": count, "clear": clear, "seed": seed}]

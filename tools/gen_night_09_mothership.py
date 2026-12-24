@@ -173,7 +173,8 @@ print("NIGHT 7 length %.1f  runway %.1f/%.1f takeoff %.1f beam %.1f bay %.1f cor
 # --- Woods between the fields (scenery/landscape.gd). ----------------------------
 LAND = ([{"piece": "pine_loblolly", "band": "[0, -1, 40, 300, 0]", "density": 0.22, "scale": "[0.8, 1.3]", "seed": 900},
          {"piece": "oak_moss", "band": "[0, -1, 30, 200, 0]", "density": 0.03, "seed": 901}]
-        + land.ground_cover(910, near=10, far=120, d1=360))
+        + land.ground_cover(910, near=10, far=120, d1=360)
+        + land.yard(940, 0, -85, 80, 70, 16, ("barrel", "barrel", "crate", "crate"), clear=9.0))
 r.landscape(LAND, seed_value=9, road=False, hill_height=0.0, treeline=False, max_piece=160.0,
             grass_color=land.color(*r.ground["color"]))
 r.write(sys.argv[1])

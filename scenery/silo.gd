@@ -8,14 +8,9 @@ extends Node3D
 
 
 func _ready() -> void:
-	var tin := SetKit.mat(Color(0.7, 0.7, 0.72))
-	tin.metallic = 0.6
-	tin.roughness = 0.45
-	var band := SetKit.mat(Color(0.4, 0.4, 0.42))
-	SetKit.cyl(self, radius, radius, height, Vector3(0, height / 2, 0), tin, Vector3.ZERO, 28)
-	for y in range(2, int(height), 3):
-		SetKit.cyl(self, radius + 0.05, radius + 0.05, 0.25, Vector3(0, y, 0), band, Vector3.ZERO, 28)
-	SetKit.cyl(self, 0.4, radius + 0.3, 2.6, Vector3(0, height + 1.3, 0), band, Vector3.ZERO, 28)
+	# The bin is a kit piece (art/blender/kit_farm.py), built 4 m x 16 m.
+	var bin := Kit.place("silo", self)
+	bin.scale = Vector3(radius / 4.0, height / 16.0, radius / 4.0)
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(radius + 1.0, 7.0, 0)
 	lamp.light_color = Color(1, 0.93, 0.8)

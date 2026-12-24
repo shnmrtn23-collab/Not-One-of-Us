@@ -75,29 +75,16 @@ func _build_saucer(beam_length: float) -> void:
 	_look = Marker3D.new()
 	_look.top_level = true
 	add_child(_look)
-	var hull := StandardMaterial3D.new()
-	hull.albedo_color = Color(0.72, 0.74, 0.78)
-	hull.metallic = 0.7
-	hull.roughness = 0.3
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(0.9, 0.95, 1.0)
 	glow.emission_enabled = true
 	glow.emission = Color(0.9, 0.95, 1.0)
 	glow.emission_energy_multiplier = 3.0
-	var disc := SphereMesh.new()
-	disc.radius = 9.0
-	disc.height = 2.6
-	SetKit.mesh(saucer, disc, Vector3.ZERO, hull)
+	Kit.place("saucer_hull", saucer)  # art/blender/kit_fair.py
 	var dome := SphereMesh.new()
 	dome.radius = 3.0
 	dome.height = 3.4
 	SetKit.mesh(saucer, dome, Vector3(0, 1.3, 0), glow)
-	var dot := SphereMesh.new()
-	dot.radius = 0.3
-	dot.height = 0.6
-	for i in 24:
-		var a := TAU * i / 24.0
-		SetKit.mesh(saucer, dot, Vector3(cos(a) * 8.7, -0.3, sin(a) * 8.7), glow)
 	_beam_mat = StandardMaterial3D.new()
 	_beam_mat.albedo_color = Color(0.92, 0.96, 1.0, 0.0)
 	_beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

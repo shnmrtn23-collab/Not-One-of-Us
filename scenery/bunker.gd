@@ -17,7 +17,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	var concrete := SetKit.mat(Color(0.5, 0.5, 0.48))
+	var concrete := SetKit.concrete(Color(0.5, 0.5, 0.48))
 	var dark := SetKit.mat(Color(0.22, 0.22, 0.22))
 	var floor_m := SetKit.mat(Color(0.33, 0.33, 0.32))
 	var stripe := SetKit.mat(Color(0.9, 0.88, 0.8))

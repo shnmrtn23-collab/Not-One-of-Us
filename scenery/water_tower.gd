@@ -28,32 +28,10 @@ func _ready() -> void:
 	_pivot = Node3D.new()
 	_pivot.name = "Pivot"
 	add_child(_pivot)
-	var steel := _mat(Color(0.55, 0.55, 0.58))
-	var tank := _mat(Color(0.8, 0.8, 0.78))
-	var dark := _mat(Color(0.25, 0.25, 0.27))
-
-	# Four legs with cross bracing.
-	for x in [-2.2, 2.2]:
-		for z in [-2.2, 2.2]:
-			var leg := _box(Vector3(0.35, LEG_H, 0.35), Vector3(x, LEG_H / 2, z), steel)
-			leg.rotation_degrees = Vector3(-z * 1.2, 0, x * 1.2)
-	for y in [3.0, 6.0]:
-		_box(Vector3(4.6, 0.18, 0.18), Vector3(0, y, 2.2), dark)
-		_box(Vector3(4.6, 0.18, 0.18), Vector3(0, y, -2.2), dark)
-		_box(Vector3(0.18, 0.18, 4.6), Vector3(2.2, y, 0), dark)
-		_box(Vector3(0.18, 0.18, 4.6), Vector3(-2.2, y, 0), dark)
-
-	# Tank, roof cone and the town name.
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = TANK_R
-	cyl.bottom_radius = TANK_R
-	cyl.height = TANK_H
-	_mesh(cyl, tank, Vector3(0, LEG_H + TANK_H / 2, 0))
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.2
-	cone.bottom_radius = TANK_R + 0.3
-	cone.height = 1.6
-	_mesh(cone, dark, Vector3(0, LEG_H + TANK_H + 0.8, 0))
+	# The tower is a kit piece (art/blender/kit_farm.py); it hangs off the
+	# pivot so the whole thing topples together.
+	var tower := Kit.place("water_tower", _pivot)
+	tower.name = "Tower"
 	var label := Label3D.new()
 	label.text = "COTTON\nHOLLOW"
 	label.font_size = 140

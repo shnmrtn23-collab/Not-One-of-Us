@@ -485,7 +485,7 @@ func _line(z: Dictionary, pieces: Array, per: Dictionary, rng: RandomNumberGener
 		for sd in ([side] if side != 0 else [-1, 1]):
 			var f := _rail_frame(d)
 			var p: Vector2 = f[0] + f[2] * (float(ln[2]) * sd)
-			if rng.randf() > keep or _in_rect(p) or rail_distance(p.x, p.y) < float(ln[2]) - 1.5:
+			if rng.randf() > keep or (_in_rect(p) and not z.get("over", false)) or rail_distance(p.x, p.y) < float(ln[2]) - 1.5:
 				continue
 			var piece: String = pieces[rng.randi() % pieces.size()]
 			var fwd: Vector2 = f[1]

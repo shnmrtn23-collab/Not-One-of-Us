@@ -52,6 +52,9 @@ func _build_exterior() -> void:
 	dome.radius = 40.0
 	dome.height = 40.0
 	SetKit.mesh(_exterior, dome, Vector3(0, 11.0, 0), hull)
+	# Rim band, deck ribs and masts (art/blender/kit_fair.py), out of the fog
+	# like the rest of the hull so the whole ship hangs crisp in the sky.
+	Kit.no_fog(Kit.place("mothership_trim", _exterior))
 	_rim_mat = SetKit.mat(Color(1, 1, 0.92), 6.0)
 	_rim_mat.disable_fog = true
 	var bulb := SphereMesh.new()
@@ -182,16 +185,8 @@ func _room(center: Vector3, size: Vector3, m: Material, open_sides: Array) -> vo
 
 func _build_truck() -> Node3D:
 	var t := Node3D.new()
-	var paint := SetKit.mat(Color(0.55, 0.55, 0.52))
-	var dark := SetKit.mat(Color(0.12, 0.12, 0.12))
-	SetKit.box(t, Vector3(2.0, 0.9, 5.2), Vector3(0, 0.95, 0), paint)
-	SetKit.box(t, Vector3(1.9, 0.9, 1.8), Vector3(0, 1.8, -0.8), paint)
-	SetKit.box(t, Vector3(1.8, 0.6, 0.05), Vector3(0, 1.9, -1.72), SetKit.mat(Color(0.4, 0.45, 0.5)))
-	SetKit.box(t, Vector3(2.0, 0.5, 2.4), Vector3(0, 1.6, 1.4), dark)
-	for z in [-1.7, 1.7]:
-		for x in [-1.0, 1.0]:
-			SetKit.cyl(t, 0.42, 0.42, 0.3, Vector3(x, 0.42, z), dark, Vector3(0, 0, 90), 12)
-	SetKit.label(t, "GUS", Vector3(1.02, 1.0, 0.4), 0.008, Color(0.95, 0.95, 0.9), 96).rotation_degrees.y = 90
+	Kit.place("pickup_truck", t, Vector3.ZERO, 0.0, {"Paint": Color(0.55, 0.55, 0.52)})  # art/blender/kit_fair.py
+	SetKit.label(t, "GUS", Vector3(1.0, 1.4, 1.4), 0.008, Color(0.95, 0.95, 0.9), 96).rotation_degrees.y = 90
 	return t
 
 

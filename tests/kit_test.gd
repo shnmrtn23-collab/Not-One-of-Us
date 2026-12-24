@@ -11,7 +11,14 @@ const PIECES := ["wall_siding", "wall_siding_window", "wall_siding_door", "wall_
 	"cotton_bale", "hay_bale", "sign_board",
 	"pine_loblolly", "pine_young", "oak_moss", "magnolia", "pecan", "dead_tree",
 	"shrub", "hedge", "grass_tuft", "tall_grass", "cattail", "stump", "rock", "rock_big",
-	"cotton_plant", "cotton_plant_lo", "corn_stalk", "kudzu_mound", "kudzu_figure", "kudzu_giant"]
+	"cotton_plant", "cotton_plant_lo", "corn_stalk", "kudzu_mound", "kudzu_figure", "kudzu_giant",
+	"car_sedan", "car_cruiser", "truck_milk", "fuel_truck", "tractor_body", "tractor_wheel_big",
+	"tractor_wheel_small", "gas_pump", "biplane_view", "biplane_prop", "johnboat_view",
+	"barn_shell", "barn_door", "windmill_tower", "windmill_rotor", "silo", "water_tower",
+	"diner_body", "cinema_body", "church_body", "gas_station_body", "depot_body", "boxcar",
+	"hangar_body", "sheriff_station_body", "covered_bridge",
+	"fair_booth_body", "fair_tent", "fair_gate_body", "big_top_roof", "ferris_gondola",
+	"saucer_hull", "mothership_trim", "pickup_truck"]
 
 
 func _ready() -> void:

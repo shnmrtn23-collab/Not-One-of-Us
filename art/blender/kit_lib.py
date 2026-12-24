@@ -40,6 +40,12 @@ COLORS = {
     "Leaf": (0.05, 0.062, 0.045), "Leaf2": (0.08, 0.095, 0.06), "Bark": (0.085, 0.07, 0.06),
     "Moss": (0.36, 0.38, 0.33), "Grass": (0.085, 0.095, 0.06), "Kudzu": (0.06, 0.08, 0.048),
     "Rock": (0.17, 0.165, 0.155), "Stalk": (0.2, 0.18, 0.11),
+    # Vehicles: Paint is the body colour, repainted per car.
+    "Paint": (0.42, 0.42, 0.4),
+    # Farm: barn red sits mid-dark on film.
+    "Barn": (0.22, 0.05, 0.035),
+    # A window lit from inside: warm and glowing.
+    "K_Lit": (1.0, 0.85, 0.55),
 }
 
 
@@ -70,6 +76,9 @@ def mat(name):
     if name == "Metal":
         bsdf.inputs["Metallic"].default_value = 0.6
         bsdf.inputs["Roughness"].default_value = 0.5
+    if name == "K_Lit":
+        bsdf.inputs["Emission Color"].default_value = (*c, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 1.4
     if name == "K_Bulb":
         bsdf.inputs["Emission Color"].default_value = (*c, 1.0)
         bsdf.inputs["Emission Strength"].default_value = 4.0

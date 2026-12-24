@@ -26,25 +26,22 @@ func _ready() -> void:
 	ramp.rotation.x = -atan2(drop, roll_distance)
 	_body = Node3D.new()
 	add_child(_body)
-	var paint := SetKit.mat(Color(0.5, 0.5, 0.48))
-	var dark := SetKit.mat(Color(0.12, 0.12, 0.12))
-	var seat := SetKit.mat(Color(0.25, 0.25, 0.25))
-	SetKit.box(_body, Vector3(1.3, 1.2, 3.2), Vector3(0, 1.4, -0.4), paint)  # hood and engine
-	SetKit.box(_body, Vector3(1.0, 0.25, 0.9), Vector3(0, 1.8, 1.0), seat)
-	SetKit.cyl(_body, 0.1, 0.1, 1.4, Vector3(0.3, 2.6, -1.4), dark, Vector3.ZERO, 8)  # exhaust
-	SetKit.box(_body, Vector3(0.9, 0.08, 0.4), Vector3(0, 2.4, 0.4), dark, Vector3(-40, 0, 0))  # wheel
+	# Bessie and her wheels are kit pieces (art/blender/kit_vehicles.py); the
+	# wheels are separate so they can turn as she rolls.
+	var paint := {"Paint": Color(0.5, 0.5, 0.48)}
+	Kit.place("tractor_body", _body, Vector3.ZERO, 0.0, paint)
 	for x in [-1.0, 1.0]:
 		var big := Node3D.new()
 		big.position = Vector3(x * 1.05, 1.05, 0.9)
 		_body.add_child(big)
-		SetKit.cyl(big, 1.05, 1.05, 0.5, Vector3.ZERO, dark, Vector3(0, 0, 90), 16)
+		Kit.place("tractor_wheel_big", big, Vector3.ZERO, 0.0, paint)
 		_wheels.append(big)
 		var small := Node3D.new()
 		small.position = Vector3(x * 0.75, 0.55, -1.6)
 		_body.add_child(small)
-		SetKit.cyl(small, 0.55, 0.55, 0.3, Vector3.ZERO, dark, Vector3(0, 0, 90), 12)
+		Kit.place("tractor_wheel_small", small, Vector3.ZERO, 0.0, paint)
 		_wheels.append(small)
-	SetKit.label(_body, "BESSIE", Vector3(0.66, 1.5, -0.6), 0.008, Color(0.9, 0.9, 0.85), 96).rotation_degrees.y = 90
+	SetKit.label(_body, "BESSIE", Vector3(0.55, 1.55, -0.6), 0.008, Color(0.9, 0.9, 0.85), 96).rotation_degrees.y = 90
 	_brake = TowerBrace.new()
 	_brake.start_armed = false
 	_brake.position = Vector3(0.75, 2.2, 0.6)

@@ -11,16 +11,8 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	var tin := SetKit.mat(Color(0.62, 0.62, 0.6))
+	Kit.place("hangar_body", self)  # art/blender/kit_landmarks.py
 	var dark := SetKit.mat(Color(0.05, 0.05, 0.06))
-	var lit := SetKit.mat(Color(1, 0.96, 0.85), 2.0)
-	for i in 9:
-		var a := PI * i / 8.0
-		var seg := SetKit.box(self, Vector3(3.4, 0.3, 20), Vector3(cos(a) * 8.0, sin(a) * 8.0, 0), tin)
-		seg.rotation.z = a + PI / 2
-	SetKit.box(self, Vector3(15, 7.5, 0.3), Vector3(0, 3.7, -10), tin)
-	SetKit.box(self, Vector3(14, 7, 19), Vector3(0, 3.5, -0.5), dark)
-	SetKit.box(self, Vector3(9, 1.2, 0.2), Vector3(0, 8.6, 10.1), lit)
 	if sign_text != "":
 		SetKit.label(self, sign_text, Vector3(0, 8.6, 10.25), 0.011, Color(0.08, 0.08, 0.08), 110)
 	var l := OmniLight3D.new()
