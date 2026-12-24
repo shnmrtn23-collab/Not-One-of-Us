@@ -36,7 +36,7 @@ CAST = {
     "FOLK2":         (LIB, 90, 0.95, 0.0),    # banker
     "FOLK3":         (LIB, 564, 0.95, 0.0),   # church lady
 }
-FOLK_LINES = ["HELP!", "OW!", "THANK YOU!"]
+FOLK_LINES = ["HELP!", "OW!", "THANK YOU!", "WAIT FOR ME!"]
 
 
 def key(speaker, text):

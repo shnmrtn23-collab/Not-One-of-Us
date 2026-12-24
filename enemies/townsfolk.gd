@@ -5,10 +5,18 @@ extends Node3D
 ## a player shoots it first. Shooting a townsperson is a penalty (they're
 ## only winded - it's a family picture).
 ##
-## An impostor is a pod wearing a neighbor's face. Its tells: it walks
-## instead of running, its arms hang still, it never calls out, and now and
-## then its eyes catch the light. It turns into a pod person once it gets
-## close to the truck - shooting it first is a good catch, not a penalty.
+## An impostor is a pod wearing a neighbor's face. Its tells, all of them
+## readable in black-and-white at a distance:
+##   - no shadow: real folks have a dark pool at their feet; a pod has none
+##   - the stare: real folks look back over their shoulder in a panic; a pod's
+##     head stays locked on you
+##   - the walk: an even stroll, arms dead still, no bob, and now and then the
+##     head snaps to a wrong angle
+##   - the eyes: every so often they catch the light
+##   - the fluff: wisps of pod down drift off it
+##   - silence: real folks holler "WAIT FOR ME!"; a pod never makes a sound
+## It turns into a pod person once it gets close to the truck - shooting it
+## first is a good catch, not a penalty.
 
 signal saved(t: Townsfolk)
 signal lost(t: Townsfolk)
@@ -46,6 +54,14 @@ var _mats: Array[StandardMaterial3D] = []
 var _eye_mat: StandardMaterial3D
 var _glint_in := 1.2
 var _glint := 0.0
+var _head: Node3D
+var _shadow: MeshInstance3D
+var _snap_in := 2.5
+var _snap := 0.0
+var _snap_dir := 1.0
+var _fluff: CPUParticles3D
+var _called := false
+var _call_at := 0.0
 
 
 func _ready() -> void:
@@ -53,6 +69,8 @@ func _ready() -> void:
 	if impostor:
 		run_speed = 1.45
 		_glint_in = randf_range(0.6, 1.4)
+		_snap_in = randf_range(1.2, 2.6)
+	_call_at = 0.4 + float(look_seed % 5) * 0.25
 	_build()
 	if side == 0.0 and target:
 		var r := target.global_basis.x
@@ -132,6 +150,10 @@ func _process(delta: float) -> void:
 	_model.rotation.z = 0.0
 	if _label.visible and _label.text != "HELP!":
 		_label.modulate.a = maxf(0.0, _label.modulate.a - delta * 1.5)
+	if not impostor and not _called and _t > _call_at:
+		_called = true
+		_say("WAIT FOR ME!", false)
+		Sfx.bark(_voice(), "WAIT FOR ME!", -4.0)
 	var goal := _goal()
 	var to := goal - global_position
 	to.y = 0.0
@@ -157,6 +179,8 @@ func _process(delta: float) -> void:
 
 func _turn() -> void:
 	state = State.LOST
+	if _fluff:
+		_fluff.emitting = false
 	turned.emit(self)
 	queue_free()
 
@@ -206,6 +230,9 @@ func _pose(struggle: float, speed: float) -> void:
 		_arms[0].rotation.z = 2.6 + wave_a + struggle * 0.3
 		_arms[1].rotation.z = -2.6 - wave_a - struggle * 0.3
 	_model.position.y = absf(sin(_t * (6.0 + speed * 2.5))) * 0.08 * minf(speed, 1.0)
+	# Panicked glances back over the shoulder.
+	if _head:
+		_head.rotation = Vector3(0.0, sin(_t * 2.3 + look_seed) * 0.9, 0.0)
 
 
 ## The tells: an even stroll, arms dead still at the sides, and every so
@@ -220,6 +247,23 @@ func _pose_calm(speed: float) -> void:
 		_arms[1].rotation.z = -0.04
 	_model.position.y = 0.0
 	var dt := get_process_delta_time()
+	# The stare: the head stays on you, whichever way the body walks...
+	if _head and target:
+		var to_cam := target.global_position - _head.global_position
+		var local := global_basis.inverse() * to_cam
+		var yaw := atan2(-local.x, -local.z)
+		var pitch := atan2(local.y, Vector2(local.x, local.z).length())
+		# ...and every so often it snaps to an angle no neck should make.
+		_snap_in -= dt
+		if _snap_in <= 0.0:
+			_snap = 0.45
+			_snap_dir = -_snap_dir
+			_snap_in = randf_range(2.2, 3.6)
+		var tilt := 0.0
+		if _snap > 0.0:
+			_snap -= dt
+			tilt = 0.75 * _snap_dir
+		_head.rotation = Vector3(clampf(pitch, -0.5, 0.5), clampf(yaw, -1.4, 1.4), tilt)
 	_glint_in -= dt
 	if _glint_in <= 0.0:
 		_glint = 0.35
@@ -300,10 +344,13 @@ func _build() -> void:
 		_box(sh, Vector3(0.13, 0.6, 0.14), Vector3(0, -0.3, 0), top)
 		_box(sh, Vector3(0.13, 0.12, 0.14), Vector3(0, -0.64, 0), skin)
 		_arms.append(sh)
+	_head = Node3D.new()
+	_head.position = Vector3(0, 1.6, 0)
+	_model.add_child(_head)
 	var head := SphereMesh.new()
 	head.radius = 0.17
 	head.height = 0.36
-	_mesh(_model, head, Vector3(0, 1.72, 0), skin)
+	_mesh(_head, head, Vector3(0, 0.12, 0), skin)
 	# Eyes (everyone has them; only a pod's ever shine).
 	_eye_mat = StandardMaterial3D.new()
 	_eye_mat.albedo_color = Color(0.08, 0.08, 0.08)
@@ -314,23 +361,31 @@ func _build() -> void:
 	eye.radius = 0.042
 	eye.height = 0.084
 	for x in [-0.065, 0.065]:
-		_mesh(_model, eye, Vector3(x, 1.75, -0.15), _eye_mat)
+		_mesh(_head, eye, Vector3(x, 0.15, -0.15), _eye_mat)
 	if hat:
 		var brim := CylinderMesh.new()
 		brim.top_radius = 0.3 if v == 1 or v == 4 else 0.24
 		brim.bottom_radius = brim.top_radius
 		brim.height = 0.03
-		_mesh(_model, brim, Vector3(0, 1.84, 0), hat)
+		_mesh(_head, brim, Vector3(0, 0.24, 0), hat)
 		var crown := CylinderMesh.new()
 		crown.top_radius = 0.13
 		crown.bottom_radius = 0.16
 		crown.height = 0.16
-		_mesh(_model, crown, Vector3(0, 1.93, 0), hat)
+		_mesh(_head, crown, Vector3(0, 0.33, 0), hat)
 	elif v == 0:
 		var bun := SphereMesh.new()
 		bun.radius = 0.1
 		bun.height = 0.2
-		_mesh(_model, bun, Vector3(0, 1.86, 0.08), _mat(Color(0.3, 0.25, 0.2)))
+		_mesh(_head, bun, Vector3(0, 0.26, 0.08), _mat(Color(0.3, 0.25, 0.2)))
+
+	if impostor:
+		# No shadow - not a real one, not a painted one.
+		for mi in find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_build_fluff()
+	else:
+		_build_shadow()
 
 	_label = Label3D.new()
 	_label.font_size = 64
@@ -354,6 +409,67 @@ func _build() -> void:
 	cs.position = Vector3(0, 0.95, 0)
 	zone.add_child(cs)
 	add_child(zone)
+
+
+## A soft dark pool at a real person's feet, so the tell reads even where
+## the night has no light to cast one.
+func _build_shadow() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.75))
+	g.set_color(1, Color(0, 0, 0, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var q := PlaneMesh.new()
+	q.size = Vector2(1.3, 1.0)
+	_shadow = MeshInstance3D.new()
+	_shadow.name = "Shadow"
+	_shadow.mesh = q
+	_shadow.material_override = m
+	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadow.position = Vector3(0, 0.03, 0.1)
+	add_child(_shadow)
+
+
+## Wisps of pod down drifting off an impostor.
+func _build_fluff() -> void:
+	_fluff = CPUParticles3D.new()
+	_fluff.name = "Fluff"
+	_fluff.amount = 10
+	_fluff.lifetime = 2.2
+	_fluff.position = Vector3(0, 1.4, 0)
+	_fluff.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_fluff.emission_box_extents = Vector3(0.25, 0.4, 0.15)
+	_fluff.direction = Vector3(0, 1, 0)
+	_fluff.spread = 60.0
+	_fluff.initial_velocity_min = 0.1
+	_fluff.initial_velocity_max = 0.35
+	_fluff.gravity = Vector3(0, -0.15, 0)
+	_fluff.scale_amount_min = 0.5
+	_fluff.scale_amount_max = 1.0
+	var q := QuadMesh.new()
+	q.size = Vector2(0.07, 0.07)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1, 1, 0.97, 0.9)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.emission_enabled = true
+	m.emission = Color(1, 1, 1)
+	m.emission_energy_multiplier = 0.6
+	q.material = m
+	_fluff.mesh = q
+	_fluff.local_coords = false
+	add_child(_fluff)
 
 
 func _mat(c: Color) -> StandardMaterial3D:

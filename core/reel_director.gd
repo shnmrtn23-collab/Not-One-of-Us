@@ -105,6 +105,8 @@ var _scold_at := -99.0
 ## Pods passing as townsfolk: how many came out, and how many were spotted.
 var _impostors := 0
 var pods_spotted := 0
+var _arcade_running := false
+var _arcade_final := false
 var _summon_explained := false
 const POD_PERSON := preload("res://enemies/grunt.tscn")
 var _spit_explained := false
@@ -178,10 +180,15 @@ func _ready() -> void:
 		hud.set_ammo(pid, g.ammo, g.clip_size)
 	hud.set_active(0, true)
 	hud.set_score(0)
+	if _arcade():
+		score = int(Save.arcade.score)
+		hud.set_score(score)
+	elif has_node("/root/Save") and not Save.arcade.is_empty():
+		Save.end_arcade()  # wandered off the run (night select, etc.)
 
 	GunInput.fire_pressed.connect(_on_any_fire)
 	GunInput.reload_pressed.connect(func(_pid: int) -> void:
-		if _finished and next_reel != "":
+		if _finished and next_reel != "" and not _arcade_running:
 			skip_wait_once = true
 			get_tree().reload_current_scene())
 	GunInput.ducking_changed.connect(_on_ducking_changed)
@@ -216,7 +223,11 @@ func _ready() -> void:
 		gun.enabled = true
 
 	waiting_for_player = false
-	hud.show_card(reel_title, reel_subtitle, start_delay)
+	_arcade_running = _arcade()
+	var sub := reel_subtitle
+	if _arcade_running:
+		sub += "\nARCADE  ·  NIGHT %d OF %d  ·  SCORE %d" % [Save.night_number(scene_file_path), Save.NIGHTS.size(), score]
+	hud.show_card(reel_title, sub, start_delay)
 	Sfx.play_music(music, -9.0)
 	Sfx.set_ambience(ambience)
 	await get_tree().create_timer(start_delay, false).timeout
@@ -247,6 +258,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# Esc goes back to the title screen.
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		Sfx.set_projector(true)
+		if has_node("/root/Save"):
+			Save.end_arcade()
 		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
@@ -495,6 +508,7 @@ func _spawn_townsfolk(spawner: EnemySpawner) -> void:
 	_enemy_root.add_child(t)
 	if t.impostor:
 		_impostors += 1
+		_teach_tells()
 		return
 	townsfolk_total += 1
 	if spawner.chaser != null:
@@ -515,6 +529,22 @@ func _spawn_townsfolk(spawner: EnemySpawner) -> void:
 		enemy.died.connect(_on_enemy_died)
 		enemy.attacked.connect(_on_enemy_attacked)
 		_enemy_root.add_child(enemy)
+
+
+## The first pods in a crowd: Gus spells out the tells, one at a time.
+const TELL_LINES := [
+	"Careful - some of these folks ain't folks. Real ones run and holler. A pod just... walks.",
+	"Look at the ground! Real folks throw a shadow. A pod don't throw nothin'.",
+	"And watch the eyes. A pod stares right at ya, no matter which way it's walkin'.",
+]
+static var tells_taught := 0
+var _tell_at := -99.0
+func _teach_tells() -> void:
+	if tells_taught >= TELL_LINES.size() or _clock - _tell_at < 15.0:
+		return
+	_tell_at = _clock
+	say("GUS", TELL_LINES[tells_taught], 0.0, false, false, 10.0)
+	tells_taught += 1
 
 
 ## A townsperson who appears mid-scene (cut out of a cocoon, out of a jail
@@ -1052,7 +1082,10 @@ func _check_all_out() -> void:
 func _on_any_fire(pid: int) -> void:
 	if _finished:
 		skip_wait_once = true  # same players, straight back in
-		if next_reel != "":
+		if _arcade_running and _arcade_final:
+			Save.end_arcade()
+			get_tree().change_scene_to_file(TITLE_SCENE)
+		elif next_reel != "":
 			get_tree().change_scene_to_file(next_reel)
 		else:
 			get_tree().reload_current_scene()
@@ -1064,6 +1097,10 @@ func _continue(pid: int) -> void:
 	var p := players[pid]
 	p.out = false
 	p.continues += 1
+	if _arcade_running:
+		score = maxi(0, score - Save.ARCADE_CONTINUE_COST)
+		hud.set_score(score)
+		hud.popup_score("GOT BACK UP  -%d" % Save.ARCADE_CONTINUE_COST, get_viewport().get_visible_rect().size * Vector2(0.5, 0.4), Color(1.0, 0.6, 0.5))
 	p.hearts = max_hearts
 	hud.set_hearts(pid, p.hearts, max_hearts)
 	hud.set_out(pid, false)
@@ -1083,6 +1120,10 @@ func _continue(pid: int) -> void:
 func _set_enemies_active(value: bool) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		(e as EnemyBase).active = value
+
+
+func _arcade() -> bool:
+	return has_node("/root/Save") and scene_file_path != "" and Save.arcade_on(scene_file_path)
 
 
 ## Ends the reel now (scripted endings call this).
@@ -1159,6 +1200,24 @@ func _finish() -> void:
 	if _impostors > 0:
 		lines += "\nPods spotted in a crowd %d of %d" % [pods_spotted, _impostors]
 	hud.hide_line()
+	if _arcade_running:
+		var res: Dictionary = Save.arcade_night_done(scene_file_path, score, stats.stars)
+		_arcade_final = res.final
+		var medal: String = res.medal if res.medal != "" else "NO MEDAL"
+		if res.final:
+			var m: Array = Save.arcade.medals
+			var row := "  ".join(m.map(func(x: String) -> String: return x if x != "" else "-"))
+			hud.show_card("ARCADE COMPLETE%s" % ("  -  NEW BEST!" if res.new_best else ""),
+				"Final score %d   ·   Gold %d  ·  Silver %d  ·  Bronze %d\n%s\nBest run %d\nPull the trigger for the title" % [
+					score, m.count("GOLD"), m.count("SILVER"), m.count("BRONZE"), row, int(Save.arcade_best.score)], 0.0)
+		else:
+			hud.show_card("NIGHT SURVIVED  -  %s" % medal, lines + "\nArcade score %d   ·   Night %d of %d done\nPull the trigger for the next night  ·  Esc ends the run" % [score, Save.night_number(scene_file_path), Save.NIGHTS.size()], 0.0)
+		reel_finished.emit(stats)
+		PhoneHost.notify_all(SaucerProto.Ev.REEL_END)
+		await get_tree().create_timer(0.8).timeout
+		for g in guns:
+			g.enabled = false
+		return
 	hud.show_card("NIGHT SURVIVED  %s" % stars, ("%s\n" % end_line if end_line != "" else "") + lines + ("\nPull the trigger for the next night  ·  Reload to play it again  ·  Esc for the title" if next_reel != "" else "\nPull the trigger to play it again  ·  Esc for the title"), 0.0)
 	reel_finished.emit(stats)
 	PhoneHost.notify_all(SaucerProto.Ev.REEL_END)

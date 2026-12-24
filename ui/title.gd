@@ -135,6 +135,10 @@ func _show_screen(screen: String) -> void:
 			if Save.has_progress():
 				_items.append({"text": "CONTINUE  -  NIGHT %d: %s" % [Save.current, Save.night_name(Save.current)], "do": func() -> void: _start(Save.night_path(Save.current))})
 			_items.append({"text": "NEW GAME", "do": func() -> void: _start(FIRST_REEL)})
+			_items.append({"text": "ARCADE  -  ALL NINE NIGHTS%s" % (("   BEST %d" % int(Save.arcade_best.score)) if int(Save.arcade_best.score) > 0 else ""),
+				"do": func() -> void:
+					Save.start_arcade()
+					_start(Save.night_path(1))})
 			_items.append({"text": "NIGHT SELECT", "do": func() -> void: _show_screen("nights")})
 			_items.append({"text": "SETTINGS", "do": func() -> void: _show_screen("settings")})
 		"nights":

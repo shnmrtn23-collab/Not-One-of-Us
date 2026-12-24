@@ -27,6 +27,15 @@ var settings := {
 	"master": 1.0, "music": 0.8, "voice": 1.0, "effects": 1.0,
 	"subtitles": true, "shake": true, "aim": 1.0, "difficulty": 1,
 }
+## Arcade: all nine nights in one run, one running score, a medal a night.
+## Medal by the night's stars: 4 GOLD, 3 SILVER, 2 BRONZE, 1 none.
+const MEDALS := ["", "", "BRONZE", "SILVER", "GOLD"]
+const ARCADE_CONTINUE_COST := 1000
+## The run in progress (not saved): {"score", "night", "medals"}; empty when
+## no run is on.
+var arcade := {}
+## Best finished run: {"score": int, "medals": Array}
+var arcade_best := {"score": 0, "medals": []}
 ## Tests set this so they never read or write the player's real save.
 var persist := true
 
@@ -91,6 +100,43 @@ func record(path: String, score: int, stars: int) -> void:
 	save_file()
 
 
+func start_arcade() -> void:
+	arcade = {"score": 0, "night": 1, "medals": []}
+
+
+func end_arcade() -> void:
+	arcade = {}
+
+
+## True while an arcade run is on and this is the night it's up to.
+func arcade_on(path: String) -> bool:
+	return not arcade.is_empty() and int(arcade.night) == night_number(path)
+
+
+func medal_for(stars: int) -> String:
+	return MEDALS[clampi(stars, 0, 4)]
+
+
+## An arcade night was survived. Returns {"medal", "final", "new_best"}.
+func arcade_night_done(path: String, score: int, stars: int) -> Dictionary:
+	var n := night_number(path)
+	var medal := medal_for(stars)
+	arcade.score = score
+	(arcade.medals as Array).append(medal)
+	arcade.night = n + 1
+	var out := {"medal": medal, "final": n >= NIGHTS.size(), "new_best": false}
+	if out.final:
+		if score > int(arcade_best.score):
+			arcade_best = {"score": score, "medals": (arcade.medals as Array).duplicate()}
+			out.new_best = true
+			save_file()
+	return out
+
+
+func medal_count(medals: Array, kind: String) -> int:
+	return medals.count(kind)
+
+
 func has_progress() -> bool:
 	return unlocked > 1 or not best.is_empty()
 
@@ -144,6 +190,9 @@ func load_file() -> void:
 			best[int(k)] = b[k]
 	for k in settings:
 		settings[k] = cf.get_value("settings", k, settings[k])
+	var ab = cf.get_value("arcade", "best", arcade_best)
+	if ab is Dictionary and ab.has("score"):
+		arcade_best = ab
 
 
 func save_file() -> void:
@@ -153,6 +202,7 @@ func save_file() -> void:
 	cf.set_value("progress", "unlocked", unlocked)
 	cf.set_value("progress", "current", current)
 	cf.set_value("progress", "best", best)
+	cf.set_value("arcade", "best", arcade_best)
 	for k in settings:
 		cf.set_value("settings", k, settings[k])
 	cf.save(PATH)
