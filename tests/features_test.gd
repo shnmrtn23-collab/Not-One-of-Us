@@ -174,16 +174,23 @@ func _test_fence(world: Node3D) -> void:
 func _test_bridge(world: Node3D) -> void:
 	var bridge := CreekBridge.new()
 	bridge.position = Vector3(0, 0, -20)
-	bridge.slowmo_seconds = 0.6
+	bridge.slowmo_seconds = 2.0  # long enough that a busy machine can't skip past it
 	world.add_child(bridge)
 	await _frames(2)
 	var base := Engine.time_scale
 	bridge.burst()
 	await _frames(3)
 	_check(bridge.big != null and is_instance_valid(bridge.big), "a pod hulk bursts up through the bridge")
-	await get_tree().create_timer(bridge.slowmo_delay + 0.15, false).timeout
-	_check(Engine.time_scale < base * 0.5, "time slows down mid-jump (%.2fx)" % Engine.time_scale)
-	await get_tree().create_timer(0.8, true, false, true).timeout
+	# Watch every frame for the dip instead of sampling once at a fixed moment.
+	var lowest := base
+	var until := Time.get_ticks_msec() + int((bridge.slowmo_delay + bridge.slowmo_seconds + 1.0) * 1000.0)
+	while Time.get_ticks_msec() < until and lowest >= base * 0.5:
+		await get_tree().process_frame
+		lowest = minf(lowest, Engine.time_scale)
+	_check(lowest < base * 0.5, "time slows down mid-jump (%.2fx)" % lowest)
+	var back_by := Time.get_ticks_msec() + int((bridge.slowmo_seconds + 2.0) * 1000.0)
+	while Time.get_ticks_msec() < back_by and not is_equal_approx(Engine.time_scale, base):
+		await get_tree().process_frame
 	_check(is_equal_approx(Engine.time_scale, base), "and comes back to normal speed")
 	bridge.big.target = cam
 	bridge.touchdown()

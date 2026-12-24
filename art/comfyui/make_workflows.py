@@ -76,6 +76,30 @@ FRAME_STYLE = ("Black and white film still from a 1956 science fiction thriller:
 FRAME_NEG = "colour, nsfw, worst quality, text, watermark, jpeg artifact, blood, gore, modern cars, modern clothes"
 
 
+# --- 06 Re-runs (Dec 24): the takes whose arms came out pinned to the body, the two
+# half-turned faces, and a sturdier hound. Same seeds as the take picked, so the person
+# stays the same; take B tries a second seed. POSE spells the A-pose out harder than
+# STYLE did, and POSE_NEG bans what MOSS did instead.
+POSE = (" IMPORTANT POSE: classic 3D-modelling A-pose. Both arms straight and angled down and out about forty-five "
+        "degrees from the body, a wide clear gap of grey background visible between each arm and the torso, hands "
+        "open with fingers relaxed and well away from the hips, nothing held in the hands.")
+POSE_NEG = ", arms at sides, arms touching body, hands on hips, hands in pockets, hands touching legs, holding bag, handbag, purse, crossed arms"
+FULL_TURN = (" This person has fully turned into an alien pod creature still wearing the same clothes: the ENTIRE head "
+             "is now a smooth grey waxy seed pod head with no human face left, split vertically down the middle, pale "
+             "fibrous seed pulp inside the split, two small glowing white eyes, the clothes dusted with white seed fluff. "
+             "Uncanny, not gory, no blood.")
+RERUN = [  # name, description source, seed kept, turned too
+    ("banker", 7201, True), ("church_lady", 7301, True), ("farmer", 7101, True),
+    ("deputy", 8601, True), ("pastor", 8401, True), ("stationmaster", 8502, True),
+    ("dr_cross", 8201, False), ("dr_cross_copy", 8202, False),
+]
+HOUND2 = ("Side-view creature concept of a single sturdy hound made of dried seed pod husk and fibrous plant matter, "
+          "a thick muscular body like a bulldog crossed with a greyhound, THICK solid legs, chunky ribs like split "
+          "husk, a few large smooth husk plates instead of thin spikes, a jaw split vertically down the middle, small "
+          "glowing white eyes, standing in profile facing right, the whole animal in frame. Plain flat light grey studio "
+          "background, soft even lighting, no cast shadows, matte stylized realistic 3D game creature, simple chunky shapes.")
+
+
 def build(template, title, items, note):
     """items: list of (prefix, prompt, negative, width, height, seed)."""
     w = copy.deepcopy(template)
@@ -162,6 +186,23 @@ def main(tpl_path, p3d_path, out):
     json.dump(build(tpl, "Style frames", items, head.format("04 Night style frames") +
                     "\nMood paintings for each night (16:9). Use them to judge the look, for the title screen, or as story-scene art."),
               open(os.path.join(out, "04 Night style frames.json"), "w", encoding="utf-8"), indent=1)
+    desc = {n: d for n, _, d in TOWNSFOLK}
+    desc.update({n: d for n, _, _, d in NAMED})
+    desc["church_lady"] = desc["church_lady"].replace(", a black handbag hooked over one forearm", "")
+    desc["dr_cross_copy"] = desc["dr_cross"] + " Something is subtly wrong: a fixed slightly-too-wide smile and an unblinking stare."
+    items = []
+    for name, seed, turned in RERUN:
+        items.append((name + "_pose_a", STYLE + desc[name] + POSE, NEG + POSE_NEG, 832, 1216, seed))
+        items.append((name + "_pose_b", STYLE + desc[name] + POSE, NEG + POSE_NEG, 832, 1216, seed + 20))
+        if turned:
+            items.append((name + "_turned_pose", STYLE + desc[name] + FULL_TURN + POSE, NEG + POSE_NEG, 832, 1216, seed))
+    items.append(("pod_hound_sturdy_a", HOUND2, NEG.replace("side view, ", "") + ", thin legs, spindly, spikes, fur", 1216, 832, 9102))
+    items.append(("pod_hound_sturdy_b", HOUND2, NEG.replace("side view, ", "") + ", thin legs, spindly, spikes, fur", 1216, 832, 9122))
+    json.dump(build(tpl, "Re-runs", items, head.format("06 Re-runs for 3D") +
+                    "\nRe-takes in a proper A-pose (arms away from the body, hands empty) so image-to-3D doesn't fuse the arms "
+                    "to the torso. Turned takes have the full pod head. Pick A or B for each; the hound is thicker-legged.\n\n"
+                    "Already keepers, no need to re-run: gus_a, mabel_a, mabel_turned, mill_hand_normal_b, mill_hand_turned, robot_sentinel_a."),
+              open(os.path.join(out, "06 Re-runs for 3D.json"), "w", encoding="utf-8"), indent=1)
     # 05 Image to 3D: Shaun's Pixal3D workflow pointed at the farmer, saving into 3d/notoneofus.
     p3d = json.load(open(p3d_path, encoding="utf-8"))
     for n in p3d["nodes"]:

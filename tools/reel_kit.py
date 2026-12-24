@@ -134,6 +134,9 @@ class Reel:
         self.moon = dict(rx=-40, ry=-30, color=(0.7, 0.75, 1), energy=0.6)
         self.ground = dict(color=(0.24, 0.24, 0.22), size=(900, 1100), center=(0, 0, -250))
         self.camera_far = 900.0
+        self.ambient_source = 2  # 2 = colour, 3 = from the sky (Night 2's dusk)
+        self.glow = True
+        self.light = None  # dict(name, basis(9), y, color, energy) replaces the moon
         for p, t in [("res://core/reel_director.gd", "Script"), ("res://rail/rail_runner.gd", "Script"),
                      ("res://rail/rail_event.gd", "Script"), ("res://rail/enemy_spawner.gd", "Script"),
                      ("res://core/gun.gd", "Script"), ("res://ui/hud.gd", "Script")]:
@@ -264,16 +267,16 @@ sky_material = SubResource("Sky_mat")
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky_res")
-ambient_light_source = 2
+ambient_light_source = %d
 ambient_light_color = Color(%s, 1)
 ambient_light_energy = %g
 tonemap_mode = 2
-glow_enabled = true
+glow_enabled = %s
 glow_intensity = 0.7
 fog_enabled = true
 fog_light_color = Color(%s, 1)
 fog_density = %g
-''' % (f(sk["top"]), f(sk["horizon"]), f(sk["ground"]), f(self.ambient), self.ambient_energy, f(self.fog_color), self.fog))
+''' % (f(sk["top"]), f(sk["horizon"]), f(sk["ground"]), self.ambient_source, f(self.ambient), self.ambient_energy, "true" if self.glow else "false", f(self.fog_color), self.fog))
         g = self.ground
         o.append('[sub_resource type="StandardMaterial3D" id="GroundMat"]\nalbedo_color = Color(%s, 1)\n' % f(g["color"]))
         o.append('[sub_resource type="PlaneMesh" id="GroundMesh"]\nmaterial = SubResource("GroundMat")\nsize = Vector2(%g, %g)\n' % g["size"])
@@ -288,7 +291,11 @@ fog_density = %g
         o.append(root)
         o.append('[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\nenvironment = SubResource("Env")\n')
         m = self.moon
-        o.append('[node name="Moon" type="DirectionalLight3D" parent="."]\ntransform = Transform3D(%s, 0, 30, 0)\nlight_color = Color(%s, 1)\nlight_energy = %g\nshadow_enabled = true\n' % (f(rot(m["rx"], m["ry"])), f(m["color"]), m["energy"]))
+        if self.light:
+            L = self.light
+            o.append('[node name="%s" type="DirectionalLight3D" parent="."]\ntransform = Transform3D(%s, 0, %g, 0)\nlight_color = Color(%s, 1)\nlight_energy = %g\nshadow_enabled = true\n' % (L["name"], f(L["basis"]), L["y"], f(L["color"]), L["energy"]))
+        else:
+          o.append('[node name="Moon" type="DirectionalLight3D" parent="."]\ntransform = Transform3D(%s, 0, 30, 0)\nlight_color = Color(%s, 1)\nlight_energy = %g\nshadow_enabled = true\n' % (f(rot(m["rx"], m["ry"])), f(m["color"]), m["energy"]))
         o.append('[node name="Ground" type="MeshInstance3D" parent="."]\ntransform = %s\nmesh = SubResource("GroundMesh")\n' % T(g["center"]))
         o.append('[node name="Rail" type="Path3D" parent="."]\ncurve = SubResource("Path")\n')
         o.append('[node name="Runner" type="PathFollow3D" parent="Rail"]\nscript = ExtResource("%s")\nloop = false\nspeed = %g\n' % (self.res_id("res://rail/rail_runner.gd"), self.speed))
