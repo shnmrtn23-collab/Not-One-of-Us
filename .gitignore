@@ -11,3 +11,6 @@ phone_controller/keystore/
 # Export output
 build/
 *.apk
+
+relay/node_modules/
+relay/.wrangler/

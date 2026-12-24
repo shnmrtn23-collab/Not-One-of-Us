@@ -91,6 +91,11 @@ func flush() -> void:
 		_send_input()
 
 
+## The PAUSE button: the PC opens (or closes) its pause menu.
+func pause() -> void:
+	_send(SaucerProto.simple(SaucerProto.T.PAUSE))
+
+
 func leave() -> void:
 	if online:
 		_send(SaucerProto.simple(SaucerProto.T.BYE))

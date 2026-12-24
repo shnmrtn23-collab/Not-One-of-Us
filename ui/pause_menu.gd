@@ -74,6 +74,10 @@ func _ready() -> void:
 	col.add_child(_hint)
 	visible = false
 	GunInput.paused_click.connect(_on_trigger)
+	if has_node("/root/PhoneHost"):
+		PhoneHost.pause_pressed.connect(func(_p: int) -> void:
+			if is_inside_tree() and (is_open or not get_tree().paused):
+				toggle())
 
 
 func open() -> void:

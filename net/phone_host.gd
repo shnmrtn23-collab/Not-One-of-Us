@@ -163,6 +163,17 @@ func _poll() -> void:
 					_send(ph, SaucerProto.encode_time(SaucerProto.T.PONG, SaucerProto.decode_time(pkt)))
 			SaucerProto.T.BYE:
 				_on_bye(ip)
+			SaucerProto.T.PAUSE:
+				_on_pause_button(ip)
+
+
+## A phone's PAUSE button: the pause menu (ui/pause_menu.gd) listens.
+signal pause_pressed(player_id: int)
+
+
+func _on_pause_button(ip: String) -> void:
+	if _phones.has(ip) and _phones[ip].connected:
+		pause_pressed.emit(_phones[ip].player)
 
 
 ## Closed the app (or the browser tab) on purpose: free the seat, no jammed card.
@@ -196,6 +207,8 @@ func web_packet(key: String, pkt: PackedByteArray) -> void:
 				_send(ph, SaucerProto.encode_time(SaucerProto.T.PONG, SaucerProto.decode_time(pkt)))
 		SaucerProto.T.BYE:
 			_on_bye(key)
+		SaucerProto.T.PAUSE:
+			_on_pause_button(key)
 
 
 ## The page's connection closed without a goodbye: treat it like lost signal.
@@ -348,6 +361,10 @@ func _send(ph: Dictionary, pkt: PackedByteArray) -> void:
 		if has_node("/root/WebHost"):
 			get_node("/root/WebHost").send(ph.ip, pkt)
 		return
+	if String(ph.ip).begins_with("relay:"):
+		if has_node("/root/RelayHost"):
+			get_node("/root/RelayHost").send(ph.ip, pkt)
+		return
 	_udp.set_dest_address(ph.ip, ph.port)
 	_udp.put_packet(pkt)
 
@@ -461,7 +478,10 @@ func local_ip() -> String:
 
 func _update_debug() -> void:
 	var web: Node = get_node_or_null("/root/WebHost")
-	var web_on: bool = web != null and web.listening
+	var relay: Node = get_node_or_null("/root/RelayHost")
+	if relay != null and relay.is_up():
+		web = relay  # the web version: phones join through the online relay
+	var web_on: bool = web != null and (web == relay or web.listening)
 	# On the title screen, or paused mid-night (so a friend can join without
 	# a big code sitting on the screen while you play).
 	var in_night: bool = get_tree().current_scene is ReelDirector and not get_tree().paused

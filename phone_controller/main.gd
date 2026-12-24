@@ -51,6 +51,7 @@ var _strip_label: Label
 var _fire_label: Label
 var _reload_btn: Button
 var _gear_btn: Button
+var _pause_btn: Button
 var _settings: PanelContainer
 var _sens_slider: HSlider
 var _sens_label: Label
@@ -170,7 +171,7 @@ func _on_touch(e: InputEventScreenTouch) -> void:
 	var size := get_viewport_rect().size
 	var p := e.position
 	if e.pressed:
-		if (_gear_btn.visible and _gear_btn.get_global_rect().has_point(p)) or (_reload_btn.visible and _reload_btn.get_global_rect().has_point(p)):
+		if (_gear_btn.visible and _gear_btn.get_global_rect().has_point(p)) or (_reload_btn.visible and _reload_btn.get_global_rect().has_point(p)) or (_pause_btn.visible and _pause_btn.get_global_rect().has_point(p)):
 			return  # buttons handle themselves
 		match mode:
 			Mode.SEARCHING:
@@ -323,6 +324,7 @@ func _update_visuals() -> void:
 	_strip_label.visible = playing and not pistol
 	_fire_label.visible = playing
 	_reload_btn.visible = playing and not pistol
+	_pause_btn.visible = mode != Mode.SEARCHING
 	if playing:
 		_strip_label.text = "HOLD TO RECENTER" if _strip_touch < 0 or _strip_done else "HOLD..."
 		if pistol:
@@ -410,6 +412,18 @@ func _build_ui() -> void:
 	_gear_btn.anchor_bottom = 0.065
 	_gear_btn.pressed.connect(func() -> void: _settings.visible = true)
 	add_child(_gear_btn)
+
+	_pause_btn = Button.new()
+	_pause_btn.text = "PAUSE"
+	_pause_btn.focus_mode = Control.FOCUS_NONE
+	_pause_btn.anchor_left = 0.70
+	_pause_btn.anchor_right = 0.98
+	_pause_btn.anchor_top = 0.01
+	_pause_btn.anchor_bottom = 0.065
+	_pause_btn.pressed.connect(func() -> void:
+		client.pause()
+		_buzz(20))
+	add_child(_pause_btn)
 
 	_build_settings()
 

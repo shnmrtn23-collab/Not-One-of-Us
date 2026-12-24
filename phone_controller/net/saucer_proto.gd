@@ -21,6 +21,7 @@ enum T {
 	PONG = 7,      ## host -> phone: echoes t u32
 	EVENT = 8,     ## host -> phone: event u8, arg u8
 	BYE = 9,       ## either way: leaving
+	PAUSE = 10,    ## phone -> host: the PAUSE button (opens or closes the pause menu)
 }
 
 enum Ev { HURT = 1, KILL = 2, EMPTY = 3, PAUSE = 4, RESUME = 5, REEL_END = 6, BULLSEYE = 7, VOICE = 8 }

@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 GunInput="*res://core/gun_input.gd"
 PhoneHost="*res://net/phone_host.gd"
 WebHost="*res://net/web_host.gd"
+RelayHost="*res://net/relay_host.gd"
 Save="*res://core/save.gd"
 Sfx="*res://core/sfx.gd"
 DevTools="*res://core/dev_tools.gd"

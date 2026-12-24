@@ -77,6 +77,14 @@ func _ready() -> void:
 	_check(uv.x > 0.7 and absf(uv.y - 0.5) < 0.05, "tilting the phone moves the crosshair (%.2f, %.2f)" % [uv.x, uv.y])
 	_check(fires[0] == 1, "tapping FIRE shoots once (%d)" % fires[0])
 
+	var paused := [-1]
+	PhoneHost.pause_pressed.connect(func(pid: int) -> void: paused[0] = pid)
+	ws.put_packet(SaucerProto.simple(SaucerProto.T.PAUSE))
+	for i in 10:
+		await get_tree().process_frame
+		ws.poll()
+	_check(paused[0] == 0, "the phone's PAUSE button reaches the game")
+
 	var left := [false]
 	PhoneHost.phone_quit.connect(func(_p: int) -> void: left[0] = true)
 	ws.put_packet(SaucerProto.simple(SaucerProto.T.BYE))

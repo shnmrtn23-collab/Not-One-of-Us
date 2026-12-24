@@ -41,7 +41,7 @@ button:active{transform:scale(0.97)}
   <button id="touchmode" style="font-size:18px;padding:12px">NO MOTION SENSOR? AIM BY TOUCH</button>
 </div>
 <div id="play" class="screen">
-  <div id="status"><span id="who">PLAYER -</span><span id="ping">--</span></div>
+  <div id="status"><span id="who">PLAYER -</span><span id="ping">--</span><button id="pause" style="font-size:16px;padding:8px 14px">PAUSE</button></div>
   <div id="pad">DRAG HERE TO AIM</div>
   <button id="fire" class="red">FIRE</button>
   <div class="row">
@@ -54,7 +54,7 @@ button:active{transform:scale(0.97)}
 <script>
 "use strict";
 const MAGIC = 0x53, VERSION = 1;
-const T = {HELLO: 3, WELCOME: 4, INPUT: 5, PING: 6, PONG: 7, EVENT: 8, BYE: 9};
+const T = {HELLO: 3, WELCOME: 4, INPUT: 5, PING: 6, PONG: 7, EVENT: 8, BYE: 9, PAUSE: 10};
 const FLAG = {CAL: 1, TOUCH: 2, MANUAL: 4, DUCK: 8};
 const $ = (id) => document.getElementById(id);
 let ws = null, player = -1, seq = 0, fire = 0, reload = 0, recenter = 0, rtt = 0;
@@ -86,7 +86,9 @@ async function join() {
   window.addEventListener('deviceorientation', onOrient);
   try { await document.documentElement.requestFullscreen(); } catch (e) {}
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
-  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  // Served by the game itself: /ws. Served by the online relay (web version): /<ROOM>/ws.
+  const room = location.pathname.replace(/[^A-Za-z]/g, '').toUpperCase();
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + (room ? '/' + room + '/ws' : '/ws'));
   ws.binaryType = 'arraybuffer';
   ws.onopen = () => {
     const name = (navigator.userAgent.match(/\(([^;)]+)/) || [, 'Browser'])[1].slice(0, 40);
@@ -135,6 +137,7 @@ $('touchmode').onclick = () => start(true);
 function press(el, fn) { el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(true); }); el.addEventListener('pointerup', () => fn(false)); el.addEventListener('pointercancel', () => fn(false)); }
 press($('fire'), (d) => { if (d) { fire = (fire + 1) & 255; buzz(8); } $('fire').classList.toggle('hot', d); });
 press($('reload'), (d) => { if (d) reload = (reload + 1) & 255; });
+press($('pause'), (d) => { if (d) { send(packet(T.PAUSE, 0)); buzz(20); } });
 press($('duck'), (d) => { duckHeld = d; $('duck').classList.toggle('held', d); });
 press($('recenter'), (d) => { if (d) { recenter = (recenter + 1) & 255; heading0 = heading; tilt0 = tilt; tYaw = 0; tPitch = 0; } });
 let last = null;

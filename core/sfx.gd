@@ -65,7 +65,7 @@ const LOOPS := {
 	"amb_town": preload("res://audio/amb_town.wav"),
 }
 ## Every spoken line, packed in one bank (see tools/make_voices.py).
-const VOICE_BANK := "res://audio/voice/voices.wav"
+const VOICE_BANK := "res://audio/voice/voices.ogg"  # Ogg Vorbis: ~8 MB instead of ~60
 const VOICE_INDEX := "res://audio/voice/voices.json"
 const POOL_SIZE := 16
 

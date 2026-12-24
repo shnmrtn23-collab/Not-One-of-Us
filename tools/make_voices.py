@@ -3,7 +3,8 @@
 Collects lines from the reel scenes (SAY events) and from say()/bark() calls
 in the scripts, synthesizes each with its character's voice, bakes a radio
 filter into radio lines, and packs them all into one bank:
-  audio/voice/voices.wav   (22.05 kHz mono, 0.3 s of silence between clips)
+  audio/voice/voices.ogg   (22.05 kHz mono Ogg Vorbis, 0.3 s of silence between clips;
+                            ffmpeg converts it, so keep ffmpeg on the PATH)
   audio/voice/voices.json  { "<key>": [start_seconds, length_seconds], ... }
 key = md5("SPEAKER|text")[:12], the same as Sfx.voice_key() in Godot.
 
@@ -241,9 +242,14 @@ def main():
     out = np.concatenate(parts)
     od = os.path.join(PROJ, "audio", "voice")
     os.makedirs(od, exist_ok=True)
-    with wave.open(os.path.join(od, "voices.wav"), "wb") as w:
+    tmp = os.path.join(od, "_voices_tmp.wav")
+    with wave.open(tmp, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-ar", str(SR),
+                    "-c:a", "libvorbis", "-q:a", "4", os.path.join(od, "voices.ogg")], check=True)
+    os.remove(tmp)
     json.dump(index, open(os.path.join(od, "voices.json"), "w"), indent=0, sort_keys=True)
     print("bank %.1fs, %d clips" % (len(out) / SR, len(index)))
 
