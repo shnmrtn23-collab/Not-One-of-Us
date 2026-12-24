@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/sentinel.gd" id="1_sen"]
+
+[node name="Sentinel" type="Node3D"]
+script = ExtResource("1_sen")
+max_health = 30.0
+move_speed = 1.1
+stop_distance = 12.0
+telegraph_time = 3.2
+score_value = 5000
+rise_time = 3.4
+despawn_distance = 90.0
+lane_spread = 0.0

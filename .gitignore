@@ -1,0 +1,13 @@
+# Godot's import cache and editor state (rebuilt by the editor on open)
+.godot/
+*.tmp
+# Python bytecode from the generator tools
+__pycache__/
+*.pyc
+# Android signing keys never go in the repo
+*.keystore
+*.jks
+phone_controller/keystore/
+# Export output
+build/
+*.apk

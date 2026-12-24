@@ -1,0 +1,188 @@
+"""Voice every line of dialogue in Not One of Us with Piper TTS.
+
+Collects lines from the reel scenes (SAY events) and from say()/bark() calls
+in the scripts, synthesizes each with its character's voice, bakes a radio
+filter into radio lines, and packs them all into one bank:
+  audio/voice/voices.wav   (22.05 kHz mono, 0.3 s of silence between clips)
+  audio/voice/voices.json  { "<key>": [start_seconds, length_seconds], ... }
+key = md5("SPEAKER|text")[:12], the same as Sfx.voice_key() in Godot.
+
+  python3 make_voices.py <project dir>
+"""
+import glob, hashlib, io, json, os, re, sys, wave, warnings
+import numpy as np
+warnings.filterwarnings("ignore")
+from piper import PiperVoice
+from piper.config import SynthesisConfig
+
+PROJ = sys.argv[1]
+VDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices")
+SR = 22050
+
+LIB = "voice-en-us-libritts-high/en-us-libritts-high.onnx"
+# Character -> (model, speaker id, length scale (slower > 1), pitch shift in semitones)
+CAST = {
+    "GUS":           (LIB, 132, 1.04, -1.0),
+    "DR. CROSS":     ("voice-en-us-ryan-high/en-us-ryan-high.onnx", None, 0.98, 0.0),
+    "MABEL":         ("voice-en-us-lessac-medium/en-us-lessac-medium.onnx", None, 0.95, 1.0),
+    "STATIONMASTER": (LIB, 498, 1.0, 0.0),
+    "PASTOR":        (LIB, 738, 1.08, 0.0),
+    "CARNY":         (LIB, 288, 0.88, 0.0),
+    "RINGMASTER":    (LIB, 846, 0.95, -0.5),
+    "FAIRGOER":      (LIB, 162, 0.9, 0.0),
+    "GUARD":         (LIB, 22, 1.18, -1.5),   # the "National Guard" on the radio: too calm
+    "FOLK0":         ("voice-en-us-lessac-medium/en-us-lessac-medium.onnx", None, 0.9, 2.0),  # waitress
+    "FOLK1":         (LIB, 342, 0.95, 0.0),   # farmer
+    "FOLK2":         (LIB, 90, 0.95, 0.0),    # banker
+    "FOLK3":         (LIB, 564, 0.95, 0.0),   # church lady
+}
+FOLK_LINES = ["HELP!", "OW!", "THANK YOU!"]
+
+
+def key(speaker, text):
+    return hashlib.md5((speaker + "|" + text).encode("utf-8")).hexdigest()[:12]
+
+
+def unescape(s):
+    return s.replace('\\"', '"').replace("\\\\", "\\")
+
+
+def collect():
+    lines = {}  # (speaker, text) -> radio
+    for path in glob.glob(os.path.join(PROJ, "scenes", "*.tscn")):
+        blocks = open(path, encoding="utf-8").read().split("\n[node ")
+        for b in blocks:
+            if "\nkind = 6\n" not in b:
+                continue
+            sp = re.search(r'\nspeaker = "((?:[^"\\]|\\.)*)"', b)
+            tx = re.search(r'\ntext = "((?:[^"\\]|\\.)*)"', b)
+            if sp and tx:
+                radio = "\nradio = true" in b
+                lines[(unescape(sp.group(1)), unescape(tx.group(1)))] = radio
+    call = re.compile(r'say\(\s*"([^"]+)"\s*,\s*(\[[^\]]*\]|"(?:[^"\\]|\\.)*")\s*(?:,\s*([^,\)]+))?\s*(?:,\s*(true|false))?')
+    for path in glob.glob(os.path.join(PROJ, "**", "*.gd"), recursive=True):
+        if "/tests/" in path:
+            continue
+        for m in call.finditer(open(path, encoding="utf-8").read()):
+            speaker, texts, radio = m.group(1), m.group(2), m.group(4) == "true"
+            for t in re.findall(r'"((?:[^"\\]|\\.)*)"', texts):
+                lines.setdefault((speaker, unescape(t)), radio)
+        # say("X", "a" if cond else "b", ...): voice the "else" line too.
+        for line in open(path, encoding="utf-8").read().splitlines():
+            m = re.search(r'say\(\s*"([^"]+)"\s*,(.*)', line)
+            if not m or " else " not in m.group(2):
+                continue
+            for e in re.finditer(r'\belse\s+"((?:[^"\\]|\\.)*)"', m.group(2)):
+                parts = [x.strip() for x in m.group(2)[e.end():].split(",")]
+                radio = len(parts) > 2 and parts[2].startswith("true")
+                lines[(m.group(1), unescape(e.group(1)))] = radio
+                first = re.match(r'\s*"((?:[^"\\]|\\.)*)"', m.group(2))
+                if first:
+                    lines[(m.group(1), unescape(first.group(1)))] = radio
+    for i in range(4):
+        for t in FOLK_LINES:
+            lines[("FOLK%d" % i, t)] = False
+    return lines
+
+
+def speakable(text):
+    """Massage the subtitle text so the TTS reads it naturally."""
+    t = text.replace("Dr.", "Doctor").replace("WHOOO-EE", "Whoo-ee").replace("TIMBERRR", "Timberrr").replace("WHOOOOAAAA", "Whoooaaa")
+    t = re.sub(r"\s+-\s+", ", ", t)
+    t = t.replace("'em", "em").replace("...", ", ")
+    t = re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).lower() if m.group(1) not in ("I",) else m.group(1), t)
+    return t
+
+
+_models = {}
+def synth(speaker, text):
+    model, spk, length, semis = CAST.get(speaker, CAST["GUS"])
+    if model not in _models:
+        _models[model] = PiperVoice.load(os.path.join(VDIR, model))
+    v = _models[model]
+    cfg = SynthesisConfig(speaker_id=spk, length_scale=length, noise_scale=0.75, noise_w_scale=0.9)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        v.synthesize_wav(speakable(text), w, cfg)
+    buf.seek(0)
+    w = wave.open(buf)
+    sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
+    if semis:
+        # Pitch shift by resampling (also nudges speed - fine for character).
+        f = 2 ** (semis / 12.0)
+        n = int(len(x) / f)
+        x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+    if sr != SR:
+        n = int(len(x) * SR / sr)
+        x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+    # Trim silence at the ends.
+    a = np.abs(x)
+    idx = np.where(a > 0.02)[0]
+    if len(idx):
+        x = x[max(0, idx[0] - 400): idx[-1] + 1200]
+    return x
+
+
+def biquad(x, b, a):
+    from scipy.signal import lfilter
+    return lfilter(b, (1.0, a[0], a[1]), x).astype(np.float32)
+
+
+def biquad_slow(x, b, a):
+    y = np.zeros_like(x)
+    x1 = x2 = y1 = y2 = 0.0
+    b0, b1, b2 = b; a1, a2 = a
+    for i in range(len(x)):
+        xi = x[i]
+        yi = b0 * xi + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, xi, y1, yi
+        y[i] = yi
+    return y
+
+
+def bandpass(x, f0, q):
+    w0 = 2 * np.pi * f0 / SR
+    al = np.sin(w0) / (2 * q)
+    a0 = 1 + al
+    return biquad(x, (al / a0, 0.0, -al / a0), (-2 * np.cos(w0) / a0, (1 - al) / a0))
+
+
+def radio(x):
+    """Walkie-talkie / CB radio: narrow band, clipped, a little static."""
+    y = bandpass(x, 1400.0, 0.9) * 2.4
+    y = np.tanh(y * 2.2) / np.tanh(2.2)
+    rng = np.random.default_rng(len(x))
+    y += rng.normal(0, 0.012, len(y)) * (0.6 + 0.4 * np.sin(np.arange(len(y)) / 900.0))
+    return y
+
+
+def main():
+    lines = collect()
+    print("%d lines" % len(lines))
+    gap = np.zeros(int(SR * 0.3), np.float32)
+    parts = [gap]
+    index = {}
+    pos = len(gap)
+    for (speaker, text), is_radio in sorted(lines.items()):
+        x = synth(speaker, text)
+        if is_radio:
+            x = radio(x)
+        peak = np.max(np.abs(x)) or 1.0
+        x = (x / peak * 0.85).astype(np.float32)
+        index[key(speaker, text)] = [round(pos / SR, 4), round(len(x) / SR, 4)]
+        parts += [x, gap]
+        pos += len(x) + len(gap)
+        print("  %-13s %5.2fs %s" % (speaker, len(x) / SR, text))
+    out = np.concatenate(parts)
+    od = os.path.join(PROJ, "audio", "voice")
+    os.makedirs(od, exist_ok=True)
+    with wave.open(os.path.join(od, "voices.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
+    json.dump(index, open(os.path.join(od, "voices.json"), "w"), indent=0, sort_keys=True)
+    print("bank %.1fs, %d clips" % (len(out) / SR, len(index)))
+
+
+if __name__ == "__main__":
+    main()

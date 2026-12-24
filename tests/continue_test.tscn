@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/reel_01_test.gd" id="1_test"]
+
+[node name="ContinueTest" type="Node"]
+script = ExtResource("1_test")
+idle_seconds = 45.0

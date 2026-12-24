@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/burrower.gd" id="1_burrower"]
+
+[node name="Burrower" type="Node3D"]
+script = ExtResource("1_burrower")
+max_health = 1.0
+telegraph_time = 1.8
+score_value = 150
+rise_time = 0.25
+despawn_distance = 40.0
+stationary = true
+attack_range = 14.0

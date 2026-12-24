@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/scout_saucer.gd" id="1_ss"]
+
+[node name="ScoutSaucer" type="Node3D"]
+script = ExtResource("1_ss")
+max_health = 2.0
+move_speed = 30.0
+stop_distance = 11.0
+telegraph_time = 2.6
+score_value = 200
+despawn_distance = 140.0
+lane_spread = 5.0

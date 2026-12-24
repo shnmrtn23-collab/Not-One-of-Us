@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/pod_mother.gd" id="1_pm"]
+
+[node name="PodMother" type="Node3D"]
+script = ExtResource("1_pm")
+max_health = 27.0
+move_speed = 0.0
+stop_distance = 15.0
+telegraph_time = 3.4
+score_value = 5000
+rise_time = 3.0
+despawn_distance = 90.0
+lane_spread = 0.0
+stationary = true
+attack_range = 40.0

@@ -1,0 +1,1415 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/reel_director.gd" id="1_dir"]
+[ext_resource type="Script" path="res://rail/rail_runner.gd" id="2_run"]
+[ext_resource type="Script" path="res://rail/rail_event.gd" id="3_ev"]
+[ext_resource type="Script" path="res://rail/enemy_spawner.gd" id="4_sp"]
+[ext_resource type="PackedScene" path="res://enemies/grunt.tscn" id="5_grunt"]
+[ext_resource type="Script" path="res://core/gun.gd" id="6_gun"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7_hud"]
+[ext_resource type="PackedScene" path="res://enemies/burrower.tscn" id="9_burrow"]
+[ext_resource type="Script" path="res://scenery/dynamite_crate.gd" id="10_crate"]
+[ext_resource type="Script" path="res://scenery/storefront.gd" id="11_shop"]
+[ext_resource type="Script" path="res://scenery/street_lamp.gd" id="12_lamp"]
+[ext_resource type="Script" path="res://scenery/diner.gd" id="13_diner"]
+[ext_resource type="Script" path="res://scenery/cinema.gd" id="14_cinema"]
+[ext_resource type="Script" path="res://scenery/neon_sign.gd" id="15_sign"]
+[ext_resource type="Script" path="res://scenery/silo.gd" id="16_silo"]
+[ext_resource type="Script" path="res://scenery/silo_gate.gd" id="17_gate"]
+[ext_resource type="Script" path="res://scenery/depot.gd" id="18_depot"]
+[ext_resource type="Script" path="res://scenery/church.gd" id="19_church"]
+[ext_resource type="Script" path="res://scenery/fair_glimpse.gd" id="20_fair"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.02, 0.025, 0.06, 1)
+sky_horizon_color = Color(0.12, 0.12, 0.2, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.02, 1)
+ground_horizon_color = Color(0.1, 0.1, 0.14, 1)
+sun_angle_max = 1.0
+
+[sub_resource type="Sky" id="Sky_res"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky_res")
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.7, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.7
+fog_enabled = true
+fog_light_color = Color(0.08, 0.09, 0.14, 1)
+fog_density = 0.01
+
+[sub_resource type="StandardMaterial3D" id="Asphalt"]
+albedo_color = Color(0.2, 0.2, 0.21, 1)
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+material = SubResource("Asphalt")
+size = Vector2(900, 1100)
+
+[sub_resource type="StandardMaterial3D" id="Grass"]
+albedo_color = Color(0.28, 0.3, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="LawnMesh"]
+material = SubResource("Grass")
+size = Vector3(60, 0.04, 40)
+
+[sub_resource type="StandardMaterial3D" id="Stripe"]
+albedo_color = Color(0.85, 0.83, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="StripeMesh"]
+material = SubResource("Stripe")
+size = Vector3(0.18, 0.03, 2.4)
+
+[sub_resource type="Curve3D" id="LongCurve"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 2.2, 0, -0, -0, 14, 0, 0, -14, 0, 2.2, -40, -0, -0, 14, 0, 0, -14, 0, 2.2, -80, -0, -0, 14, 0, 0, -14, 0, 2.2, -120, -0, -0, 6.3, 0, 0, -6.3, 0, 2.2, -160, 1.99223, -0, 5.9767, -1.99223, 0, -5.9767, 0, 2.2, -178, 6.05733, -0, 4.54299, -6.05733, 0, -4.54299, -12, 2.2, -196, 10.2124, -0, 3.06373, -10.2124, 0, -3.06373, -40, 2.2, -208, 9.09139, -0, 4.04062, -9.09139, 0, -4.04062, -72, 2.2, -214, 3.69492, -0, 9.23729, -3.69492, 0, -9.23729, -94, 2.2, -232, -4.86822, -0, 10.1109, 4.86822, 0, -10.1109, -92, 2.2, -264, -9.83059, -0, 5.76276, 9.83059, 0, -5.76276, -68, 2.2, -286, -9.80714, -0, 3.47995, 9.80714, 0, -3.47995, -34, 2.2, -298, -6.55009, -0, 7.12803, 6.55009, 0, -7.12803, -6, 2.2, -308, -1.0134, -0, 9.62733, 1.0134, 0, -9.62733, 0, 2.2, -335, -0, -0, 10.5, 0, 0, -10.5, 0, 2.2, -365, -0, -0, 10.5, 0, 0, -10.5, 0, 2.2, -395, 0, 0, 0, 0, 0, 0, 0, 2.2, -425),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 18
+
+[sub_resource type="Curve3D" id="ShortCurve"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 2.2, 0, -0, -0, 14, 0, 0, -14, 0, 2.2, -40, -0, -0, 14, 0, 0, -14, 0, 2.2, -80, -0, -0, 14, 0, 0, -14, 0, 2.2, -120, -0, -0, 6.3, 0, 0, -6.3, 0, 2.2, -160, -0, -0, 6.3, 0, 0, -6.3, 0, 2.2, -178, -0, -0, 9.45, 0, 0, -9.45, 0, 2.2, -205, -0, -0, 12.25, 0, 0, -12.25, 0, 2.2, -240, -0, -0, 10.85, 0, 0, -10.85, 0, 2.2, -275, -0, -0, 10.15, 0, 0, -10.15, 0, 2.2, -306, -0, -0, 10.15, 0, 0, -10.15, 0, 2.2, -335, -0, -0, 10.5, 0, 0, -10.5, 0, 2.2, -365, -0, -0, 10.5, 0, 0, -10.5, 0, 2.2, -395, 0, 0, 0, 0, 0, 0, 0, 2.2, -425),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[node name="Reel02" type="Node3D"]
+script = ExtResource("1_dir")
+alt_curve = SubResource("ShortCurve")
+ambience = "night"
+next_reel = "res://scenes/night_mill.tscn"
+reel_title = "NIGHT 4: MAIN STREET"
+reel_subtitle = "NOBODY IS WHO THEY SEEM"
+end_line = "END OF NIGHT 4 - NEXT: THE COTTON MILL"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.3687, 0.4394, 0, 0.766, 0.6428, -0.5736, -0.5265, 0.6275, 0, 30, 0)
+light_color = Color(0.7, 0.75, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)
+mesh = SubResource("GroundMesh")
+
+[node name="Lawn" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -395)
+mesh = SubResource("LawnMesh")
+
+[node name="Stripe6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -6)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -12)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe18" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -18)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe24" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -24)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe30" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -30)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe36" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -36)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe42" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -42)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe48" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -48)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe54" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -54)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe60" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -60)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe66" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -66)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe72" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -72)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe78" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -78)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe84" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -84)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe90" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -90)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe96" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -96)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe102" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -102)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe108" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -108)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe114" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -114)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe120" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -120)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe126" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -126)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe132" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -132)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe138" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -138)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe144" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -144)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe150" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -150)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe156" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -156)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe162" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -162)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe168" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -168)
+mesh = SubResource("StripeMesh")
+
+[node name="Stripe174" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -174)
+mesh = SubResource("StripeMesh")
+
+[node name="Rail" type="Path3D" parent="."]
+curve = SubResource("LongCurve")
+
+[node name="Runner" type="PathFollow3D" parent="Rail"]
+script = ExtResource("2_run")
+loop = false
+speed = 5.0
+
+[node name="Head" type="Node3D" parent="Rail/Runner"]
+
+[node name="Camera3D" type="Camera3D" parent="Rail/Runner/Head"]
+current = true
+fov = 70.0
+far = 900.0
+
+[node name="Timeline" type="Node" parent="."]
+
+[node name="Say_Open1" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 0.5
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "Main Street... quiet as a graveyard."
+radio = false
+max_wait = 20
+
+[node name="Say_Open2" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 0.5
+kind = 6
+wave = 0
+speaker = "DR. CROSS"
+text = "Listen to me - the pods got into town hours ago. Folks are barricaded in Mabel's diner!"
+radio = true
+max_wait = 20
+
+[node name="Say_Open3" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 0.5
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "Mabel's! Hang on, friend - Main Street, here we come!"
+radio = false
+max_wait = 20
+
+[node name="W1_Street" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 10
+kind = 0
+wave = 1
+
+[node name="Say_Rules" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 24
+kind = 6
+wave = 0
+speaker = "DR. CROSS"
+text = "Shoot the pods, NOT the townsfolk! If a pod grabs somebody, shoot it before it takes 'em!"
+radio = true
+max_wait = 20
+
+[node name="W5_Stop_Walkers" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 34
+kind = 1
+wave = 5
+min_hold = 3.0
+
+[node name="Say_Walker" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 34
+kind = 6
+wave = 0
+speaker = "DR. CROSS"
+text = "Remember - real folks run scared. A pod walks calm as Sunday. Watch the eyes!"
+radio = true
+max_wait = 24
+delay = 1.2
+
+[node name="Diner_Look" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 58
+kind = 2
+wave = 0
+look_target = NodePath("../../LookTargets/DinerDoor")
+
+[node name="W2_Stop_Diner" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 58
+kind = 1
+wave = 2
+min_hold = 4.0
+
+[node name="Say_Diner" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 58
+kind = 6
+wave = 0
+speaker = "MABEL"
+text = "Over here! Gus, is that you?! Get us OUTTA here!"
+radio = false
+delay = 0.4
+play_sound = "crowd"
+sound_db = -6
+
+[node name="Diner_LookReset" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 58.5
+kind = 3
+wave = 0
+
+[node name="Say_DinerDone" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 60
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "Everybody in the back! Next stop - anywhere but here!"
+radio = false
+max_wait = 3
+
+[node name="Cinema_Slow" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 78
+kind = 4
+wave = 0
+speed = 2.2
+
+[node name="Cinema_Look" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 78
+kind = 2
+wave = 0
+look_target = NodePath("../../LookTargets/CinemaDoor")
+
+[node name="W3_Cinema" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 78
+kind = 0
+wave = 3
+
+[node name="Say_Cinema" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 78
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "The picture show's lettin' out - and they ain't all folks!"
+radio = false
+delay = 0.3
+play_sound = "crowd"
+sound_db = -8
+
+[node name="Cinema_LookReset" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 89
+kind = 3
+wave = 0
+
+[node name="Cinema_Fast" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 94
+kind = 4
+wave = 0
+speed = 5
+
+[node name="Drop_Speed1" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 96
+kind = 7
+wave = 0
+call_target = NodePath("../../.")
+call_method = "drop_speed_loader"
+
+[node name="W4_Stop_Sign" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 118
+kind = 1
+wave = 4
+min_hold = 3.0
+
+[node name="Say_Sign" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 118
+kind = 6
+wave = 0
+speaker = "DR. CROSS"
+text = "That one's huge - they're fusing together!"
+radio = true
+delay = 0.5
+
+[node name="Hint_Sign" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 118
+kind = 7
+wave = 0
+call_target = NodePath("../../NeonSign")
+call_method = "start_hint"
+
+[node name="Gate_Slow" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 119
+kind = 4
+wave = 0
+speed = 3
+
+[node name="Hint_Gate" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 120
+kind = 7
+wave = 0
+call_target = NodePath("../../SiloGate")
+call_method = "start_hint"
+
+[node name="Fork" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 158
+kind = 8
+wave = 0
+
+[node name="Gate_Lock" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 158.3
+kind = 7
+wave = 0
+call_target = NodePath("../../SiloGate")
+call_method = "lock_out"
+
+[node name="Say_LongWay" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 159
+kind = 6
+wave = 0
+route = 1
+speaker = "GUS"
+text = "Too late! We'll go 'round by the depot!"
+radio = false
+
+[node name="Long_Speed" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 159
+kind = 4
+wave = 0
+route = 1
+speed = 5
+
+[node name="Depot_Look" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.3
+kind = 2
+wave = 0
+route = 1
+look_target = NodePath("../../LookTargets/Boxcar")
+play_sound = "horn"
+sound_db = -3
+
+[node name="W6_Stop_Depot" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.3
+kind = 1
+wave = 6
+route = 1
+min_hold = 4.0
+
+[node name="Say_Depot" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.3
+kind = 6
+wave = 0
+route = 1
+speaker = "GUS"
+text = "The midnight freight! They're shippin' pods out by the carload!"
+radio = false
+delay = 0.3
+
+[node name="Hint_Depot" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.3
+kind = 7
+wave = 0
+route = 1
+call_target = NodePath("../../DynamiteCrate")
+call_method = "start_hint"
+
+[node name="Say_Station" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.3
+kind = 6
+wave = 0
+route = 1
+speaker = "STATIONMASTER"
+text = "Don't leave us here! We're comin' out!"
+radio = false
+max_wait = 6
+delay = 3.5
+
+[node name="Depot_LookReset" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 259.8
+kind = 3
+wave = 0
+route = 1
+
+[node name="W7_Bend" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 303.2
+kind = 0
+wave = 7
+route = 1
+
+[node name="Drop_Aid" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 305.2
+kind = 7
+wave = 0
+route = 1
+call_target = NodePath("../../.")
+call_method = "drop_first_aid"
+
+[node name="Say_Bend" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 325.2
+kind = 6
+wave = 0
+route = 1
+speaker = "DR. CROSS"
+text = "The town square's just ahead - the church is ringing! Folks are holed up inside!"
+radio = true
+max_wait = 6
+
+[node name="Short_Speed" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 160
+kind = 4
+wave = 0
+route = 2
+speed = 6.5
+
+[node name="Say_Silos" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 164
+kind = 6
+wave = 0
+route = 2
+speaker = "GUS"
+text = "Pods in the grain! They seeded the whole harvest!"
+radio = false
+
+[node name="WS_Silos" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 166
+kind = 0
+wave = 8
+route = 2
+
+[node name="Drop_Bomb" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 170
+kind = 7
+wave = 0
+route = 2
+call_target = NodePath("../../.")
+call_method = "drop_bug_bomb"
+
+[node name="Say_SiloOut" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 292
+kind = 6
+wave = 0
+route = 2
+speaker = "GUS"
+text = "Out the other side! Town square dead ahead!"
+radio = false
+
+[node name="Short_Slow" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 300.1
+kind = 4
+wave = 0
+route = 2
+speed = 5
+
+[node name="Drop_Speed2" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 484.1
+kind = 7
+wave = 0
+alt_distance = 366.1
+call_target = NodePath("../../.")
+call_method = "drop_speed_loader"
+
+[node name="W9_Stop_Square" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 490.1
+kind = 1
+wave = 9
+alt_distance = 372
+min_hold = 4.0
+
+[node name="Say_Square" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 490.1
+kind = 6
+wave = 0
+alt_distance = 372
+speaker = "GUS"
+text = "They've got the church surrounded! Give 'em everything!"
+radio = false
+delay = 0.3
+
+[node name="Say_Pastor" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 490.1
+kind = 6
+wave = 0
+alt_distance = 372
+speaker = "PASTOR"
+text = "Bless you, stranger! We're makin' a run for it!"
+radio = false
+max_wait = 8
+delay = 4
+play_sound = "crowd"
+sound_db = -9
+
+[node name="Bell" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 491.1
+kind = 7
+wave = 0
+alt_distance = 373.1
+call_target = NodePath("../../Church")
+call_method = "ring"
+
+[node name="Say_SquareClear" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 492.1
+kind = 6
+wave = 0
+alt_distance = 374.1
+speaker = "DR. CROSS"
+text = "That's all of them in town... Wait. Where's everybody else going?"
+radio = true
+delay = 0.4
+
+[node name="FairEnd" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 499.1
+kind = 7
+wave = 0
+alt_distance = 381
+call_target = NodePath("../../FairGlimpse")
+call_method = "play"
+
+[node name="EndOfReel" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 999
+kind = 5
+wave = 0
+
+[node name="Spawners" type="Node3D" parent="."]
+
+[node name="W1_Spawn0" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -40)
+script = ExtResource("4_sp")
+wave = 1
+delay = 0
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W1_Spawn1" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -44)
+script = ExtResource("4_sp")
+wave = 1
+delay = 0.6
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W1_Spawn2" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -50)
+script = ExtResource("4_sp")
+wave = 1
+delay = 1.4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W1_Spawn3" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -48)
+script = ExtResource("4_sp")
+wave = 1
+delay = 2.4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W1_Burrower4" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.2, 0, -34)
+script = ExtResource("4_sp")
+wave = 1
+delay = 1
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W5_Folk5" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 0, -52)
+script = ExtResource("4_sp")
+wave = 5
+delay = 0
+townsfolk = true
+chase_gap = 3
+side = -1
+
+[node name="W5_Folk6" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -55)
+script = ExtResource("4_sp")
+wave = 5
+delay = 0.8
+townsfolk = true
+chase_gap = 3
+side = 1
+
+[node name="W5_Folk7" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 0, -58)
+script = ExtResource("4_sp")
+wave = 5
+delay = 8
+townsfolk = true
+impostor = true
+chase_gap = 3
+side = 0
+
+[node name="W2_Folk8" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 0, -70.8)
+script = ExtResource("4_sp")
+wave = 2
+delay = 0
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3.2
+side = 1
+
+[node name="W2_Folk9" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.6, 0, -70)
+script = ExtResource("4_sp")
+wave = 2
+delay = 3
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3.2
+side = -1
+
+[node name="W2_Folk10" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.2, 0, -69.2)
+script = ExtResource("4_sp")
+wave = 2
+delay = 6
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3.2
+side = 1
+
+[node name="W2_Spawn11" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -80)
+script = ExtResource("4_sp")
+wave = 2
+delay = 1.5
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W2_Spawn12" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, 0, -60)
+script = ExtResource("4_sp")
+wave = 2
+delay = 4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W2_Spawn13" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -72)
+script = ExtResource("4_sp")
+wave = 2
+delay = 5.5
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W3_Folk14" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, -96)
+script = ExtResource("4_sp")
+wave = 3
+delay = 0
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = -1
+
+[node name="W3_Folk15" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, -95.3)
+script = ExtResource("4_sp")
+wave = 3
+delay = 2.2
+townsfolk = true
+chase_gap = 3
+side = -1
+
+[node name="W3_Folk16" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, -94.6)
+script = ExtResource("4_sp")
+wave = 3
+delay = 4.6
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = -1
+
+[node name="W3_Spawn17" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0, -104)
+script = ExtResource("4_sp")
+wave = 3
+delay = 3
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W3_Folk18" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.8, 0, -94.4)
+script = ExtResource("4_sp")
+wave = 3
+delay = 6
+townsfolk = true
+impostor = true
+chase_gap = 3
+side = -1
+
+[node name="W4_Spawn19" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 0, -130.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 0
+enemy_scene = ExtResource("5_grunt")
+size = 1.8
+
+[node name="W4_Spawn20" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -130.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 0.5
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W4_Spawn21" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -131.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 1
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W4_Spawn22" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -133.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 2
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W4_Spawn23" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.5, 0, -134.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 2.6
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W4_Spawn24" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -136.5)
+script = ExtResource("4_sp")
+wave = 4
+delay = 3.4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn25" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -87.84, 0, -203.64)
+script = ExtResource("4_sp")
+wave = 6
+delay = 0
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn26" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -89.3, 0, -204.3)
+script = ExtResource("4_sp")
+wave = 6
+delay = 0.8
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn27" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.75, 0, -204.97)
+script = ExtResource("4_sp")
+wave = 6
+delay = 1.6
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn28" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -87.22, 0, -205)
+script = ExtResource("4_sp")
+wave = 6
+delay = 2.8
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn29" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -88.67, 0, -205.67)
+script = ExtResource("4_sp")
+wave = 6
+delay = 3.6
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Spawn30" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.13, 0, -206.33)
+script = ExtResource("4_sp")
+wave = 6
+delay = 4.8
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W6_Folk31" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -73.03, 0, -202.36)
+script = ExtResource("4_sp")
+wave = 6
+delay = 2
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = 0
+
+[node name="W6_Folk32" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -74.39, 0, -202.98)
+script = ExtResource("4_sp")
+wave = 6
+delay = 5.5
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = 0
+
+[node name="W6_Folk33" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -75.55, 0, -204.06)
+script = ExtResource("4_sp")
+wave = 6
+delay = 4
+townsfolk = true
+impostor = true
+chase_gap = 3
+side = 0
+
+[node name="W7_Burrower34" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -92.27, 0, -246.36)
+script = ExtResource("4_sp")
+wave = 7
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W7_Burrower35" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -99.8, 0, -253.07)
+script = ExtResource("4_sp")
+wave = 7
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W7_Burrower36" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.13, 0, -257.04)
+script = ExtResource("4_sp")
+wave = 7
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W7_Burrower37" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -95.68, 0, -265.57)
+script = ExtResource("4_sp")
+wave = 7
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower38" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -212)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower39" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -220)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower40" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -238)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower41" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -246)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower42" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -264)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Burrower43" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -272)
+script = ExtResource("4_sp")
+wave = 8
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W8_Spawn44" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -232)
+script = ExtResource("4_sp")
+wave = 8
+delay = 1
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W8_Spawn45" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -240)
+script = ExtResource("4_sp")
+wave = 8
+delay = 1.8
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W8_Spawn46" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -256)
+script = ExtResource("4_sp")
+wave = 8
+delay = 3.2
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W8_Spawn47" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -262)
+script = ExtResource("4_sp")
+wave = 8
+delay = 4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn48" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -385)
+script = ExtResource("4_sp")
+wave = 9
+delay = 0
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn49" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -388)
+script = ExtResource("4_sp")
+wave = 9
+delay = 0.6
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn50" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -391)
+script = ExtResource("4_sp")
+wave = 9
+delay = 1.2
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn51" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -393)
+script = ExtResource("4_sp")
+wave = 9
+delay = 2
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn52" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -396)
+script = ExtResource("4_sp")
+wave = 9
+delay = 2.8
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn53" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -386)
+script = ExtResource("4_sp")
+wave = 9
+delay = 4
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn54" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 0, -390)
+script = ExtResource("4_sp")
+wave = 9
+delay = 5
+enemy_scene = ExtResource("5_grunt")
+
+[node name="W9_Spawn55" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -394)
+script = ExtResource("4_sp")
+wave = 9
+delay = 1.5
+enemy_scene = ExtResource("5_grunt")
+size = 1.6
+
+[node name="W9_Burrower56" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, -382)
+script = ExtResource("4_sp")
+wave = 9
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W9_Burrower57" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -384)
+script = ExtResource("4_sp")
+wave = 9
+delay = 0
+enemy_scene = ExtResource("9_burrow")
+
+[node name="W9_Folk58" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -401.5)
+script = ExtResource("4_sp")
+wave = 9
+delay = 4.5
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = 1
+
+[node name="W9_Folk59" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -401.5)
+script = ExtResource("4_sp")
+wave = 9
+delay = 7
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = -1
+
+[node name="W9_Folk60" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 0, -401.5)
+script = ExtResource("4_sp")
+wave = 9
+delay = 9.5
+townsfolk = true
+chaser = ExtResource("5_grunt")
+chase_gap = 3
+side = 1
+
+[node name="W9_Folk61" type="Marker3D" parent="Spawners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 0, -400.5)
+script = ExtResource("4_sp")
+wave = 9
+delay = 8.3
+townsfolk = true
+impostor = true
+chase_gap = 3
+side = 0
+
+[node name="Shop1" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -18)
+script = ExtResource("11_shop")
+sign_text = "HARDWARE"
+tone = 0.6
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop2" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -34)
+script = ExtResource("11_shop")
+sign_text = "FEED & SEED"
+tone = 0.5
+size = Vector3(11.5, 7.1, 9)
+
+[node name="Shop3" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -48)
+script = ExtResource("11_shop")
+sign_text = "BARBER"
+tone = 0.62
+size = Vector3(11.5, 5.5, 9)
+
+[node name="Shop4" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -88)
+script = ExtResource("11_shop")
+sign_text = "POST OFFICE"
+tone = 0.55
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop5" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -102)
+script = ExtResource("11_shop")
+sign_text = "BANK"
+tone = 0.7
+size = Vector3(11.5, 7.1, 9)
+
+[node name="Shop6" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -136)
+script = ExtResource("11_shop")
+sign_text = "DRUGSTORE"
+tone = 0.52
+size = Vector3(11.5, 5.5, 9)
+
+[node name="Shop7" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -150)
+script = ExtResource("11_shop")
+sign_text = "SHERIFF"
+tone = 0.6
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop8" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.5, 0, -164)
+script = ExtResource("11_shop")
+sign_text = "FIVE & DIME"
+tone = 0.58
+size = Vector3(11.5, 7.1, 9)
+
+[node name="Shop9" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -18)
+script = ExtResource("11_shop")
+sign_text = "GROCERY"
+tone = 0.55
+size = Vector3(11.5, 5.5, 9)
+
+[node name="Shop10" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -32)
+script = ExtResource("11_shop")
+sign_text = "TAILOR"
+tone = 0.6
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop11" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -48)
+script = ExtResource("11_shop")
+sign_text = "HOTEL"
+tone = 0.5
+size = Vector3(13, 7.1, 9)
+
+[node name="Shop12" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -62)
+script = ExtResource("11_shop")
+sign_text = "PHARMACY"
+tone = 0.62
+size = Vector3(11.5, 5.5, 9)
+
+[node name="Shop13" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -76)
+script = ExtResource("11_shop")
+sign_text = "RADIO & TV"
+tone = 0.56
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop14" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -112)
+script = ExtResource("11_shop")
+sign_text = "LUNCHEONETTE"
+tone = 0.52
+size = Vector3(11.5, 7.1, 9)
+
+[node name="Shop15" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -136)
+script = ExtResource("11_shop")
+sign_text = "JEWELER"
+tone = 0.6
+size = Vector3(11.5, 5.5, 9)
+
+[node name="Shop16" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -150)
+script = ExtResource("11_shop")
+sign_text = "GAZETTE"
+tone = 0.55
+size = Vector3(11.5, 6.3, 9)
+
+[node name="Shop17" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.5, 0, -164)
+script = ExtResource("11_shop")
+sign_text = "BAKERY"
+tone = 0.62
+size = Vector3(11.5, 7.1, 9)
+
+[node name="Diner" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 11.5, 0, -70)
+script = ExtResource("13_diner")
+
+[node name="Bijou" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -12.5, 0, -96)
+script = ExtResource("14_cinema")
+
+[node name="NeonSign" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -126.5)
+script = ExtResource("15_sign")
+
+[node name="SiloGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -197)
+script = ExtResource("17_gate")
+
+[node name="Silo0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -212)
+script = ExtResource("16_silo")
+
+[node name="Silo1" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12.5, 0, -220)
+script = ExtResource("16_silo")
+
+[node name="Silo2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -238)
+script = ExtResource("16_silo")
+
+[node name="Silo3" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12.5, 0, -246)
+script = ExtResource("16_silo")
+
+[node name="Silo4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -264)
+script = ExtResource("16_silo")
+
+[node name="Silo5" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12.5, 0, -272)
+script = ExtResource("16_silo")
+
+[node name="Depot" type="Node3D" parent="."]
+transform = Transform3D(-0.909338, 0, 0.416059, 0, 1, 0, -0.416059, 0, -0.909338, -76.61, 0, -208.95)
+script = ExtResource("18_depot")
+
+[node name="DynamiteCrate" type="Node3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -80.38, 1, -207.92)
+script = ExtResource("10_crate")
+
+[node name="Church" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -403)
+script = ExtResource("19_church")
+
+[node name="FairGlimpse" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, 0, -580)
+script = ExtResource("20_fair")
+mode = "mill"
+
+[node name="Shed0" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -30, 0, -230)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="Shed1" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24, 0, -262)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="Shed2" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 30, 0, -300)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="Shed3" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -40, 0, -330)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="Shed4" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 38, 0, -350)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="Shed5" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -20, 0, -300)
+script = ExtResource("11_shop")
+sign_text = ""
+tone = 0.4
+awning = false
+lit_windows = false
+size = Vector3(10, 4, 8)
+
+[node name="LookTargets" type="Node3D" parent="."]
+
+[node name="DinerDoor" type="Marker3D" parent="LookTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 1.6, -69)
+
+[node name="CinemaDoor" type="Marker3D" parent="LookTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 1.6, -92)
+
+[node name="Boxcar" type="Marker3D" parent="LookTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.7, 1.8, -202.2)
+
+[node name="Gun" type="Node" parent="."]
+script = ExtResource("6_gun")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("7_hud")

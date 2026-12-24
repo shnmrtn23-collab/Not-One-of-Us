@@ -1,0 +1,201 @@
+extends Node
+## Sfx (autoload): fire-and-forget sounds plus the music and projector loops.
+##
+## Buses (default_bus_layout.tres):
+##   Movie - everything "in the film" (weevils, music, stings) through a
+##           tinny 1950s filter. The color finale will bypass it.
+##   SFX   - the players' guns and big explosions, full and punchy.
+
+const SOUNDS := {
+	"shot": preload("res://audio/shot.wav"),
+	"reload": preload("res://audio/reload.wav"),
+	"empty": preload("res://audio/empty.wav"),
+	"hit": preload("res://audio/hit.wav"),
+	"squelch": preload("res://audio/squelch.wav"),
+	"chitter": preload("res://audio/chitter.wav"),
+	"hurt": preload("res://audio/hurt.wav"),
+	"boom": preload("res://audio/boom.wav"),
+	"radio": preload("res://audio/radio.wav"),
+	"burn": preload("res://audio/burn.wav"),
+	"ping": preload("res://audio/ping.wav"),
+	"whoosh": preload("res://audio/whoosh.wav"),
+	"bell": preload("res://audio/bell.wav"),
+	"chain": preload("res://audio/chain.wav"),
+	"glass": preload("res://audio/glass.wav"),
+	"zap": preload("res://audio/zap.wav"),
+	"creak": preload("res://audio/creak.wav"),
+	"horn": preload("res://audio/horn.wav"),
+	"calliope": preload("res://audio/calliope.wav"),
+	"crowd": preload("res://audio/crowd.wav"),
+	"spit": preload("res://audio/spit.wav"),
+	"splat": preload("res://audio/splat.wav"),
+	"buzz": preload("res://audio/buzz.wav"),
+	"lift": preload("res://audio/lift.wav"),
+	"rush": preload("res://audio/rush.wav"),
+	"scream": preload("res://audio/scream.wav"),
+}
+const LOOPS := {
+	"theme": preload("res://audio/theme.wav"),
+	"projector": preload("res://audio/projector.wav"),
+	"night": preload("res://audio/night.wav"),
+	"midway": preload("res://audio/midway.wav"),
+}
+## Every spoken line, packed in one bank (see tools/make_voices.py).
+const VOICE_BANK := "res://audio/voice/voices.wav"
+const VOICE_INDEX := "res://audio/voice/voices.json"
+const POOL_SIZE := 16
+
+var _pool: Array[AudioStreamPlayer] = []
+var _next := 0
+var _music: AudioStreamPlayer
+var _projector: AudioStreamPlayer
+var _ambience: AudioStreamPlayer
+var _voice: AudioStreamPlayer
+var _voice_bank: AudioStream
+var _voice_index := {}
+var _voice_serial := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in POOL_SIZE:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_pool.append(p)
+	for key in LOOPS:
+		var wav := LOOPS[key] as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(wav.get_length() * wav.mix_rate)
+	_music = _loop_player("Music")
+	_projector = _loop_player("Projector")
+	_ambience = _loop_player("Ambience")
+	_voice = AudioStreamPlayer.new()
+	_voice.name = "Voice"
+	_voice.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	add_child(_voice)
+	if ResourceLoader.exists(VOICE_BANK) and FileAccess.file_exists(VOICE_INDEX):
+		_voice_bank = load(VOICE_BANK)
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VOICE_INDEX))
+		if parsed is Dictionary:
+			_voice_index = parsed
+
+
+## Plays a one-shot. Pitch varies a little each time so repeats don't drone.
+func play(sound: String, volume_db := 0.0, bus := "SFX", pitch_var := 0.06) -> void:
+	if not SOUNDS.has(sound):
+		push_warning("Sfx: no sound named %s" % sound)
+		return
+	var p := _pool[_next]
+	_next = (_next + 1) % POOL_SIZE
+	p.set_meta("bark", 0)
+	p.stream = SOUNDS[sound]
+	p.volume_db = volume_db
+	p.bus = bus if AudioServer.get_bus_index(bus) >= 0 else "Master"
+	p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
+	p.play()
+
+
+## A sound from inside the movie (tinny filter).
+func movie(sound: String, volume_db := 0.0) -> void:
+	play(sound, volume_db, "Movie")
+
+
+func play_music(loop := "theme", volume_db := -8.0) -> void:
+	_music.stream = LOOPS[loop]
+	_music.volume_db = volume_db
+	if not _music.playing:
+		_music.play()
+
+
+func stop_music() -> void:
+	_music.stop()
+
+
+## The drive-in projector hum is gone (Not One of Us has no movie framing).
+## Kept so old calls are harmless.
+func set_projector(on: bool, volume_db := -14.0) -> void:
+	_projector.stop()
+	return
+	_projector.stream = LOOPS["projector"]
+	_projector.volume_db = volume_db
+	if on and not _projector.playing:
+		_projector.play()
+	elif not on:
+		_projector.stop()
+
+
+## Background loop for a reel (crickets at night...). "" stops it.
+func set_ambience(loop: String, volume_db := -12.0) -> void:
+	if loop == "" or not LOOPS.has(loop):
+		_ambience.stop()
+		return
+	_ambience.stream = LOOPS[loop]
+	_ambience.volume_db = volume_db
+	if not _ambience.playing:
+		_ambience.play()
+
+
+# --- Voices -------------------------------------------------------------------
+
+static func voice_key(speaker: String, text: String) -> String:
+	return (speaker + "|" + text).md5_text().substr(0, 12)
+
+
+func has_voice(speaker: String, text: String) -> bool:
+	return _voice_index.has(voice_key(speaker, text))
+
+
+## Speak a line of dialogue (one at a time; a new line cuts the last one off).
+## Returns how long it runs, or 0 if this line has no recording.
+func voice(speaker: String, text: String, volume_db := 0.0) -> float:
+	var clip: Variant = _voice_index.get(voice_key(speaker, text))
+	if clip == null or _voice_bank == null:
+		return 0.0
+	_voice_serial += 1
+	var serial := _voice_serial
+	_voice.stream = _voice_bank
+	_voice.volume_db = volume_db
+	_voice.play(clip[0])
+	var len_s: float = clip[1]
+	get_tree().create_timer(len_s + 0.02, true, false, true).timeout.connect(func() -> void:
+		if serial == _voice_serial:
+			_voice.stop())
+	return len_s
+
+
+func stop_voice() -> void:
+	_voice_serial += 1
+	_voice.stop()
+
+
+func is_speaking() -> bool:
+	return _voice.playing
+
+
+## A short shout that can overlap dialogue (townsfolk yelling for help).
+func bark(speaker: String, text: String, volume_db := -2.0) -> float:
+	var clip: Variant = _voice_index.get(voice_key(speaker, text))
+	if clip == null or _voice_bank == null:
+		return 0.0
+	var p := _pool[_next]
+	_next = (_next + 1) % POOL_SIZE
+	p.stream = _voice_bank
+	p.volume_db = volume_db
+	p.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	p.pitch_scale = 1.0
+	p.play(clip[0])
+	var tag := randi()
+	p.set_meta("bark", tag)
+	get_tree().create_timer(float(clip[1]) + 0.02, true, false, true).timeout.connect(func() -> void:
+		if p.get_meta("bark", 0) == tag and p.stream == _voice_bank:
+			p.stop())
+	return clip[1]
+
+
+func _loop_player(node_name: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.name = node_name
+	p.bus = "Movie" if AudioServer.get_bus_index("Movie") >= 0 else "Master"
+	add_child(p)
+	return p

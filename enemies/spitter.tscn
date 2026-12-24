@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/spitter.gd" id="1_sp"]
+
+[node name="Spitter" type="Node3D"]
+script = ExtResource("1_sp")
+max_health = 3.0
+move_speed = 0.0
+stop_distance = 8.0
+telegraph_time = 2.6
+score_value = 150
+stationary = true
+attack_range = 28.0

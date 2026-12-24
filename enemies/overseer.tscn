@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/overseer.gd" id="1_ov"]
+
+[node name="Overseer" type="Node3D"]
+script = ExtResource("1_ov")
+max_health = 45.0
+move_speed = 0.0
+stop_distance = 18.0
+telegraph_time = 3.4
+score_value = 10000
+rise_time = 2.6
+despawn_distance = 120.0
+lane_spread = 0.0
+stationary = true
+attack_range = 40.0

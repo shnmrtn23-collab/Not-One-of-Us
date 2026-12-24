@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/night_test.gd" id="1"]
+
+[node name="NightSheriffTest" type="Node"]
+script = ExtResource("1")
+scene_path = "res://scenes/night_sheriff.tscn"
+min_kills = 30
+min_townsfolk = 4
+expect_lines = PackedStringArray("Route 9", "calm as Sunday", "Forty-five seconds", "message went through", "Everything is fine", "one of THEM")
+expect_played = PackedStringArray("Tower")
