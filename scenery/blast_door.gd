@@ -13,15 +13,11 @@ func _ready() -> void:
 	var steel := SetKit.mat(Color(0.55, 0.56, 0.58))
 	var dark := SetKit.mat(Color(0.15, 0.15, 0.16))
 	var stripe := SetKit.mat(Color(0.9, 0.88, 0.8))
-	SetKit.box(self, Vector3(12, 4.5, 0.6), Vector3(0, 2.25, -0.4), dark)
-	SetKit.cyl(self, 2.1, 2.1, 0.3, Vector3(0, 2.2, -0.05), SetKit.mat(Color(0.03, 0.03, 0.03)), Vector3(90, 0, 0), 24)
+	Kit.place("blast_door_frame", self)  # art/blender/kit_props.py
 	_door = Node3D.new()
 	_door.position = Vector3(0, 2.2, 0.25)
 	add_child(_door)
-	SetKit.cyl(_door, 2.0, 2.0, 0.5, Vector3.ZERO, steel, Vector3(90, 0, 0), 24)
-	for i in 8:
-		var a := TAU * i / 8.0
-		SetKit.box(_door, Vector3(0.25, 0.25, 0.6), Vector3(cos(a) * 1.75, sin(a) * 1.75, 0), dark)
+	Kit.place("blast_door_disc", _door)
 	_wheel = Node3D.new()
 	_wheel.position = Vector3(0, 0, 0.35)
 	_door.add_child(_wheel)

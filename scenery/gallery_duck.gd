@@ -16,9 +16,7 @@ func _ready() -> void:
 	add_child(_pivot)
 	var tin := SetKit.mat(Color(0.9, 0.88, 0.8))
 	tin.metallic = 0.6
-	SetKit.box(_pivot, Vector3(0.6, 0.38, 0.06), Vector3(0, 0.22, 0), tin)
-	SetKit.box(_pivot, Vector3(0.24, 0.26, 0.06), Vector3(0.26, 0.5, 0), tin)
-	SetKit.box(_pivot, Vector3(0.18, 0.06, 0.06), Vector3(0.45, 0.48, 0), SetKit.mat(Color(0.3, 0.3, 0.3)))
+	Kit.place("gallery_duck_cutout", _pivot)  # art/blender/kit_props.py
 	var zone := HitZone.new()
 	zone.target = self
 	zone.monitoring = false

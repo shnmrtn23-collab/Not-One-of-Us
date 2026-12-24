@@ -86,10 +86,10 @@ func _build_exterior() -> void:
 
 
 func _build_interior() -> void:
-	var wall := SetKit.mat(Color(0.55, 0.57, 0.62))
-	var dark := SetKit.mat(Color(0.18, 0.18, 0.21))
+	var wall := SetKit.plating(Color(0.55, 0.57, 0.62))
+	var dark := SetKit.plating(Color(0.2, 0.2, 0.24))
 	var lit := SetKit.mat(Color(0.95, 1.0, 1.0), 2.5)
-	var floor_m := SetKit.mat(Color(0.35, 0.36, 0.4))
+	var floor_m := SetKit.plating(Color(0.35, 0.36, 0.4))
 	var F := FLOOR
 	# Landing bay: z +70 .. +10, x -22 .. 22, with the hatch hole at z 60.
 	_floor(Rect2(-22, 10, 44, 44), F, floor_m)        # z 10..54

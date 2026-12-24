@@ -35,10 +35,8 @@ func _ready() -> void:
 	_box(Vector3(creek_length, 0.08, 1.4), Vector3(0, 0.05, -creek_width / 2 - 0.5), bank)
 
 	# The bridge: planks across the creek, two railings, four posts.
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Fx.WOOD
-	var light := StandardMaterial3D.new()
-	light.albedo_color = Color(0.6, 0.48, 0.33)
+	var wood := SetKit.wood(Fx.WOOD)
+	var light := SetKit.wood(Color(0.6, 0.48, 0.33))
 	var n := int((creek_width + 3.0) / 0.55)
 	for i in n:
 		var z := lerpf(creek_width / 2 + 1.5, -creek_width / 2 - 1.5, float(i) / (n - 1))

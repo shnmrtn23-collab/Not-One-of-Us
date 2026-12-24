@@ -15,9 +15,7 @@ func _ready() -> void:
 	var iron := SetKit.mat(Color(0.3, 0.29, 0.28))
 	var rust := SetKit.mat(Color(0.4, 0.33, 0.28))
 	_gauge = SetKit.mat(Color(1, 0.95, 0.9), 2.0)
-	SetKit.cyl(self, 2.2, 2.2, 7.0, Vector3(0, 2.6, 0), rust, Vector3(90, 0, 0), 20)
-	SetKit.box(self, Vector3(4.6, 0.6, 7.2), Vector3(0, 0.3, 0), iron)
-	SetKit.cyl(self, 0.4, 0.4, 9.0, Vector3(0, 9.0, -2.5), iron, Vector3.ZERO, 10)
+	Kit.place("boiler_body", self)  # art/blender/kit_props.py
 	SetKit.cyl(self, 0.5, 0.5, 0.2, Vector3(0, 3.2, 3.6), _gauge, Vector3(90, 0, 0), 16)
 	_valve = TowerBrace.new()
 	_valve.start_armed = false

@@ -62,16 +62,15 @@ func _impact() -> void:
 	var scorch := SetKit.mat(Color(0.08, 0.08, 0.08))
 	SetKit.cyl(self, crater_radius, crater_radius * 1.3, 0.06, Vector3(0, 0.03, 0), scorch, Vector3.ZERO, 20)
 	var lip := SetKit.mat(Color(0.3, 0.26, 0.22))
-	for i in 10:
-		var a := TAU * i / 10.0
-		var r := SetKit.box(self, Vector3(1.6, 0.6, 0.8), Vector3(cos(a) * crater_radius, 0.25, sin(a) * crater_radius), lip)
-		r.rotation.y = -a
+	var rim := Kit.place("crater_rim", self)  # art/blender/kit_props.py
+	rim.scale = Vector3(crater_radius / 14.0, 0.45, crater_radius / 14.0)
 	_rock_mat = SetKit.mat(Color(0.95, 1.0, 0.85), 2.5)
 	var rock := SphereMesh.new()
 	rock.radius = 0.9
 	rock.height = 1.4
 	SetKit.mesh(self, rock, Vector3(0, 0.4, 0), _rock_mat)
-	SetKit.mesh(self, rock, Vector3(0, 0.55, 0), SetKit.mat(Color(0.2, 0.2, 0.2))).scale = Vector3(1.08, 0.7, 1.08)
+	Kit.place("meteor_shell", self, Vector3(0.2, 0.55, 0)).scale = Vector3(1.9, 1.2, 1.9)
+	Kit.place("meteor_shell", self, Vector3(-0.2, 0.55, 0), 180.0).scale = Vector3(1.9, 1.2, 1.9)
 
 
 func _process(delta: float) -> void:

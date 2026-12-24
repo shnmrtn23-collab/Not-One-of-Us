@@ -14,13 +14,12 @@ var _key: TowerBrace
 
 
 func _ready() -> void:
-	var bark := SetKit.mat(Color(0.3, 0.26, 0.22))
 	for i in 9:
 		var l := Node3D.new()
 		l.position = Vector3(randf_range(-1.5, 1.5), 0.25 + (i % 3) * 0.45, randf_range(-1.5, 1.5))
 		l.rotation = Vector3(0, randf_range(-0.5, 0.5), randf_range(-0.15, 0.15))
 		add_child(l)
-		SetKit.cyl(l, 0.35, 0.4, width * randf_range(0.7, 1.05), Vector3.ZERO, bark, Vector3(0, 0, 90), 8)
+		Kit.place("log", l).scale = Vector3(width * randf_range(0.7, 1.05) / 10.0, 1, 1)  # art/blender/kit_props.py
 		_logs.append(l)
 	_key = TowerBrace.new()
 	_key.start_armed = false

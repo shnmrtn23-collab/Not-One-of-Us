@@ -49,6 +49,55 @@ static func concrete(c := Color(0.5, 0.5, 0.48)) -> StandardMaterial3D:
 	return m
 
 
+## Weathered boards in world space: grain runs along x (planks, fence rails).
+static func wood(c := Color(0.42, 0.33, 0.24)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var tex := NoiseTexture2D.new()
+	tex.seamless = true
+	tex.width = 256
+	tex.height = 256
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_CELLULAR
+	n.frequency = 0.02
+	n.fractal_octaves = 2
+	tex.noise = n
+	var ramp := Gradient.new()
+	ramp.set_color(0, c.darkened(0.3))
+	ramp.set_color(1, c.lightened(0.12))
+	tex.color_ramp = ramp
+	m.albedo_texture = tex
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.12, 1.2, 1.2)
+	m.roughness = 0.95
+	return m
+
+
+## Riveted hull plating in world space (the mothership): 2 m panels with
+## dark seams, a little variation panel to panel.
+static func plating(c := Color(0.55, 0.57, 0.62)) -> StandardMaterial3D:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for py in 2:
+		for px in 2:
+			var k := rng.randf_range(0.92, 1.06)
+			for y in 32:
+				for x in 32:
+					var seam := x < 2 or y < 2
+					var rivet := (x == 4 or x == 28) and (y % 6 == 4)
+					var v := c * (0.45 if seam else (0.75 if rivet else k))
+					img.set_pixel(px * 32 + x, py * 32 + y, Color(v.r, v.g, v.b))
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.25, 0.25, 0.25)
+	m.metallic = 0.4
+	m.roughness = 0.6
+	return m
+
+
 static func box(parent: Node3D, size: Vector3, pos: Vector3, m: Material, rot_deg := Vector3.ZERO) -> MeshInstance3D:
 	var b := BoxMesh.new()
 	b.size = size

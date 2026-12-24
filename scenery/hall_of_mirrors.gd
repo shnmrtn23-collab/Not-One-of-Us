@@ -9,7 +9,7 @@ extends Node3D
 
 
 func _ready() -> void:
-	var wall := SetKit.mat(Color(0.3, 0.28, 0.3))
+	var wall := SetKit.wood(Color(0.3, 0.28, 0.3))
 	var trim := SetKit.mat(Color(0.9, 0.88, 0.84))
 	var bulb := SetKit.mat(Color(1, 0.95, 0.85), 4.0)
 	var mirror := StandardMaterial3D.new()

@@ -23,8 +23,7 @@ var _director: ReelDirector
 
 
 func _ready() -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.4, 0.3, 0.2)
+	var wood := SetKit.wood(Color(0.4, 0.3, 0.2))
 	var width := (can_count - 1) * spacing + 1.2
 	_box(Vector3(width, 0.12, 0.12), Vector3(0, 1.0, 0), wood)   # top rail
 	_box(Vector3(width, 0.1, 0.1), Vector3(0, 0.5, 0), wood)     # lower rail

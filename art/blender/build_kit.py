@@ -28,6 +28,7 @@ def run(only=None):
     import kit_farm
     import kit_landmarks
     import kit_fair
+    import kit_props
     importlib.reload(kit_lib)
     importlib.reload(kit_cotton_hollow)
     importlib.reload(kit_plants)
@@ -35,8 +36,9 @@ def run(only=None):
     importlib.reload(kit_farm)
     importlib.reload(kit_landmarks)
     importlib.reload(kit_fair)
+    importlib.reload(kit_props)
     report = []
-    for fn in kit_cotton_hollow.PIECES + kit_plants.PIECES + kit_vehicles.PIECES + kit_farm.PIECES + kit_landmarks.PIECES + kit_fair.PIECES:
+    for fn in kit_cotton_hollow.PIECES + kit_plants.PIECES + kit_vehicles.PIECES + kit_farm.PIECES + kit_landmarks.PIECES + kit_fair.PIECES + kit_props.PIECES:
         name = fn.__name__
         if only and name not in only:
             continue

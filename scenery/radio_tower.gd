@@ -17,23 +17,15 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	var iron := SetKit.mat(Color(0.32, 0.32, 0.34))
-	var shack := SetKit.mat(Color(0.7, 0.7, 0.66))
-	for x in [-1.0, 1.0]:
-		for z in [-1.0, 1.0]:
-			SetKit.box(self, Vector3(0.18, height, 0.18), Vector3(x * 1.3, height / 2, z * 1.3), iron, Vector3(-z * 2.2, 0, x * 2.2))
-	for i in int(height / 3.0):
-		var y := 2.0 + i * 3.0
-		var w := 2.6 - y * 0.035
-		SetKit.box(self, Vector3(w, 0.1, 0.1), Vector3(0, y, w / 2), iron, Vector3(0, 0, 35 if i % 2 == 0 else -35))
-		SetKit.box(self, Vector3(w, 0.1, 0.1), Vector3(0, y, -w / 2), iron, Vector3(0, 0, -35 if i % 2 == 0 else 35))
+	# Mast and shack are kit pieces (art/blender/kit_props.py), mast built 32 m.
+	Kit.place("radio_mast", self).scale = Vector3(1, height / 32.0, 1)
+	Kit.place("radio_shack", self, Vector3(4.5, 0, 0))
 	_beacon = SetKit.mat(Color(1, 0.95, 0.9), 6.0)
 	_beacon.disable_fog = true
 	var b := SphereMesh.new()
 	b.radius = 0.4
 	b.height = 0.8
 	SetKit.mesh(self, b, Vector3(0, height + 0.5, 0), _beacon)
-	SetKit.box(self, Vector3(4, 3, 4), Vector3(4.5, 1.5, 0), shack)
 	SetKit.label(self, "WCHR", Vector3(4.5, 2.4, 2.05), 0.01, Color(0.08, 0.08, 0.08), 110)
 	_label = Label3D.new()
 	_label.font_size = 96

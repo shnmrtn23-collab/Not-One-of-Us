@@ -21,18 +21,8 @@ func _ready() -> void:
 	var dark := SetKit.mat(Color(0.12, 0.12, 0.13))
 	var light := SetKit.mat(Color(0.92, 0.9, 0.86))
 	var bulb := SetKit.mat(Color(1, 0.95, 0.8), 4.0)
-	SetKit.box(self, Vector3(10, 5, 4), Vector3(0, 2.5, -2.2), dark)  # back wall/booth
-	SetKit.box(self, Vector3(10.4, 0.4, 4.4), Vector3(0, 5.1, -2.0), wood)
-	SetKit.box(self, Vector3(10, 1.0, 0.6), Vector3(0, 0.5, 0.3), wood)   # counter
-	for i in 14:
-		SetKit.box(self, Vector3(0.74, 0.08, 1.8), Vector3(-4.8 + i * 0.74, 5.4, 0.8), dark if i % 2 == 0 else light, Vector3(-18, 0, 0))
-	SetKit.box(self, Vector3(8, 1.1, 0.15), Vector3(0, 6.5, -0.1), light)
+	Kit.place("shooting_gallery_body", self)  # art/blender/kit_props.py
 	SetKit.label(self, "STEP RIGHT UP!\nSHOOTING GALLERY", Vector3(0, 6.5, 0.0), 0.0075, Color(0.06, 0.06, 0.06), 96)
-	var dot := SphereMesh.new()
-	dot.radius = 0.08
-	dot.height = 0.16
-	for i in 21:
-		SetKit.mesh(self, dot, Vector3(-5 + i * 0.5, 7.15, 0.0), bulb)
 	var l := OmniLight3D.new()
 	l.position = Vector3(0, 3.5, 2.0)
 	l.light_energy = 2.2

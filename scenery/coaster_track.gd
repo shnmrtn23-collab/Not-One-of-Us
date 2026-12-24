@@ -15,7 +15,7 @@ func _ready() -> void:
 		return
 	var curve := rail_path.curve
 	var steel := SetKit.mat(Color(0.8, 0.8, 0.82))
-	var wood := SetKit.mat(Color(0.55, 0.5, 0.45))
+	var wood := SetKit.wood(Color(0.55, 0.5, 0.45))
 	var ties := MultiMesh.new()
 	ties.transform_format = MultiMesh.TRANSFORM_3D
 	var tie_mesh := BoxMesh.new()

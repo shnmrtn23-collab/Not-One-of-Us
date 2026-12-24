@@ -50,13 +50,9 @@ func _ready() -> void:
 	for i in 6:
 		var x := 8.0 + i * 4.5
 		for z in [-106.5, -117.5]:
-			SetKit.box(self, Vector3(2.0, 0.15, 0.9), Vector3(x, F + 0.6, z), dark)
-			SetKit.box(self, Vector3(2.0, 0.15, 0.9), Vector3(x, F + 1.9, z), dark)
-			SetKit.box(self, Vector3(1.9, 0.2, 0.85), Vector3(x, F + 0.75, z), SetKit.mat(Color(0.75, 0.75, 0.72)))
-			for px in [-0.95, 0.95]:
-				SetKit.box(self, Vector3(0.08, 2.2, 0.08), Vector3(x + px, F + 1.1, z), dark)
+			Kit.place("bunk", self, Vector3(x, F, z))  # art/blender/kit_props.py
 	for i in 8:
-		var c := SetKit.box(self, Vector3(1.0, 0.8, 0.8), Vector3(-2.6, F + 0.4 + (i % 2) * 0.8, -60 - i * 4.0), SetKit.mat(Color(0.55, 0.52, 0.45)))
+		Kit.place("water_drum", self, Vector3(-2.6, F + (i % 2) * 0.8, -60 - i * 4.0), 0.0, {"Paint": Color(0.55, 0.52, 0.45)})
 		if i % 2 == 0:
 			SetKit.label(self, "CIVIL DEFENSE\nWATER", Vector3(-2.08, F + 0.45, -60 - i * 4.0), 0.004, Color(0.08, 0.08, 0.08), 96).rotation_degrees.y = 90
 	# The generator hall: big machines and pipes.

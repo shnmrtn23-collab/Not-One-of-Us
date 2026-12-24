@@ -26,7 +26,7 @@ func _ready() -> void:
 	_sign = Node3D.new()
 	_sign.position = Vector3(0, height, 0)
 	add_child(_sign)
-	SetKit.box(_sign, Vector3(7.5, 2.6, 0.45), Vector3.ZERO, SetKit.mat(Color(0.12, 0.12, 0.13)))
+	Kit.place("neon_board", _sign)  # art/blender/kit_props.py
 	_glow = SetKit.mat(Color(1.0, 0.98, 0.9), 4.0)
 	for side in [1.0, -1.0]:
 		var l := SetKit.label(_sign, "EAT", Vector3(0, 0.05, 0.25 * side), 0.03, Color(1, 1, 0.94), 96, true)

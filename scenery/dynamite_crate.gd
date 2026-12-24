@@ -18,11 +18,7 @@ var _model: Node3D
 func _ready() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.45, 0.30, 0.16)
-	var box := BoxMesh.new()
-	box.size = Vector3(1.4, 1.0, 1.0)
-	_add_mesh(box, wood, Vector3(0, 0.5, 0))
+	Kit.place("dynamite_box", _model)  # art/blender/kit_props.py
 
 	# Bright bands that pulse so the crate pops out of the black-and-white.
 	_band_mat = StandardMaterial3D.new()

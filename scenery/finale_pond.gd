@@ -16,10 +16,9 @@ var _pod_core: StandardMaterial3D
 func _ready() -> void:
 	_water = SetKit.mat(Color(0.12, 0.13, 0.16))
 	SetKit.cyl(self, radius, radius, 0.1, Vector3(0, 0.05, 0), _water, Vector3.ZERO, 32)
-	var reeds := SetKit.mat(Color(0.25, 0.27, 0.22))
-	for i in 30:
+	for i in 30:  # cattails round the edge (kit piece)
 		var a := TAU * i / 30.0 + randf() * 0.1
-		SetKit.box(self, Vector3(0.1, randf_range(1.0, 1.8), 0.1), Vector3(cos(a) * (radius + 0.6), 0.7, sin(a) * (radius + 0.6)), reeds, Vector3(randf_range(-10, 10), 0, randf_range(-10, 10)))
+		Kit.place("cattail", self, Vector3(cos(a) * (radius + 0.6), 0, sin(a) * (radius + 0.6)), randf() * 360.0, {}, randf_range(0.8, 1.2))
 	# The last pod, half-buried on the bank ahead (local -Z side).
 	var husk := SetKit.mat(Color(0.6, 0.58, 0.5))
 	_pod_core = SetKit.mat(Color(0.95, 1.0, 0.85), 0.0)

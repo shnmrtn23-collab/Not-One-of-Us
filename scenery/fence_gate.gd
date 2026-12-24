@@ -10,8 +10,7 @@ var _boards: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Fx.WOOD
+	var wood := SetKit.wood(Fx.WOOD)
 	var white := StandardMaterial3D.new()
 	white.albedo_color = Color(0.9, 0.88, 0.82)
 	for i in 4:

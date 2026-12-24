@@ -17,10 +17,7 @@ func _ready() -> void:
 	var scorch := SetKit.mat(Color(0.07, 0.07, 0.07))
 	var dirt := SetKit.mat(Color(0.3, 0.26, 0.22))
 	SetKit.cyl(self, radius, radius * 1.25, 0.08, Vector3(0, 0.04, 0), scorch, Vector3.ZERO, 32)
-	for i in 22:
-		var a := TAU * i / 22.0
-		var b := SetKit.box(self, Vector3(4.5, 1.4 + (i % 3) * 0.4, 2.0), Vector3(cos(a) * radius, 0.5, sin(a) * radius), dirt, Vector3(0, 0, (i % 2) * 8.0))
-		b.rotation.y = -a
+	Kit.place("crater_rim", self).scale = Vector3(radius / 14.0, 1.0, radius / 14.0)  # art/blender/kit_props.py
 	_rock_mat = SetKit.mat(Color(0.95, 1.0, 0.85), 3.0)
 	var shell := SetKit.mat(Color(0.18, 0.18, 0.18))
 	var ball := SphereMesh.new()
@@ -31,11 +28,8 @@ func _ready() -> void:
 		var h := Node3D.new()
 		h.position = Vector3(s * 0.05, rock_size * 0.3, 0)
 		add_child(h)
-		var half := SphereMesh.new()
-		half.radius = rock_size * 0.5
-		half.height = rock_size * 0.8
-		var m := SetKit.mesh(h, half, Vector3(s * rock_size * 0.12, 0, 0), shell)
-		m.scale = Vector3(0.55, 1.0, 1.0)
+		var m := Kit.place("meteor_shell", h, Vector3(s * rock_size * 0.12, 0, 0), 0.0 if s > 0 else 180.0)
+		m.scale = Vector3.ONE * rock_size
 		_halves.append(h)
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0, rock_size, 0)
