@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/night_test.gd" id="1"]
+
+[node name="Night08Test" type="Node"]
+script = ExtResource("1")
+scene_path = "res://scenes/night_08.tscn"
+min_kills = 30
+min_townsfolk = 6
+expect_lines = PackedStringArray("Civil Defense shelter", "Fallout shelter", "Look UP", "still folks", "calling the others", "go, go, go", "Seal it", "goin' up after it")
+expect_played = PackedStringArray("Bunker")
