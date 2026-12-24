@@ -7,5 +7,5 @@ script = ExtResource("1")
 scene_path = "res://scenes/night_08.tscn"
 min_kills = 30
 min_townsfolk = 6
-expect_lines = PackedStringArray("Civil Defense shelter", "Fallout shelter", "Look UP", "still folks", "calling the others", "go, go, go", "Seal it", "goin' up after it")
+expect_lines = PackedStringArray("shelter under the courthouse", "Fallout shelter", "Look UP", "very calm", "calling the others", "Calmly", "Seal it", "goin' up after it")
 expect_played = PackedStringArray("Bunker")

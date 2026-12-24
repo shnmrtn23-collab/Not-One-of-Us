@@ -122,6 +122,9 @@ func finale() -> void:
 	played = true
 	d.runner.stop()
 	await get_tree().create_timer(0.8, false).timeout
+	# Two Dr. Crosses come up the road. Only one of them is him.
+	await d.story_choice("cross")
+	await get_tree().create_timer(2.5, false).timeout
 	d.say("DR. CROSS", "This road runs out to Hatcher's airfield. Hatcher kept a crop duster.", 3.6, false, true)
 	await get_tree().create_timer(4.0, false).timeout
 	d.say("DR. CROSS", "That ship is still up there, Gus. Everything they do comes from it.", 3.6, false, true)

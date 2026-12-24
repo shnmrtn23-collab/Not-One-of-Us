@@ -111,7 +111,7 @@ at_distance = 0.5
 kind = 6
 wave = 0
 speaker = "GUS"
-text = "Hang on, Doc. We're comin'."
+text = "Since when do you call me Augustus? ...Hang on, Doc. We're comin'."
 radio = false
 max_wait = 20
 
@@ -174,21 +174,32 @@ radio = true
 max_wait = 8
 delay = 0.4
 
-[node name="E010_LookAt" type="Node" parent="Timeline"]
+[node name="E010_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 144.1
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "That's June's coat on that bunk... She was here."
+radio = false
+max_wait = 10
+delay = 5
+
+[node name="E011_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 176.7
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/GenLook")
 
-[node name="E011_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E012_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 176.7
 kind = 1
 wave = 4
 min_hold = 4
 
-[node name="E012_Say" type="Node" parent="Timeline"]
+[node name="E013_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 176.7
 kind = 6
@@ -199,7 +210,7 @@ radio = false
 max_wait = 5
 delay = 0.5
 
-[node name="E013_Call" type="Node" parent="Timeline"]
+[node name="E014_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 176.7
 kind = 7
@@ -207,13 +218,13 @@ wave = 0
 call_target = NodePath("../../Diesel")
 call_method = "start_hint"
 
-[node name="E014_LookReset" type="Node" parent="Timeline"]
+[node name="E015_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 177.2
 kind = 3
 wave = 0
 
-[node name="E015_Call" type="Node" parent="Timeline"]
+[node name="E016_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 178.7
 kind = 7
@@ -221,21 +232,21 @@ wave = 0
 call_target = NodePath("../../.")
 call_method = "drop_speed_loader"
 
-[node name="E016_LookAt" type="Node" parent="Timeline"]
+[node name="E017_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/VaultLook")
 
-[node name="E017_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E018_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 1
 wave = 5
 min_hold = 10
 
-[node name="E018_Call" type="Node" parent="Timeline"]
+[node name="E019_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 7
@@ -244,7 +255,7 @@ call_target = NodePath("../../Vault")
 call_method = "open"
 delay = 1
 
-[node name="E019_Say" type="Node" parent="Timeline"]
+[node name="E020_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 6
@@ -255,7 +266,7 @@ radio = false
 max_wait = 6
 delay = 2.5
 
-[node name="E020_LookAt" type="Node" parent="Timeline"]
+[node name="E021_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 2
@@ -263,7 +274,7 @@ wave = 0
 delay = 9.0
 look_target = NodePath("../../LookTargets/HallLook")
 
-[node name="E021_Say" type="Node" parent="Timeline"]
+[node name="E022_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 6
@@ -274,7 +285,7 @@ radio = false
 max_wait = 4
 delay = 9.5
 
-[node name="E022_LookAt" type="Node" parent="Timeline"]
+[node name="E023_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 2
@@ -282,7 +293,7 @@ wave = 0
 delay = 21.0
 look_target = NodePath("../../LookTargets/VaultLook")
 
-[node name="E023_LookAt" type="Node" parent="Timeline"]
+[node name="E024_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 219.7
 kind = 2
@@ -290,7 +301,7 @@ wave = 0
 delay = 25.0
 look_target = NodePath("../../LookTargets/HallLook")
 
-[node name="E024_Call" type="Node" parent="Timeline"]
+[node name="E025_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 220
 kind = 7
@@ -298,20 +309,20 @@ wave = 0
 call_target = NodePath("../../Vault")
 call_method = "seal"
 
-[node name="E025_LookReset" type="Node" parent="Timeline"]
+[node name="E026_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 220.2
 kind = 3
 wave = 0
 
-[node name="E026_SetSpeed" type="Node" parent="Timeline"]
+[node name="E027_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 220.2
 kind = 4
 wave = 0
 speed = 4
 
-[node name="E027_Say" type="Node" parent="Timeline"]
+[node name="E028_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 241.6
 kind = 6
@@ -321,7 +332,7 @@ text = "This way - the emergency exit comes up by the airfield road."
 radio = false
 max_wait = 5
 
-[node name="E028_Call" type="Node" parent="Timeline"]
+[node name="E029_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 294.614
 kind = 7
@@ -329,7 +340,7 @@ wave = 0
 call_target = NodePath("../../Bunker")
 call_method = "finale"
 
-[node name="E029_End" type="Node" parent="Timeline"]
+[node name="E030_End" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 999
 kind = 5

@@ -34,7 +34,7 @@ func _test_sound() -> void:
 	for s in Sfx.SOUNDS:
 		Sfx.play(s)
 	Sfx.movie("squelch")
-	_check(Sfx.SOUNDS.size() == 26, "all 26 sound effects load and play")
+	_check(Sfx.SOUNDS.size() == 30, "all 30 sound effects load and play")
 
 
 func _test_film() -> void:

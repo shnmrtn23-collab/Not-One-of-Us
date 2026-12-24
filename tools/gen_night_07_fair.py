@@ -116,6 +116,7 @@ SAY("Say_Open2", 0.5, CROSS, "The mill trucks are parked behind the hog barn. An
 SAY("Say_Open3", 0.5, GUS, "Then we're goin' in. Keep that thing loaded, friend!", max_wait=20)
 EV("W1_Stop_Gate", D_GATE, "STOP_UNTIL_CLEAR", 1, min_hold="4.0")
 SAY("Say_Gate", D_GATE, "FAIRGOER", "Help! My husband - he ain't my husband no more!", 0.3, radio=False, sound="crowd", db=-6)
+SAY("Say_June", D_GATE, "FAIRGOER", "Gus Whitlow? I saw your June - walkin' north with the crowd. Didn't even look at me.", 4.5, radio=False, max_wait=8)
 SPEED("Midway_Slow", D_GATE + 2, 3.5)
 EV("W2_Roofs", D_SPIT, "SPAWN_WAVE", 2)
 SAY("Say_Roofs", D_SPIT, GUS, "Up on the roofs! Them big pods are swole up like ticks!", 0.4)
@@ -137,6 +138,7 @@ SAY("Say_Hall", D_HALL - 6, GUS, "Road runs right through the funhouse. Keep you
 SPEED("Hall_Slow", D_HALL, 2.5, "creak", -6)
 SAY("Say_Mirrors", D_MIRROR1, CROSS, "Mirrors! Most of those are reflections - shoot the ones that come at you!", 0.6)
 EV("W6_Stop_Mirrors", D_MIRROR1, "STOP_UNTIL_CLEAR", 6, min_hold="4.0")
+CALL("Hum_June", D_MIRROR1, ".", "hum_glimpse", delay=3.0)
 EV("W7_Mirrors", D_MIRROR2, "SPAWN_WAVE", 7)
 SPEED("Hall_Out", D_MIRROR2 + 14, 5)
 # Coaster station: the truck bogs down.

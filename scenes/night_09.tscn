@@ -1874,12 +1874,27 @@ max_wait = 6
 
 [node name="E037_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
+at_distance = 1549.3
+kind = 1
+wave = 77
+min_hold = 1
+
+[node name="E038_Call" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1549.3
+kind = 7
+wave = 0
+call_target = NodePath("../../.")
+call_method = "choice_june"
+
+[node name="E039_StopUntilClear" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
 at_distance = 1553.3
 kind = 1
 wave = 7
 min_hold = 3
 
-[node name="E038_Say" type="Node" parent="Timeline"]
+[node name="E040_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1553.3
 kind = 6
@@ -1890,21 +1905,21 @@ radio = false
 max_wait = 5
 delay = 1
 
-[node name="E039_LookAt" type="Node" parent="Timeline"]
+[node name="E041_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.3
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/EyeLook")
 
-[node name="E040_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E042_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.3
 kind = 1
 wave = 8
-min_hold = 6
+min_hold = 24
 
-[node name="E041_Say" type="Node" parent="Timeline"]
+[node name="E043_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.3
 kind = 6
@@ -1915,7 +1930,62 @@ radio = false
 max_wait = 5
 delay = 1
 
-[node name="E042_Say" type="Node" parent="Timeline"]
+[node name="E044_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1590.3
+kind = 6
+wave = 0
+speaker = "OVERSEER"
+text = "Gus Whitlow."
+radio = false
+max_wait = 10
+delay = 3
+
+[node name="E045_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1590.3
+kind = 6
+wave = 0
+speaker = "OVERSEER"
+text = "You are tired. You are afraid. You have been afraid all week."
+radio = false
+max_wait = 14
+delay = 3.2
+
+[node name="E046_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1590.3
+kind = 6
+wave = 0
+speaker = "OVERSEER"
+text = "No more fear. No more grief. No one alone."
+radio = false
+max_wait = 18
+delay = 3.4
+
+[node name="E047_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1590.3
+kind = 6
+wave = 0
+speaker = "OVERSEER"
+text = "She can come home, Gus. Just like she was. Only calmer."
+radio = false
+max_wait = 22
+delay = 3.6
+
+[node name="E048_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 1590.3
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "No. Not like that. Not ever."
+radio = false
+max_wait = 26
+delay = 3.8
+
+[node name="E049_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.3
 kind = 6
@@ -1923,10 +1993,10 @@ wave = 0
 speaker = "DR. CROSS"
 text = "It sees everything they see! Shoot it when it opens!"
 radio = false
-max_wait = 8
-delay = 3.5
+max_wait = 30
+delay = 4
 
-[node name="E043_Call" type="Node" parent="Timeline"]
+[node name="E050_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.8
 kind = 7
@@ -1934,34 +2004,34 @@ wave = 0
 call_target = NodePath("../../Ship")
 call_method = "alarm"
 
-[node name="E044_LookReset" type="Node" parent="Timeline"]
+[node name="E051_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.9
 kind = 3
 wave = 0
 
-[node name="E045_SetSpeed" type="Node" parent="Timeline"]
+[node name="E052_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1590.9
 kind = 4
 wave = 0
 speed = 8
 
-[node name="E046_LookAt" type="Node" parent="Timeline"]
+[node name="E053_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1657.7
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/TruckLook")
 
-[node name="E047_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E054_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1659.7
 kind = 1
 wave = 99
 min_hold = 3.5
 
-[node name="E048_Call" type="Node" parent="Timeline"]
+[node name="E055_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1659.7
 kind = 7
@@ -1969,13 +2039,13 @@ wave = 0
 call_target = NodePath("../../Ship")
 call_method = "board_truck"
 
-[node name="E049_LookReset" type="Node" parent="Timeline"]
+[node name="E056_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1660.2
 kind = 3
 wave = 0
 
-[node name="E050_SetSpeed" type="Node" parent="Timeline"]
+[node name="E057_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1660.2
 kind = 4
@@ -1984,7 +2054,7 @@ speed = 12
 play_sound = "rush"
 sound_db = -4
 
-[node name="E051_Call" type="Node" parent="Timeline"]
+[node name="E058_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1681.7
 kind = 7
@@ -1992,7 +2062,7 @@ wave = 0
 call_target = NodePath("../../Ship")
 call_method = "open_rim"
 
-[node name="E052_Call" type="Node" parent="Timeline"]
+[node name="E059_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1709.7
 kind = 7
@@ -2000,7 +2070,7 @@ wave = 0
 call_target = NodePath("../../Finale")
 call_method = "chute"
 
-[node name="E053_Say" type="Node" parent="Timeline"]
+[node name="E060_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1709.7
 kind = 6
@@ -2010,7 +2080,7 @@ text = "Doc - my truck can't FLY!"
 radio = false
 max_wait = 3
 
-[node name="E054_Say" type="Node" parent="Timeline"]
+[node name="E061_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1709.7
 kind = 6
@@ -2021,21 +2091,21 @@ radio = false
 max_wait = 5
 delay = 1.6
 
-[node name="E055_SetSpeed" type="Node" parent="Timeline"]
+[node name="E062_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1713.7
 kind = 4
 wave = 0
 speed = 14
 
-[node name="E056_LookAt" type="Node" parent="Timeline"]
+[node name="E063_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1769.3
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/ShipBack")
 
-[node name="E057_Call" type="Node" parent="Timeline"]
+[node name="E064_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1769.3
 kind = 7
@@ -2043,7 +2113,7 @@ wave = 0
 call_target = NodePath("../../Ship")
 call_method = "explode"
 
-[node name="E058_Say" type="Node" parent="Timeline"]
+[node name="E065_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1769.3
 kind = 6
@@ -2054,13 +2124,13 @@ radio = false
 max_wait = 6
 delay = 3
 
-[node name="E059_LookReset" type="Node" parent="Timeline"]
+[node name="E066_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1928.1
 kind = 3
 wave = 0
 
-[node name="E060_Call" type="Node" parent="Timeline"]
+[node name="E067_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 1993.06
 kind = 7
@@ -2068,7 +2138,7 @@ wave = 0
 call_target = NodePath("../../Finale")
 call_method = "splash"
 
-[node name="E061_End" type="Node" parent="Timeline"]
+[node name="E068_End" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 9999
 kind = 5
@@ -2353,7 +2423,7 @@ enemy_scene = ExtResource("16_r")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 144, -1582)
 script = ExtResource("4_r")
 wave = 8
-delay = 1.2
+delay = 22
 enemy_scene = ExtResource("17_r")
 
 [node name="Plane" type="Node3D" parent="Rail/Runner"]

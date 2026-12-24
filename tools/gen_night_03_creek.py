@@ -75,6 +75,8 @@ for (side, dl) in [(-9, 0.5), (9, 1.5), (-9, 3.0)]:
 dra = 372.0
 r.speed_at(dra, 11.0, "rush", -2)
 r.say(dra, GUS, "Rapids! Hold on to somethin'!", max_wait=3)
+r.say(dra + 40, GUS, "Is that... that's June's hymnal. Floatin' in the creek.", max_wait=6)
+r.say(dra + 40, GUS, "Keep shootin', friend. Just keep shootin'.", 3.5, max_wait=8)
 r.spawn(dra + 2, 6)
 for i, (side, dl) in enumerate([(-9, 0.0), (9, 0.6), (-9, 1.6), (9, 2.4)]):
     r.sp(6, bank(dra + 20 + i * 8, side), dl, "hound", speed=12.0)

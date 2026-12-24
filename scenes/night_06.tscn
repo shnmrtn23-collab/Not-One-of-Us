@@ -106,6 +106,7 @@ reel_title = "NIGHT 6: THE COTTON MILL"
 reel_subtitle = "WHERE THEY GROW"
 end_line = "END OF NIGHT 6 - NEXT: THE COUNTY FAIR"
 next_reel = "res://scenes/night_07.tscn"
+story_faces = {"pastor": 7}
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -228,21 +229,32 @@ radio = true
 max_wait = 8
 delay = 0.6
 
-[node name="E011_LookAt" type="Node" parent="Timeline"]
+[node name="E011_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 141.3
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "June? JUNE? ...Cut 'em all open, friend. Every one."
+radio = false
+max_wait = 8
+delay = 4
+
+[node name="E012_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 160.4
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/BoilerLook")
 
-[node name="E012_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E013_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 160.4
 kind = 1
 wave = 4
 min_hold = 4
 
-[node name="E013_Call" type="Node" parent="Timeline"]
+[node name="E014_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 160.4
 kind = 7
@@ -250,13 +262,13 @@ wave = 0
 call_target = NodePath("../../Boiler")
 call_method = "start_hint"
 
-[node name="E014_LookReset" type="Node" parent="Timeline"]
+[node name="E015_LookReset" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 160.9
 kind = 3
 wave = 0
 
-[node name="E015_Call" type="Node" parent="Timeline"]
+[node name="E016_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 163.4
 kind = 7
@@ -264,7 +276,7 @@ wave = 0
 call_target = NodePath("../../.")
 call_method = "drop_speed_loader"
 
-[node name="E016_SetSpeed" type="Node" parent="Timeline"]
+[node name="E017_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 180.4
 kind = 4
@@ -273,7 +285,7 @@ speed = 2.6
 play_sound = "lift"
 sound_db = -3
 
-[node name="E017_Say" type="Node" parent="Timeline"]
+[node name="E018_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 180.4
 kind = 6
@@ -283,13 +295,13 @@ text = "Up the cotton belt! Hang on!"
 radio = false
 max_wait = 4
 
-[node name="E018_SpawnWave" type="Node" parent="Timeline"]
+[node name="E019_SpawnWave" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 182.4
 kind = 0
 wave = 5
 
-[node name="E019_Say" type="Node" parent="Timeline"]
+[node name="E020_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 186.4
 kind = 6
@@ -299,14 +311,14 @@ text = "Spore pods in the rafters!"
 radio = true
 max_wait = 4
 
-[node name="E020_SetSpeed" type="Node" parent="Timeline"]
+[node name="E021_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 218.3
 kind = 4
 wave = 0
 speed = 3
 
-[node name="E021_Say" type="Node" parent="Timeline"]
+[node name="E022_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 221.4
 kind = 6
@@ -316,14 +328,14 @@ text = "Look down... every one of those vats is a person they're copying."
 radio = true
 max_wait = 6
 
-[node name="E022_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E023_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 237.5
 kind = 1
 wave = 6
 min_hold = 4
 
-[node name="E023_Say" type="Node" parent="Timeline"]
+[node name="E024_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 237.5
 kind = 6
@@ -334,7 +346,7 @@ radio = false
 max_wait = 5
 delay = 0.5
 
-[node name="E024_Call" type="Node" parent="Timeline"]
+[node name="E025_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 239.5
 kind = 7
@@ -342,14 +354,14 @@ wave = 0
 call_target = NodePath("../../.")
 call_method = "drop_bug_bomb"
 
-[node name="E025_SetSpeed" type="Node" parent="Timeline"]
+[node name="E026_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 264.4
 kind = 4
 wave = 0
 speed = 3.5
 
-[node name="E026_Call" type="Node" parent="Timeline"]
+[node name="E027_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 274.3
 kind = 7
@@ -357,21 +369,21 @@ wave = 0
 call_target = NodePath("../../.")
 call_method = "drop_first_aid"
 
-[node name="E027_LookAt" type="Node" parent="Timeline"]
+[node name="E028_LookAt" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 288.1
 kind = 2
 wave = 0
 look_target = NodePath("../../LookTargets/MotherLook")
 
-[node name="E028_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E029_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 288.1
 kind = 1
 wave = 7
 min_hold = 6
 
-[node name="E029_Say" type="Node" parent="Timeline"]
+[node name="E030_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 288.1
 kind = 6
@@ -382,7 +394,7 @@ radio = false
 max_wait = 6
 delay = 1
 
-[node name="E030_Say" type="Node" parent="Timeline"]
+[node name="E031_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 288.1
 kind = 6
@@ -393,7 +405,7 @@ radio = true
 max_wait = 8
 delay = 4.5
 
-[node name="E031_Call" type="Node" parent="Timeline"]
+[node name="E032_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 288.6
 kind = 7
@@ -401,7 +413,7 @@ wave = 0
 call_target = NodePath("../../Mill")
 call_method = "ending"
 
-[node name="E032_End" type="Node" parent="Timeline"]
+[node name="E033_End" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 999
 kind = 5
@@ -710,22 +722,26 @@ script = ExtResource("8_r")
 [node name="Cocoon0" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 13.5, -140)
 script = ExtResource("9_r")
-hang = "8.0"
+hang = 8.0
+outfit = -1
 
 [node name="Cocoon1" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.5, 13.5, -142)
 script = ExtResource("9_r")
-hang = "8.0"
+hang = 8.0
+outfit = 7
 
 [node name="Cocoon2" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 13.5, -150)
 script = ExtResource("9_r")
-hang = "8.0"
+hang = 8.0
+outfit = -1
 
 [node name="Cocoon3" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.5, 13.5, -152)
 script = ExtResource("9_r")
-hang = "8.0"
+hang = 8.0
+outfit = -1
 
 [node name="Fair" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -720)

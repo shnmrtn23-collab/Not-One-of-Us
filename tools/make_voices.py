@@ -31,6 +31,12 @@ CAST = {
     "RINGMASTER":    (LIB, 846, 0.95, -0.5),
     "FAIRGOER":      (LIB, 162, 0.9, 0.0),
     "GUARD":         (LIB, 22, 1.18, -1.5),   # the "National Guard" on the radio: too calm
+    "DALE":          (LIB, 300, 0.92, -0.5),  # KCHG radio announcer
+    "OPERATOR":      (LIB, 564, 0.95, 1.0),
+    "JUNE":          ("voice-en-us-lessac-medium/en-us-lessac-medium.onnx", None, 1.0, -1.5),
+    "JUNE_COPY":     ("voice-en-us-lessac-medium/en-us-lessac-medium.onnx", None, 1.22, -2.2),  # too calm
+    "CROSS_COPY":    ("voice-en-us-ryan-high/en-us-ryan-high.onnx", None, 1.14, -0.7),          # only calmer
+    "OVERSEER":      (LIB, 22, 1.3, -3.0),
     "FOLK0":         ("voice-en-us-lessac-medium/en-us-lessac-medium.onnx", None, 0.9, 2.0),  # waitress
     "FOLK1":         (LIB, 342, 0.95, 0.0),   # farmer
     "FOLK2":         (LIB, 90, 0.95, 0.0),    # banker
@@ -82,6 +88,16 @@ def collect():
     for i in range(4):
         for t in FOLK_LINES:
             lines[("FOLK%d" % i, t)] = False
+    # The copy of Dr. Cross can say anything Cross says - calmer, and some
+    # lines his own way (COPY_SWAP in core/story.gd).
+    swap = {}
+    story = open(os.path.join(PROJ, "core", "story.gd"), encoding="utf-8").read()
+    block = story.split("const COPY_SWAP := {", 1)[1].split("\n}", 1)[0]
+    for m in re.finditer(r'^\s*"((?:[^"\\]|\\.)*)":\s*"((?:[^"\\]|\\.)*)",?\s*$', block, re.M):
+        swap[unescape(m.group(1))] = unescape(m.group(2))
+    for (sp, t), radio in list(lines.items()):
+        if sp == "DR. CROSS":
+            lines.setdefault(("CROSS_COPY", swap.get(t, t)), radio)
     return lines
 
 

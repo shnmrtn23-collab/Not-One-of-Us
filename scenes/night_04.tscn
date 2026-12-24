@@ -62,6 +62,7 @@ reel_title = "NIGHT 4: THE SHERIFF'S OFFICE"
 reel_subtitle = "NOBODY IS COMING"
 end_line = "END OF NIGHT 4 - NEXT: MAIN STREET"
 next_reel = "res://scenes/night_05.tscn"
+story_faces = {"hollis": 4}
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")

@@ -24,6 +24,10 @@ func _ready() -> void:
 	_check(title._slots[0].text.contains("open Saucer Remote"), "player 1 slot asks for a phone")
 	GunInput.press_fire(0)  # mouse click
 	await get_tree().create_timer(2.5).timeout
+	var radio := get_tree().current_scene
+	_check(radio != null and radio.name == "Radio" and radio.key == "opening", "a new game opens on the radio: the meteor shower report")
+	GunInput.press_fire(0)  # skip it
+	await get_tree().create_timer(1.0).timeout
 	var reel := get_tree().current_scene as ReelDirector
 	_check(reel != null and reel.name == "Night01", "pulling the trigger starts Night 1")
 	await get_tree().create_timer(0.5).timeout

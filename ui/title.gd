@@ -1,3 +1,4 @@
+class_name TitleScreen
 extends Node3D
 ## Title screen: NOT ONE OF US. Pruitt's cotton farm at night, 1956, in
 ## black-and-white: meteors streak over the fields while something hangs in
@@ -12,6 +13,8 @@ const NEON_TEAL := Color(0.3, 1.0, 0.9)
 const INK := Color(0.96, 0.94, 0.86)
 
 var starting := false
+## Which menu screen to open on (the Gazette sends you back to its list).
+static var start_screen := "main"
 
 var _cam: Camera3D
 var _bulbs: Array[MeshInstance3D] = []
@@ -37,7 +40,8 @@ var _hint_label: Label
 func _ready() -> void:
 	_build_world()
 	_build_ui()
-	_show_screen("main")
+	_show_screen(start_screen)
+	start_screen = "main"
 	GunInput.fire_pressed.connect(_on_fire)
 	PhoneHost.show_join_hint = false
 	tree_exiting.connect(func() -> void: PhoneHost.show_join_hint = true)
@@ -134,13 +138,18 @@ func _show_screen(screen: String) -> void:
 		"main":
 			if Save.has_progress():
 				_items.append({"text": "CONTINUE  -  NIGHT %d: %s" % [Save.current, Save.night_name(Save.current)], "do": func() -> void: _start(Save.night_path(Save.current))})
-			_items.append({"text": "NEW GAME", "do": func() -> void: _start(FIRST_REEL)})
+			_items.append({"text": "NEW GAME", "do": func() -> void:
+				Save.new_story()
+				RadioScene.pending_key = "opening"
+				RadioScene.pending_next = FIRST_REEL
+				_start(RadioScene.SCENE)})
 			_items.append({"text": "ARCADE  -  ALL NINE NIGHTS%s" % (("   BEST %d" % int(Save.arcade_best.score)) if int(Save.arcade_best.score) > 0 else ""),
 				"do": func() -> void:
 					Save.start_arcade()
 					_start(Save.night_path(1))})
 			_items.append({"text": "NIGHT SELECT", "do": func() -> void: _show_screen("nights")})
 			_items.append({"text": "SETTINGS", "do": func() -> void: _show_screen("settings")})
+			_items.append({"text": "EXTRAS - THE COTTON HOLLOW GAZETTE", "do": func() -> void: _show_screen("gazette")})
 		"nights":
 			for n in range(1, Save.NIGHTS.size() + 1):
 				var open: bool = n <= Save.unlocked
@@ -151,6 +160,14 @@ func _show_screen(screen: String) -> void:
 				var nn := n
 				_items.append({"text": ("%d  %s%s" % [n, Save.night_name(n), tail]) if open else "%d  - - -" % n,
 					"do": (func() -> void: _start(Save.night_path(nn))) if open else Callable(), "dim": not open})
+			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
+		"gazette":
+			for n in range(1, Save.NIGHTS.size() + 1):
+				var open: bool = Save.gazette_unlocked(n)
+				var nn := n
+				var page := Story.gazette_page(n, (Save.story.get("endings", []) as Array).has("dawn"))
+				_items.append({"text": ("%d  %s" % [n, page[1]]) if open else "%d  - earn silver on Night %d -" % [n, n],
+					"do": (func() -> void: GazetteScene.open(nn)) if open else Callable(), "dim": not open})
 			_items.append({"text": "BACK", "do": func() -> void: _show_screen("main")})
 		"settings":
 			for key in ["master", "music", "voice", "effects"]:
@@ -179,6 +196,7 @@ func _rebuild_menu() -> void:
 	_refresh_menu()
 	_hint_label.text = {"main": "Point and pull the trigger  ·  or click  ·  arrow keys + Enter",
 		"nights": "Nights you've reached are open  ·  best score shown",
+		"gazette": "A silver or gold medal on a night prints its front page",
 		"settings": "Pull the trigger on a setting to change it  ·  Left/Right arrows step back and forth"}[_screen]
 
 

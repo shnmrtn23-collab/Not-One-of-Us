@@ -181,9 +181,9 @@ for e in events:
 GRUNT = "5_grunt"; BURROW = "9_burrow"
 KINDS = {"dropper": "21_drop", "crow": "22_crow", "shield": "23_shield"}
 spawners = []  # dicts
-def SP(wave, pos, delay=0.0, kind=GRUNT, size=1.0, folk=False, chaser=None, gap=3.0, side=0.0, impostor=False):
+def SP(wave, pos, delay=0.0, kind=GRUNT, size=1.0, folk=False, chaser=None, gap=3.0, side=0.0, impostor=False, outfit=-1):
     kind = KINDS.get(kind, kind)
-    spawners.append(dict(wave=wave, pos=R(pos), delay=delay, kind=kind, size=size, folk=folk or impostor, chaser=chaser, gap=gap, side=side, impostor=impostor))
+    spawners.append(dict(wave=wave, pos=R(pos), delay=delay, kind=kind, size=size, folk=folk or impostor, chaser=chaser, gap=gap, side=side, impostor=impostor, outfit=outfit))
 
 # W1: a handful on the street.
 for (x, z, dl) in [(-3, -40, 0.0), (2.5, -44, 0.6), (-1, -50, 1.4), (4, -48, 2.4)]:
@@ -197,7 +197,7 @@ SP(5, (1.5, 0, -58), 8.0, impostor=True)
 DINER_O = (11.5, 0, -70)
 door = (8.6, 0, -70)
 for i, dl in enumerate([0.0, 3.0, 6.0]):
-    SP(2, (door[0] + (i - 1) * 0.6, 0, door[2] + (i - 1) * 0.8), dl, folk=True, chaser=GRUNT, gap=3.2, side=1.0 if i != 1 else -1.0)
+    SP(2, (door[0] + (i - 1) * 0.6, 0, door[2] + (i - 1) * 0.8), dl, folk=True, chaser=GRUNT, gap=3.2, side=1.0 if i != 1 else -1.0, outfit=0 if i == 0 else -1)
 for (x, z, dl) in [(14, -80, 1.5), (13, -60, 4.0), (-6, -72, 5.5)]:
     SP(2, (x, 0, z), dl)
 SP(2, (4, 4.6, -78), 0.0, "dropper")
@@ -224,7 +224,7 @@ boxcar = depot_local(10, -12.0)
 for i, dl in enumerate([0.0, 0.8, 1.6, 2.8, 3.6, 4.8]):
     SP(6, depot_local(8 + (i % 3) * 1.6, -9.5 + (i // 3) * 1.5), dl)
 for i, dl in enumerate([2.0, 5.5]):
-    SP(6, depot_local(-6 + i * 1.5, -4.5), dl, folk=True, chaser=GRUNT, gap=3.0)
+    SP(6, depot_local(-6 + i * 1.5, -4.5), dl, folk=True, chaser=GRUNT, gap=3.0, outfit=6 if i == 0 else -1)
 SP(6, depot_local(-3.0, -4.0), 4.0, impostor=True)
 SP(6, depot_local(4.0, -6.0), 2.5, "shield")
 crate_pos = depot_local(3.0, -2.5)
@@ -326,7 +326,7 @@ size = Vector3(0.18, 0.03, 2.4)
 ''')
 o.append(LONG.res("LongCurve"))
 o.append(SHORT.res("ShortCurve"))
-o.append('[node name="Night05" type="Node3D"]\nscript = ExtResource("1_dir")\nmusic = "m_town"\nalt_curve = SubResource("ShortCurve")\nambience = "night"\nnext_reel = "res://scenes/night_06.tscn"\nreel_title = "NIGHT 5: MAIN STREET"\nreel_subtitle = "NOBODY IS WHO THEY SEEM"\nend_line = "END OF NIGHT 5 - NEXT: THE COTTON MILL"\n')
+o.append('[node name="Night05" type="Node3D"]\nscript = ExtResource("1_dir")\nmusic = "m_town"\nalt_curve = SubResource("ShortCurve")\nambience = "night"\nnext_reel = "res://scenes/night_06.tscn"\nreel_title = "NIGHT 5: MAIN STREET"\nreel_subtitle = "NOBODY IS WHO THEY SEEM"\nend_line = "END OF NIGHT 5 - NEXT: THE COTTON MILL"\nstory_faces = {"mabel": 0, "dill": 6}\n')
 o.append('[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\nenvironment = SubResource("Env")\n')
 o.append('[node name="Moon" type="DirectionalLight3D" parent="."]\ntransform = %s\nlight_color = Color(0.7, 0.75, 1, 1)\nlight_energy = 0.6\nshadow_enabled = true\n' % moon_tf)
 o.append('[node name="Ground" type="MeshInstance3D" parent="."]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)\nmesh = SubResource("GroundMesh")\n')
@@ -352,6 +352,7 @@ for i, sp in enumerate(spawners):
         s += 'townsfolk = true\n'
         if sp["chaser"]: s += 'chaser = ExtResource("%s")\n' % sp["chaser"]
         if sp["impostor"]: s += 'impostor = true\n'
+        if sp.get("outfit", -1) >= 0: s += 'outfit = %d\n' % sp["outfit"]
         s += 'chase_gap = %g\nside = %g\n' % (sp["gap"], sp["side"])
     else:
         s += 'enemy_scene = ExtResource("%s")\n' % sp["kind"]

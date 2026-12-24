@@ -33,6 +33,10 @@ const SOUNDS := {
 	"lift": preload("res://audio/lift.wav"),
 	"rush": preload("res://audio/rush.wav"),
 	"scream": preload("res://audio/scream.wav"),
+	"hum_real": preload("res://audio/hum_real.wav"),
+	"hum_wrong": preload("res://audio/hum_wrong.wav"),
+	"phone_ring": preload("res://audio/phone_ring.wav"),
+	"breath": preload("res://audio/breath.wav"),
 }
 const LOOPS := {
 	"theme": preload("res://audio/theme.wav"),
@@ -47,6 +51,7 @@ const LOOPS := {
 	"m_bunker": preload("res://audio/m_bunker.wav"),
 	"m_ship": preload("res://audio/m_ship.wav"),
 	"boss": preload("res://audio/boss.wav"),
+	"radio_static": preload("res://audio/radio_static.wav"),
 }
 ## Every spoken line, packed in one bank (see tools/make_voices.py).
 const VOICE_BANK := "res://audio/voice/voices.wav"

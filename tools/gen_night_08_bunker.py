@@ -21,7 +21,7 @@ NO = dict(radio=False)
 
 # --- The courthouse square. ---------------------------------------------------
 r.say(0.5, CROSS, "Gus, I'm in the Civil Defense shelter under the courthouse. Forty people down here - and something's scratching in the vents.", max_wait=20)
-r.say(0.5, GUS, "Hang on, Doc. We're comin'.", max_wait=20)
+r.say(0.5, GUS, "Since when do you call me Augustus? ...Hang on, Doc. We're comin'.", max_wait=20)
 d1 = D(0, Y, -6)
 r.stop(d1, 1, hold=3)
 r.say(d1, GUS, "They're all over the square!", 0.4, max_wait=6)
@@ -44,6 +44,7 @@ for (x, z, dl) in [(-2, -78, 0.5), (2, -84, 1.5), (0, -96, 2.5)]:
 db = D(18, EY, -112)
 r.stop(db, 3, hold=4)
 r.say(db, CROSS, "Gus, some of these folks came in last night... I'm not sure they're all still folks.", 0.4, max_wait=8)
+r.say(db, GUS, "That's June's coat on that bunk... She was here.", 5.0, max_wait=10)
 r.sp(3, (28, F, -110), 1.0, folk=True, chaser="grunt", gap=3.0, side=-1.0)
 r.sp(3, (31, F, -115), 3.5, folk=True, side=1.0)
 r.sp(3, (30, F, -113), 6.0, impostor=True)

@@ -36,6 +36,10 @@ const ARCADE_CONTINUE_COST := 1000
 var arcade := {}
 ## Best finished run: {"score": int, "medals": Array}
 var arcade_best := {"score": 0, "medals": []}
+## The story so far: which familiar faces you saved (mabel, pastor, dill,
+## hollis), which Dr. Cross you let in ("real"/"copy") and which June you
+## freed. Endings seen are kept for the Gazette.
+var story := {"faces": {}, "cross": "", "june": "", "endings": []}
 ## Tests set this so they never read or write the player's real save.
 var persist := true
 
@@ -100,6 +104,34 @@ func record(path: String, score: int, stars: int) -> void:
 	save_file()
 
 
+func new_story() -> void:
+	var seen: Array = story.get("endings", [])
+	story = {"faces": {}, "cross": "", "june": "", "endings": seen}
+	save_file()
+
+
+func set_face(face: String, saved: bool) -> void:
+	(story.faces as Dictionary)[face] = saved
+	save_file()
+
+
+func set_choice(which: String, value: String) -> void:
+	story[which] = value
+	save_file()
+
+
+func saw_ending(ending: String) -> void:
+	if not (story.endings as Array).has(ending):
+		(story.endings as Array).append(ending)
+	save_file()
+
+
+## The Gazette page for a night is in your hands once you've earned silver
+## or better on it.
+func gazette_unlocked(n: int) -> bool:
+	return int(best.get(n, {}).get("stars", 0)) >= 3
+
+
 func start_arcade() -> void:
 	arcade = {"score": 0, "night": 1, "medals": []}
 
@@ -145,6 +177,7 @@ func reset_progress() -> void:
 	unlocked = 1
 	current = 1
 	best = {}
+	story = {"faces": {}, "cross": "", "june": "", "endings": []}
 	save_file()
 
 
@@ -190,6 +223,14 @@ func load_file() -> void:
 			best[int(k)] = b[k]
 	for k in settings:
 		settings[k] = cf.get_value("settings", k, settings[k])
+	var st = cf.get_value("story", "state", story)
+	if st is Dictionary and st.has("faces"):
+		story = st
+		for k in ["cross", "june"]:
+			if not story.has(k):
+				story[k] = ""
+		if not story.has("endings"):
+			story["endings"] = []
 	var ab = cf.get_value("arcade", "best", arcade_best)
 	if ab is Dictionary and ab.has("score"):
 		arcade_best = ab
@@ -203,6 +244,7 @@ func save_file() -> void:
 	cf.set_value("progress", "current", current)
 	cf.set_value("progress", "best", best)
 	cf.set_value("arcade", "best", arcade_best)
+	cf.set_value("story", "state", story)
 	for k in settings:
 		cf.set_value("settings", k, settings[k])
 	cf.save(PATH)

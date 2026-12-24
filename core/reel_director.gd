@@ -47,6 +47,9 @@ var _cross_on_radio := true
 @export var wait_for_phone := true
 ## Shown above the scores on the end card.
 @export var end_line := ""
+## Familiar faces you can save in this night: name -> outfit number
+## (Townsfolk.outfit). Saved or not is written to the story at the end.
+@export var story_faces := {}
 
 var waiting_for_player := false
 var score := 0
@@ -106,6 +109,14 @@ var _scold_at := -99.0
 var _impostors := 0
 var pods_spotted := 0
 var _arcade_running := false
+var _faces_saved := {}
+var _choice_kind := ""
+var _choice_result := ""
+var _choice_done := false
+var _choice_retry := 0
+var _choice_real: Townsfolk
+var _choice_copy: Townsfolk
+const CHOICE_WAVE := 77
 var _arcade_final := false
 var _summon_explained := false
 const POD_PERSON := preload("res://enemies/grunt.tscn")
@@ -144,6 +155,11 @@ func _ready() -> void:
 	var save := get_node_or_null("/root/Save")
 	if save and scene_file_path != "":
 		save.started(scene_file_path)
+		# The big choices are made fresh each time their night is played.
+		if night() == 8:
+			save.story["cross"] = ""
+		elif night() == 9:
+			save.story["june"] = ""
 	film = preload("res://ui/film_layer.gd").new()
 	film.name = "Film"
 	add_child(film)
@@ -566,6 +582,12 @@ func spawn_folk_at(pos: Vector3, wave := -1, outfit := -1, side := 0.0) -> Towns
 
 
 func _on_townsfolk_saved(t: Townsfolk) -> void:
+	for face in story_faces:
+		if int(story_faces[face]) == t.outfit and not _faces_saved.get(face, false):
+			_faces_saved[face] = true
+			var line: Array = Story.FACE_LINES.get(face, [])
+			if line.size() == 2:
+				say(line[0], line[1], 0.0, false, false, 6.0)
 	townsfolk_saved += 1
 	score += 500
 	hud.set_score(score)
@@ -1024,6 +1046,9 @@ func _on_dynamite(by_player: int, kills: int, crate: Node3D) -> void:
 ## waited longer than max_wait seconds is dropped (it would be out of date).
 ## interrupt = cut off whatever is showing and say this right now.
 func say(speaker: String, text: String, seconds := 0.0, radio := false, interrupt := false, max_wait := 3.5) -> void:
+	if speaker == "DR. CROSS" and copy_cross():
+		speaker = "CROSS_COPY"
+		text = Story.copy_line(text)
 	if seconds <= 0.0:
 		seconds = clampf(1.2 + text.length() * 0.055, 2.0, 5.0)
 	var line := [speaker, text, seconds, radio, _clock, max_wait]
@@ -1052,7 +1077,7 @@ func _play_lines() -> void:
 		# Spoken lines hold the subtitle at least as long as the voice runs.
 		var spoken := Sfx.voice(l[0], l[1], 2.0)
 		var hold: float = maxf(l[2], spoken + 0.2)
-		hud.show_line(l[0], l[1], hold)
+		hud.show_line(Story.display_name(l[0]), l[1], hold)
 		await get_tree().create_timer(hold + 0.25, false).timeout
 	if serial == _line_serial:
 		_line_busy = false
@@ -1085,6 +1110,8 @@ func _on_any_fire(pid: int) -> void:
 		if _arcade_running and _arcade_final:
 			Save.end_arcade()
 			get_tree().change_scene_to_file(TITLE_SCENE)
+		elif not _arcade_running and has_node("/root/Save") and Story.after_night(night(), Save.story) != "":
+			RadioScene.go(Story.after_night(night(), Save.story), next_reel if next_reel != "" else TITLE_SCENE)
 		elif next_reel != "":
 			get_tree().change_scene_to_file(next_reel)
 		else:
@@ -1120,6 +1147,154 @@ func _continue(pid: int) -> void:
 func _set_enemies_active(value: bool) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		(e as EnemyBase).active = value
+
+
+## Which night this is (1-9), or 0 for test scenes.
+func night() -> int:
+	var save := get_node_or_null("/root/Save")
+	return save.night_number(scene_file_path) if save and scene_file_path != "" else 0
+
+
+## Is the voice on the radio the copy of Dr. Cross right now?
+func copy_cross() -> bool:
+	var save := get_node_or_null("/root/Save")
+	match night():
+		7:
+			return true
+		8:
+			return not (_choice_kind == "cross" and _choice_result == "real")
+		9:
+			return save != null and save.story.get("cross", "") == "copy"
+	return false
+
+
+## Night 7, the Hall of Mirrors: June's hymn, somewhere in the glass.
+func hum_glimpse() -> void:
+	Sfx.play("hum_real", -12.0, "Effects", 0.0)
+	say("GUS", "That's... that's June's hymn. She's in here somewhere!", 0.0, false, false, 6.0)
+
+
+# --- The story choices: two Dr. Crosses (Night 8), two Junes (Night 9) -------
+
+func choice_cross() -> void:
+	story_choice("cross")
+
+
+func choice_june() -> void:
+	story_choice("june")
+
+
+## Two of someone come toward the truck: the real one and the copy. Shoot
+## the copy and the real one climbs in. Shoot the real one (after one
+## warning on Easy) or shoot nobody, and the copy rides along. Resolves
+## when both have reached the truck or been dealt with.
+func story_choice(kind: String) -> void:
+	if _choice_kind != "":
+		return
+	_choice_kind = kind
+	_choice_result = ""
+	_choice_done = false
+	var save := get_node_or_null("/root/Save")
+	_choice_retry = 1 if save and save.difficulty() == 0 else 0
+	var fwd := -camera.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var right := Vector3(-fwd.z, 0, fwd.x)
+	var floor_y := camera.global_position.y - 2.2
+	var base := Vector3(camera.global_position.x, floor_y, camera.global_position.z)
+	var copy_side := 1.0 if randi() % 2 == 0 else -1.0
+	var outfit := 8 if kind == "cross" else 9
+	_choice_real = _story_figure(kind + "_real", outfit, base + fwd * 18.0 - right * copy_side * 2.4, -copy_side, false)
+	_choice_copy = _story_figure(kind + "_copy", outfit, base + fwd * 11.0 + right * copy_side * 2.4, copy_side, true)
+	if kind == "cross":
+		_choice_real.shout = Story.CROSS_REAL_SHOUT
+		say("GUS", Story.CROSS_CHOICE_OPEN, 0.0, false, true, 4.0)
+		say("GUS", Story.CROSS_CHOICE_HINT, 0.0, false, false, 6.0)
+		get_tree().create_timer(2.6, false).timeout.connect(func() -> void:
+			if is_instance_valid(_choice_real) and _choice_real.in_danger():
+				Sfx.bark("DR. CROSS", Story.CROSS_REAL_SHOUT, -2.0))
+	else:
+		_choice_real.shout = "Gus? Gus, is that you?"
+		say("GUS", Story.JUNE_CHOICE_OPEN, 0.0, false, true, 4.0)
+		say("GUS", Story.JUNE_CHOICE_HINT, 0.0, false, false, 6.0)
+		get_tree().create_timer(3.2, false).timeout.connect(func() -> void:
+			if is_instance_valid(_choice_real) and _choice_real.in_danger():
+				Sfx.bark("JUNE", "Gus? Gus, is that you?", -2.0))
+	while not _choice_done and is_inside_tree():
+		_check_choice()
+		await get_tree().process_frame
+
+
+func _story_figure(role: String, outfit: int, pos: Vector3, side: float, copy: bool) -> Townsfolk:
+	var t := Townsfolk.new()
+	t.story_role = role
+	t.impostor = copy
+	t.outfit = outfit
+	t.look_seed = 3 if copy else 1
+	t.wave = CHOICE_WAVE
+	t.target = camera
+	t.side = side
+	t.position = pos
+	if role.begins_with("june"):
+		t.hum = "hum_wrong" if copy else "hum_real"
+	if not copy:
+		t.run_speed = 2.2
+	t.saved.connect(_on_choice_saved)
+	t.shot.connect(_on_choice_shot)
+	t.unmasked.connect(_on_choice_unmasked)
+	t.lost.connect(func(_t: Townsfolk) -> void: pass)
+	_enemy_root.add_child(t)
+	return t
+
+
+func _decide(result: String) -> void:
+	if _choice_result != "":
+		return
+	_choice_result = result
+	var save := get_node_or_null("/root/Save")
+	if save:
+		save.set_choice(_choice_kind, result)
+	if result == "real":
+		say("GUS", Story.CROSS_RIGHT if _choice_kind == "cross" else Story.JUNE_RIGHT, 0.0, false, true, 4.0)
+	elif _choice_kind == "cross":
+		say("GUS", Story.CROSS_WRONG, 0.0, false, true, 4.0)
+		say("CROSS_COPY", Story.CROSS_COPY_AFTER, 0.0, false, false, 6.0)
+	else:
+		say("GUS", Story.JUNE_WRONG, 0.0, false, true, 4.0)
+
+
+func _on_choice_unmasked(_t: Townsfolk, _pid: int) -> void:
+	pods_spotted += 1
+	_decide("real")
+
+
+func _on_choice_shot(t: Townsfolk, _pid: int) -> void:
+	if _choice_result != "":
+		return
+	if _choice_retry > 0:
+		_choice_retry -= 1
+		say("GUS", Story.RETRY_HINT, 0.0, false, true, 4.0)
+		return
+	# The wrong one: the real one falls behind and is gone.
+	_decide("copy")
+	t.state = Townsfolk.State.LOST
+	var tw := t.create_tween()
+	tw.tween_property(t, "position:y", t.position.y - 2.5, 0.8).set_ease(Tween.EASE_IN)
+	tw.tween_callback(t.queue_free)
+
+
+func _on_choice_saved(t: Townsfolk) -> void:
+	if t.impostor and _choice_result == "":
+		_decide("copy")
+	if not t.impostor and _choice_result == "" and not is_instance_valid(_choice_copy):
+		_decide("real")
+
+
+func _check_choice() -> void:
+	var real_busy := is_instance_valid(_choice_real) and _choice_real.in_danger()
+	var copy_busy := is_instance_valid(_choice_copy) and _choice_copy.in_danger()
+	if _choice_result != "" and not real_busy and not copy_busy:
+		_choice_done = true
 
 
 func _arcade() -> bool:
@@ -1181,6 +1356,8 @@ func _finish() -> void:
 	var save := get_node_or_null("/root/Save")
 	if save and scene_file_path != "":
 		save.record(scene_file_path, score, stats.stars)
+		for face in story_faces:
+			save.set_face(face, _faces_saved.get(face, false))
 	var stars := "*".repeat(stats.stars) + "-".repeat(4 - stats.stars)
 	var lines := "Score %d   ·   Got back up %d" % [score, stats.continues]
 	if stats.players.size() > 1:

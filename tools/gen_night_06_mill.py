@@ -6,7 +6,8 @@ import sys
 from reel_kit import *
 
 r = Reel("Night06", title="NIGHT 6: THE COTTON MILL", subtitle="WHERE THEY GROW",
-         end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn", music="m_mill")
+         end_line="END OF NIGHT 6 - NEXT: THE COUNTY FAIR", next_reel="res://scenes/night_07.tscn", music="m_mill",
+         extra={"story_faces": '{"pastor": 7}'})
 r.ground = dict(color=(0.23, 0.22, 0.2), size=(600, 900), center=(0, 0, -250))
 CW = 10.2  # camera height on the catwalk
 P = Curve([(0, Y, 10), (0, Y, -40), (3, Y, -80), (0, Y, -108), (0, Y, -130), (0, Y, -172),
@@ -43,6 +44,7 @@ r.speed_at(D(0, Y, -112), 3.0, "creak", -6)
 dc = D(0, Y, -131)
 r.stop(dc, 3, hold=9)
 r.say(dc, CROSS, "Those cocoons - there are people inside them! Cut them loose!", 0.6, max_wait=8)
+r.say(dc, GUS, "June? JUNE? ...Cut 'em all open, friend. Every one.", 4.0, max_wait=8)
 for (x, z, dl) in [(-4, -146, 0.5), (5, -148, 1.5), (-2, -152, 3.0), (3, -144, 4.5)]:
     r.sp(3, (x, 0, z), dl)
 for (x, z) in [(-1.5, -142), (2.0, -150)]:
@@ -97,7 +99,7 @@ r.ev(999, "END")
 r.node("Mill", "res://scenery/cotton_mill.gd", (0, 0, MILL_Z), props={"look_beyond": 'NodePath("../Fair")'})
 r.node("Boiler", "res://scenery/boiler.gd", (9, 0, -164), ry=-90)
 for i, (x, z) in enumerate([(-5, -140), (4.5, -142), (-3.5, -150), (5.5, -152)]):
-    r.node("Cocoon%d" % i, "res://scenery/cocoon.gd", (x, 13.5, z), props={"hang": "8.0"})
+    r.node("Cocoon%d" % i, "res://scenery/cocoon.gd", (x, 13.5, z), props={"hang": 8.0, "outfit": 7 if i == 1 else -1})
 r.node("Fair", "res://scenery/fair_glimpse.gd", (0, 0, -720))
 for i, (x, z, ry) in enumerate([(-10, -30, 15), (11, -48, -20), (-12, -70, 80)]):
     r.node("Truck%d" % i, "res://scenery/gas_pump.gd", (x, 0, z), ry=ry, props={"truck": "true", "blast_radius": "7.0", "label_text": '"HOLLOW MILL"'})

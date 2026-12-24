@@ -1017,20 +1017,41 @@ text = "Rapids! Hold on to somethin'!"
 radio = false
 max_wait = 3
 
-[node name="E016_SpawnWave" type="Node" parent="Timeline"]
+[node name="E016_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 412
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "Is that... that's June's hymnal. Floatin' in the creek."
+radio = false
+max_wait = 6
+
+[node name="E017_Say" type="Node" parent="Timeline"]
+script = ExtResource("3_r")
+at_distance = 412
+kind = 6
+wave = 0
+speaker = "GUS"
+text = "Keep shootin', friend. Just keep shootin'."
+radio = false
+max_wait = 8
+delay = 3.5
+
+[node name="E018_SpawnWave" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 374
 kind = 0
 wave = 6
 
-[node name="E017_SetSpeed" type="Node" parent="Timeline"]
+[node name="E019_SetSpeed" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 447
 kind = 4
 wave = 0
 speed = 6
 
-[node name="E018_Call" type="Node" parent="Timeline"]
+[node name="E020_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 462
 kind = 7
@@ -1038,14 +1059,14 @@ wave = 0
 call_target = NodePath("../../.")
 call_method = "drop_first_aid"
 
-[node name="E019_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E021_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 470
 kind = 1
 wave = 7
 min_hold = 4
 
-[node name="E020_Say" type="Node" parent="Timeline"]
+[node name="E022_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 470
 kind = 6
@@ -1056,7 +1077,7 @@ radio = false
 max_wait = 5
 delay = 0.3
 
-[node name="E021_Say" type="Node" parent="Timeline"]
+[node name="E023_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 471
 kind = 6
@@ -1066,14 +1087,14 @@ text = "Shoved her off! Go, go!"
 radio = false
 max_wait = 3
 
-[node name="E022_StopUntilClear" type="Node" parent="Timeline"]
+[node name="E024_StopUntilClear" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 626.748
 kind = 1
 wave = 8
 min_hold = 4
 
-[node name="E023_Say" type="Node" parent="Timeline"]
+[node name="E025_Say" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 626.748
 kind = 6
@@ -1084,7 +1105,7 @@ radio = true
 max_wait = 6
 delay = 0.3
 
-[node name="E024_Call" type="Node" parent="Timeline"]
+[node name="E026_Call" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 627.248
 kind = 7
@@ -1092,7 +1113,7 @@ wave = 0
 call_target = NodePath("../../MilkTruck")
 call_method = "finale"
 
-[node name="E025_End" type="Node" parent="Timeline"]
+[node name="E027_End" type="Node" parent="Timeline"]
 script = ExtResource("3_r")
 at_distance = 999
 kind = 5

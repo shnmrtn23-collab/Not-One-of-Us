@@ -161,6 +161,17 @@ delay = 0.3
 play_sound = "crowd"
 sound_db = -6
 
+[node name="Say_June" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 22
+kind = 6
+wave = 0
+speaker = "FAIRGOER"
+text = "Gus Whitlow? I saw your June - walkin' north with the crowd. Didn't even look at me."
+radio = false
+max_wait = 8
+delay = 4.5
+
 [node name="Midway_Slow" type="Node" parent="Timeline"]
 script = ExtResource("3_ev")
 at_distance = 24
@@ -302,6 +313,15 @@ at_distance = 214
 kind = 1
 wave = 6
 min_hold = 4.0
+
+[node name="Hum_June" type="Node" parent="Timeline"]
+script = ExtResource("3_ev")
+at_distance = 214
+kind = 7
+wave = 0
+call_target = NodePath("../../.")
+call_method = "hum_glimpse"
+delay = 3
 
 [node name="W7_Mirrors" type="Node" parent="Timeline"]
 script = ExtResource("3_ev")

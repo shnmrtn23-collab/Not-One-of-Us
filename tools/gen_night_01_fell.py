@@ -23,6 +23,7 @@ CRATER = (0, 0, -402)
 
 # --- Opening: the porch, the shower, the cans. ----------------------------
 r.say(0.5, GUS, "Lookit that sky, friend! Shootin' stars clear to the horizon!", max_wait=20)
+r.say(0.5, GUS, "June'll be back from the church supper by ten. She'll be sore she missed this.", max_wait=20)
 r.say(0.5, GUS, "Since you're stayin' the week, let's see if you can shoot. Knock them cans off the fence!", max_wait=20)
 r.call(2, "CanRange", "start")
 # A meteor comes down by the hen house.

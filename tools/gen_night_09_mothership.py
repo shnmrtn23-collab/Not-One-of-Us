@@ -90,6 +90,9 @@ for i in range(2):
     r.sp(6, (-6 + i * 12, F + 4, -1490), 2.0 + i, "flyer")
 d7 = D(0, 140, -1518)
 r.say(d7 - 6, CROSS, "These tubes... they're copies. Copies of everyone in Cotton Hollow.", **NO, max_wait=6)
+dj = d7 - 4
+r.stop(dj, 77, hold=1.0)
+r.call(dj, ".", "choice_june")
 r.stop(d7, 7, hold=3)
 r.say(d7, GUS, "Another one of them iron fellas!", 1.0, max_wait=5)
 r.sp(7, (0, F, -1542), 0.5, "sentinel")
@@ -99,10 +102,15 @@ for (x, z, dl_) in [(-3, -1534, 2.0), (3, -1536, 3.5)]:
 # --- The core chamber: the Overseer. -----------------------------------------
 d8 = D(0, 140, -1555)
 r.look(d8, "EyeLook")
-r.stop(d8, 8, hold=6)
+r.stop(d8, 8, hold=24)
 r.say(d8, GUS, "That's... that's an EYE.", 1.0, max_wait=5)
-r.say(d8, CROSS, "It sees everything they see! Shoot it when it opens!", 3.5, **NO, max_wait=8)
-r.sp(8, (0, 144, -1582), 1.2, "overseer")
+r.say(d8, "OVERSEER", "Gus Whitlow.", 3.0, **NO, max_wait=10)
+r.say(d8, "OVERSEER", "You are tired. You are afraid. You have been afraid all week.", 3.2, **NO, max_wait=14)
+r.say(d8, "OVERSEER", "No more fear. No more grief. No one alone.", 3.4, **NO, max_wait=18)
+r.say(d8, "OVERSEER", "She can come home, Gus. Just like she was. Only calmer.", 3.6, **NO, max_wait=22)
+r.say(d8, GUS, "No. Not like that. Not ever.", 3.8, max_wait=26)
+r.say(d8, CROSS, "It sees everything they see! Shoot it when it opens!", 4.0, **NO, max_wait=30)
+r.sp(8, (0, 144, -1582), 22.0, "overseer")
 
 # --- The escape. -------------------------------------------------------------
 r.call(d8 + 0.5, "Ship", "alarm")

@@ -30,12 +30,21 @@ enum State { RUN, GRABBED, SAFE, LOST }
 ## Which side of the truck they make for (-1 left, 1 right, 0 nearest).
 @export var side := 0.0
 @export var impostor := false
-## Clothes: -1 picks by look_seed; 4 a sheriff's deputy, 5 a mill hand.
+## Clothes: -1 picks by look_seed; 4 a sheriff's deputy, 5 a mill hand,
+## 6 the stationmaster, 7 the pastor, 8 Dr. Cross, 9 June.
 @export var outfit := -1
 ## How close to the truck an impostor gets before it turns.
 @export var turn_distance := 7.0
 ## ...or how long it keeps up the act, whichever comes first.
 @export var turn_time := 11.0
+## Story figures (the two Dr. Crosses, the two Junes): "cross_real",
+## "cross_copy", "june_real", "june_copy". They never turn and pods leave
+## them alone; the director decides what a shot means.
+@export var story_role := ""
+## What a story figure shouts, once, as it comes (real ones only).
+@export var shout := ""
+## A hum that follows a story figure ("hum_real" / "hum_wrong").
+@export var hum := ""
 
 var state := State.RUN
 var wave := -1
@@ -71,7 +80,19 @@ func _ready() -> void:
 		_glint_in = randf_range(0.6, 1.4)
 		_snap_in = randf_range(1.2, 2.6)
 	_call_at = 0.4 + float(look_seed % 5) * 0.25
+	if story_role != "":
+		turn_time = 1e9
+		turn_distance = -1.0
 	_build()
+	if hum != "" and Sfx.SOUNDS.has(hum):
+		var p := AudioStreamPlayer3D.new()
+		p.name = "Hum"
+		p.stream = Sfx.SOUNDS[hum]
+		p.position = Vector3(0, 1.6, 0)
+		p.unit_size = 6.0
+		p.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
+		add_child(p)
+		p.play()
 	if side == 0.0 and target:
 		var r := target.global_basis.x
 		side = signf((global_position - target.global_position).dot(r))
@@ -80,7 +101,7 @@ func _ready() -> void:
 
 
 func huntable() -> bool:
-	return state == State.RUN and not impostor
+	return state == State.RUN and not impostor and story_role == ""
 
 
 func in_danger() -> bool:
@@ -152,8 +173,12 @@ func _process(delta: float) -> void:
 		_label.modulate.a = maxf(0.0, _label.modulate.a - delta * 1.5)
 	if not impostor and not _called and _t > _call_at:
 		_called = true
-		_say("WAIT FOR ME!", false)
-		Sfx.bark(_voice(), "WAIT FOR ME!", -4.0)
+		if story_role != "":
+			if shout != "":
+				_say(shout, false)
+		else:
+			_say("WAIT FOR ME!", false)
+			Sfx.bark(_voice(), "WAIT FOR ME!", -4.0)
 	var goal := _goal()
 	var to := goal - global_position
 	to.y = 0.0
@@ -319,6 +344,19 @@ func _build() -> void:
 			top = _mat(Color(0.42, 0.44, 0.48))
 			bottom = top
 			hat = _mat(Color(0.25, 0.25, 0.27))
+		6:  # Mr. Dill the stationmaster: navy vest, peaked cap
+			top = _mat(Color(0.16, 0.18, 0.26))
+			bottom = _mat(Color(0.2, 0.2, 0.22))
+			hat = _mat(Color(0.14, 0.16, 0.24))
+		7:  # Pastor Abernathy: black suit
+			top = _mat(Color(0.08, 0.08, 0.09))
+			bottom = top
+		8:  # Dr. Cross: long white lab coat, grey trousers
+			top = _mat(Color(0.95, 0.95, 0.94))
+			bottom = _mat(Color(0.35, 0.35, 0.37))
+		9:  # June: mid-grey print dress, dark cardigan
+			top = _mat(Color(0.3, 0.32, 0.36))
+			bottom = _mat(Color(0.62, 0.6, 0.66))
 		_:  # church lady in a light coat
 			top = _mat(Color(0.9, 0.88, 0.84))
 			bottom = _mat(Color(0.5, 0.48, 0.46))
@@ -329,13 +367,17 @@ func _build() -> void:
 		_model.add_child(hip)
 		_box(hip, Vector3(0.16, 0.85, 0.18), Vector3(0, -0.42, 0), bottom)
 		_legs.append(hip)
-	if v == 0 or v == 3:
+	if v == 0 or v == 3 or v == 9:
 		_box(_model, Vector3(0.5, 0.45, 0.34), Vector3(0, 0.75, 0), bottom)  # skirt
+	if v == 8:
+		_box(_model, Vector3(0.52, 0.55, 0.34), Vector3(0, 0.72, 0), top)  # coat tails
 	_box(_model, Vector3(0.48, 0.62, 0.3), Vector3(0, 1.2, 0), top)  # torso
 	if v == 0:
 		_box(_model, Vector3(0.36, 0.6, 0.04), Vector3(0, 1.0, -0.17), _mat(Color(1, 1, 1)))  # apron
 	if v == 4:
 		_box(_model, Vector3(0.09, 0.09, 0.03), Vector3(-0.12, 1.35, -0.16), _mat(Color(1, 1, 0.85)))  # badge
+	if v == 7:
+		_box(_model, Vector3(0.12, 0.05, 0.03), Vector3(0, 1.5, -0.16), _mat(Color(1, 1, 1)))  # collar
 	# Arms (pivot at the shoulder).
 	for x in [-0.3, 0.3]:
 		var sh := Node3D.new()
@@ -373,7 +415,7 @@ func _build() -> void:
 		crown.bottom_radius = 0.16
 		crown.height = 0.16
 		_mesh(_head, crown, Vector3(0, 0.33, 0), hat)
-	elif v == 0:
+	elif v == 0 or v == 9:
 		var bun := SphereMesh.new()
 		bun.radius = 0.1
 		bun.height = 0.2

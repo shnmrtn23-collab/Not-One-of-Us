@@ -90,6 +90,7 @@ next_reel = "res://scenes/night_06.tscn"
 reel_title = "NIGHT 5: MAIN STREET"
 reel_subtitle = "NOBODY IS WHO THEY SEEM"
 end_line = "END OF NIGHT 5 - NEXT: THE COTTON MILL"
+story_faces = {"mabel": 0, "dill": 6}
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env")
@@ -757,6 +758,7 @@ wave = 2
 delay = 0
 townsfolk = true
 chaser = ExtResource("5_grunt")
+outfit = 0
 chase_gap = 3.2
 side = 1
 
@@ -953,6 +955,7 @@ wave = 6
 delay = 2
 townsfolk = true
 chaser = ExtResource("5_grunt")
+outfit = 6
 chase_gap = 3
 side = 0
 
