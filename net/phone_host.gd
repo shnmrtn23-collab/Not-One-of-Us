@@ -44,13 +44,16 @@ var _debug: Label
 var _card_timer := 0.0
 var _rate_t := 0.0
 var _pc_ip := ""
+var _qr_box: VBoxContainer
+var _qr: TextureRect
+var _qr_url := ""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_overlay()
-	if OS.has_feature("phone_host_off"):
-		return
+	if OS.has_feature("phone_host_off") or OS.has_feature("web"):
+		return  # a browser build can't host: mouse and gamepads only
 	start()
 	GunInput.paused_click.connect(_on_paused_click)
 
@@ -159,16 +162,46 @@ func _poll() -> void:
 				if not ph.is_empty():
 					_send(ph, SaucerProto.encode_time(SaucerProto.T.PONG, SaucerProto.decode_time(pkt)))
 			SaucerProto.T.BYE:
-				# Closed the app on purpose: free the seat, no jammed card.
-				if _phones.has(ip):
-					var ph: Dictionary = _phones[ip]
-					_phones.erase(ip)
-					print("PhoneHost: player %d left" % (ph.player + 1))
-					GunInput.set_ducking(ph.player, false)
-					phone_left.emit(ph.player)
-					phone_quit.emit(ph.player)
-					if _jammed_player == ph.player:
-						_unjam()
+				_on_bye(ip)
+
+
+## Closed the app (or the browser tab) on purpose: free the seat, no jammed card.
+func _on_bye(ip: String) -> void:
+	if _phones.has(ip):
+		var ph: Dictionary = _phones[ip]
+		_phones.erase(ip)
+		print("PhoneHost: player %d left" % (ph.player + 1))
+		GunInput.set_ducking(ph.player, false)
+		phone_left.emit(ph.player)
+		phone_quit.emit(ph.player)
+		if _jammed_player == ph.player:
+			_unjam()
+
+
+# --- Browser phones (net/web_host.gd) --------------------------------------------
+# Same packets as Saucer Remote, carried over a WebSocket. `key` ("ws:N")
+# stands in for the phone's IP address.
+
+func web_packet(key: String, pkt: PackedByteArray) -> void:
+	if not enabled:
+		return
+	match SaucerProto.type_of(pkt):
+		SaucerProto.T.HELLO:
+			_on_hello(key, 0, SaucerProto.text_of(pkt))
+		SaucerProto.T.INPUT:
+			_on_input(key, 0, SaucerProto.decode_input(pkt))
+		SaucerProto.T.PING:
+			var ph := _touch(key, 0)
+			if not ph.is_empty():
+				_send(ph, SaucerProto.encode_time(SaucerProto.T.PONG, SaucerProto.decode_time(pkt)))
+		SaucerProto.T.BYE:
+			_on_bye(key)
+
+
+## The page's connection closed without a goodbye: treat it like lost signal.
+func web_gone(key: String) -> void:
+	if _phones.has(key) and _phones[key].connected:
+		_phones[key].last_seen = -100.0  # times out on the next frame
 
 
 func _on_hello(ip: String, port: int, device_name: String) -> void:
@@ -311,6 +344,10 @@ func _free_slot() -> int:
 
 
 func _send(ph: Dictionary, pkt: PackedByteArray) -> void:
+	if String(ph.ip).begins_with("ws:"):
+		if has_node("/root/WebHost"):
+			get_node("/root/WebHost").send(ph.ip, pkt)
+		return
 	_udp.set_dest_address(ph.ip, ph.port)
 	_udp.put_packet(pkt)
 
@@ -348,6 +385,30 @@ func _build_overlay() -> void:
 	_card_sub.anchor_bottom = 0.85
 	_card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_card_sub)
+
+	# Scan to join from any phone's browser (net/web_host.gd).
+	_qr_box = VBoxContainer.new()
+	_qr_box.anchor_left = 1.0
+	_qr_box.anchor_right = 1.0
+	_qr_box.anchor_top = 1.0
+	_qr_box.anchor_bottom = 1.0
+	_qr_box.offset_left = -236
+	_qr_box.offset_top = -300
+	_qr_box.offset_right = -24
+	_qr_box.offset_bottom = -24
+	_qr_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_qr_box.visible = false
+	root.add_child(_qr_box)
+	var qlabel := _label(20)
+	qlabel.text = "ANY PHONE: SCAN TO JOIN"
+	_qr_box.add_child(qlabel)
+	_qr = TextureRect.new()
+	_qr.custom_minimum_size = Vector2(212, 212)
+	_qr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_qr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_qr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_qr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_qr_box.add_child(_qr)
 
 	_debug = _label(24)
 	_debug.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -399,8 +460,17 @@ func local_ip() -> String:
 
 
 func _update_debug() -> void:
+	var web: Node = get_node_or_null("/root/WebHost")
+	var web_on: bool = web != null and web.listening
+	var want_qr: bool = web_on and connected_count() < MAX_PLAYERS and _jammed_player < 0 and show_join_hint and (connected_count() == 0 or get_tree().paused)
+	_qr_box.visible = want_qr
+	if want_qr and _qr_url != web.url():
+		_qr_url = web.url()
+		var img := QR.image(_qr_url, 6, 3)
+		if img:
+			_qr.texture = ImageTexture.create_from_image(img)
 	if connected_count() == 0 and _listening and _jammed_player < 0 and show_join_hint:
-		_debug.text = "Phone controller: open Saucer Remote on the same Wi-Fi\nThis PC: %s" % _pc_ip
+		_debug.text = "Phones: open Saucer Remote on the same Wi-Fi, or scan the code  ·  %s" % (web.url() if web_on else "This PC: %s" % _pc_ip)
 		return
 	if not show_debug or _phones.is_empty():
 		_debug.text = ""

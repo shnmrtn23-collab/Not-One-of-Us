@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Not One of Us - Remote</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#111;color:#F2E6C9;font-family:Impact,"Arial Narrow Bold",sans-serif;overflow:hidden;overscroll-behavior:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+h1{margin:0;font-size:44px;letter-spacing:2px;color:#C8372D;text-align:center;line-height:1}
+p{font-family:Georgia,serif;font-size:17px;line-height:1.4;text-align:center;margin:10px 0}
+button{font-family:inherit;border:0;border-radius:14px;color:#16120F;background:#F2E6C9;font-size:26px;letter-spacing:2px;padding:18px;cursor:pointer}
+button:active{transform:scale(0.97)}
+.red{background:#C8372D;color:#F2E6C9}
+#status{display:flex;justify-content:space-between;align-items:center;font-size:18px;letter-spacing:1px;padding:4px 2px 10px}
+#who{padding:4px 12px;border-radius:8px;background:#333}
+#play{gap:12px}
+#fire{flex:1;font-size:56px;border-radius:24px;box-shadow:0 8px 0 #7a1c15}
+#fire.hot{background:#ff5a4c}
+#pad{flex:1;border:3px dashed #555;border-radius:24px;display:none;align-items:center;justify-content:center;color:#777;font-size:22px}
+.row{display:flex;gap:12px}
+.row button{flex:1;font-size:22px;padding:16px 8px}
+#duck.held{background:#E8C547}
+#msg{font-family:Georgia,serif;font-size:15px;text-align:center;color:#bbb;min-height:20px}
+</style>
+</head>
+<body>
+<div id="join" class="screen on" style="justify-content:center;gap:18px">
+  <h1>NOT ONE OF US</h1>
+  <p>Your phone is the gun. Hold it like a remote, top edge pointing at the TV.</p>
+  <button id="joinbtn" class="red">JOIN THE GAME</button>
+  <p id="joinmsg" style="font-size:14px;color:#aaa"></p>
+</div>
+<div id="aim" class="screen" style="justify-content:center;gap:18px">
+  <h1 id="aimtitle">POINT AT THE TV</h1>
+  <p id="aimtext">Aim the top of your phone at the middle of the screen, then tap READY.</p>
+  <button id="ready" class="red">READY</button>
+  <button id="touchmode" style="font-size:18px;padding:12px">NO MOTION SENSOR? AIM BY TOUCH</button>
+</div>
+<div id="play" class="screen">
+  <div id="status"><span id="who">PLAYER -</span><span id="ping">--</span></div>
+  <div id="pad">DRAG HERE TO AIM</div>
+  <button id="fire" class="red">FIRE</button>
+  <div class="row">
+    <button id="reload">RELOAD</button>
+    <button id="duck">DUCK</button>
+    <button id="recenter">RE-AIM</button>
+  </div>
+  <div id="msg"></div>
+</div>
+<script>
+"use strict";
+const MAGIC = 0x53, VERSION = 1;
+const T = {HELLO: 3, WELCOME: 4, INPUT: 5, PING: 6, PONG: 7, EVENT: 8, BYE: 9};
+const FLAG = {CAL: 1, TOUCH: 2, MANUAL: 4, DUCK: 8};
+const $ = (id) => document.getElementById(id);
+let ws = null, player = -1, seq = 0, fire = 0, reload = 0, recenter = 0, rtt = 0;
+let calibrated = false, touch = false, ducking = false, duckHeld = false;
+let heading = 0, tilt = 0, heading0 = 0, tilt0 = 0, gotMotion = false;
+let tYaw = 0, tPitch = 0, wake = null;
+
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); }
+function packet(t, size) { const b = new Uint8Array(3 + size); b[0] = MAGIC; b[1] = VERSION; b[2] = t; return b; }
+function send(b) { if (ws && ws.readyState === 1) ws.send(b); }
+function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+function say(text) { try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+const VOICE = ["Reload!", "Bullseye!", "Ow!", "Dynamite!", "Aim for the head!", "Hang on!", "Look out!", "Ready!"];
+
+// The top edge's direction from the phone's orientation (W3C rotation): roll doesn't move it.
+function onOrient(e) {
+  if (e.alpha === null || e.beta === null) return;
+  gotMotion = true;
+  const a = e.alpha * Math.PI / 180, b = e.beta * Math.PI / 180;
+  const vx = -Math.cos(b) * Math.sin(a), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
+  heading = Math.atan2(vx, vy) * 180 / Math.PI;
+  tilt = Math.asin(Math.max(-1, Math.min(1, vz))) * 180 / Math.PI;
+}
+function wrap(d) { while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+
+async function join() {
+  $('joinmsg').textContent = 'Connecting...';
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  window.addEventListener('deviceorientation', onOrient);
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => {
+    const name = (navigator.userAgent.match(/\(([^;)]+)/) || [, 'Browser'])[1].slice(0, 40);
+    const b = packet(T.HELLO, 0), t = new TextEncoder().encode(name);
+    const all = new Uint8Array(b.length + t.length); all.set(b); all.set(t, b.length); send(all);
+    show('aim');
+    setTimeout(() => { if (!gotMotion) { $('aimtext').textContent = "This phone isn't sending motion, so aim by dragging your thumb instead."; $('ready').style.display = 'none'; } }, 1500);
+  };
+  ws.onmessage = (m) => {
+    const b = new Uint8Array(m.data);
+    if (b.length < 3 || b[0] !== MAGIC) return;
+    const dv = new DataView(m.data);
+    if (b[2] === T.WELCOME) {
+      player = b[3];
+      $('who').textContent = 'PLAYER ' + (player + 1);
+      $('who').style.background = 'rgb(' + b[4] + ',' + b[5] + ',' + b[6] + ')';
+      $('who').style.color = '#111';
+    } else if (b[2] === T.PONG) {
+      rtt = Math.round(performance.now() - dv.getUint32(3, true)) & 0xFFFF;
+      $('ping').textContent = rtt + ' ms';
+    } else if (b[2] === T.EVENT) {
+      const ev = b[3], arg = b[4];
+      if (ev === 1) buzz([60, 40, 120]);
+      else if (ev === 2) buzz(25);
+      else if (ev === 7) buzz([20, 30, 20]);
+      else if (ev === 3) buzz(10);
+      else if (ev === 8 && VOICE[arg]) say(VOICE[arg]);
+    } else if (b[2] === T.BYE) { ws.close(); }
+  };
+  ws.onclose = () => { show('join'); $('joinmsg').textContent = 'Lost the game. Make sure you are on the same Wi-Fi, then join again.'; calibrated = false; };
+  ws.onerror = () => { $('joinmsg').textContent = "Couldn't reach the game."; };
+}
+
+function start(byTouch) {
+  touch = byTouch;
+  heading0 = heading; tilt0 = tilt; tYaw = 0; tPitch = 0;
+  calibrated = true;
+  $('pad').style.display = touch ? 'flex' : 'none';
+  $('fire').style.flex = touch ? '0 0 30%' : '1';
+  show('play');
+}
+
+$('joinbtn').onclick = join;
+$('ready').onclick = () => start(false);
+$('touchmode').onclick = () => start(true);
+function press(el, fn) { el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(true); }); el.addEventListener('pointerup', () => fn(false)); el.addEventListener('pointercancel', () => fn(false)); }
+press($('fire'), (d) => { if (d) { fire = (fire + 1) & 255; buzz(8); } $('fire').classList.toggle('hot', d); });
+press($('reload'), (d) => { if (d) reload = (reload + 1) & 255; });
+press($('duck'), (d) => { duckHeld = d; $('duck').classList.toggle('held', d); });
+press($('recenter'), (d) => { if (d) { recenter = (recenter + 1) & 255; heading0 = heading; tilt0 = tilt; tYaw = 0; tPitch = 0; } });
+let last = null;
+$('pad').addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; $('pad').setPointerCapture(e.pointerId); });
+$('pad').addEventListener('pointermove', (e) => {
+  if (!last) return;
+  tYaw = Math.max(-25, Math.min(25, tYaw + (e.clientX - last[0]) * 0.12));
+  tPitch = Math.max(-15, Math.min(15, tPitch + (e.clientY - last[1]) * 0.12));
+  last = [e.clientX, e.clientY];
+});
+$('pad').addEventListener('pointerup', () => { last = null; });
+
+setInterval(() => {
+  if (!ws || ws.readyState !== 1 || !calibrated) return;
+  let [yaw, pitch] = touch ? [tYaw, tPitch] : [wrap(heading - heading0), -(tilt - tilt0)];
+  ducking = duckHeld || (!touch && tilt - tilt0 < -50);
+  const b = packet(T.INPUT, 17), dv = new DataView(b.buffer);
+  b[3] = Math.max(0, player);
+  dv.setUint16(4, seq = (seq + 1) & 0xFFFF, true);
+  b[6] = fire; b[7] = reload;
+  dv.setFloat32(8, yaw, true); dv.setFloat32(12, pitch, true);
+  dv.setUint16(16, Math.min(rtt, 65535), true);
+  b[18] = FLAG.CAL | (touch ? FLAG.TOUCH : 0) | (ducking ? FLAG.DUCK : 0);
+  b[19] = recenter;
+  send(b);
+}, 16);
+setInterval(() => { const b = packet(T.PING, 4); new DataView(b.buffer).setUint32(3, Math.floor(performance.now()) >>> 0, true); send(b); }, 1000);
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && ws && ws.readyState === 1) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
+window.addEventListener('pagehide', () => send(packet(T.BYE, 0)));
+</script>
+</body>
+</html>
