@@ -1115,7 +1115,7 @@ func _introduce(enemy: EnemyBase) -> void:
 	if introduced.has(key):
 		return
 	introduced[key] = true
-	say(line[0], line[1], 0.0, line[0] == "DR. CROSS" and _cross_on_radio, false, 6.0)
+	say(line[0], line[1], 0.0, line[0] == "DR. CROSS" and _cross_on_radio, false, 16.0)
 
 
 ## Bosses get their own music; the night's music comes back when they fall.

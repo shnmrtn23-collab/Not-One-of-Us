@@ -110,6 +110,10 @@ ENEMIES = {
     "spit": "res://enemies/spitter.tscn", "sentinel": "res://enemies/sentinel.tscn",
     "mother": "res://enemies/pod_mother.tscn", "flyer": "res://enemies/scout_saucer.tscn",
     "overseer": "res://enemies/overseer.tscn",
+    "hound": "res://enemies/pod_hound.tscn", "shield": "res://enemies/shield_pod.tscn",
+    "splitter": "res://enemies/splitter.tscn", "crow": "res://enemies/pod_crow.tscn",
+    "dropper": "res://enemies/dropper.tscn", "caller": "res://enemies/caller.tscn",
+    "runt": "res://enemies/pod_runt.tscn",
 }
 
 

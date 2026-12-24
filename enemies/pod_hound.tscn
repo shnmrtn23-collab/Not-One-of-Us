@@ -6,8 +6,8 @@
 script = ExtResource("1")
 max_health = 1.0
 move_speed = 6.5
-stop_distance = 5.0
+stop_distance = 7.0
 telegraph_time = 1.7
 score_value = 150
-lane_spread = 4.0
+lane_spread = 3.0
 rise_time = 0.3

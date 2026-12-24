@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/night_test.gd" id="1"]
+
+[node name="Night03Test" type="Node"]
+script = ExtResource("1")
+scene_path = "res://scenes/night_03.tscn"
+min_kills = 25
+expect_lines = PackedStringArray("KEPT MY TRUCK", "old Blue", "Crows!", "She's free", "Look UP", "Rapids", "sandbar", "calling the others", "keys are still in it")
+expect_played = PackedStringArray("MilkTruck")
