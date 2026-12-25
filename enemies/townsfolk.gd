@@ -67,6 +67,12 @@ var _glint_in := 1.2
 static var paranoia := false
 var _glint := 0.0
 var _head: Node3D
+## Scanned, rigged models for the looks that have one (models/characters/).
+## Without one, the box figure is used.
+const MODELS := {0: "mabel", 5: "mill_hand"}
+var model_name := ""
+var _cm: CharacterModel
+var _eyes: Node3D
 var _shadow: MeshInstance3D
 var _snap_in := 2.5
 var _snap := 0.0
@@ -298,6 +304,8 @@ func _pose_calm(speed: float) -> void:
 		_glint_in = randf_range(1.3, 2.2) * (3.5 if paranoia else 1.0)
 	_glint = maxf(0.0, _glint - dt)
 	_eye_mat.emission_energy_multiplier = 9.0 * sin(PI * _glint / 0.35) if _glint > 0.0 else 0.0
+	if _eyes:
+		_eyes.visible = _glint > 0.0
 
 
 ## Which recorded townsperson voice fits this look (FOLK0..3).
@@ -424,6 +432,8 @@ func _build() -> void:
 		bun.height = 0.2
 		_mesh(_head, bun, Vector3(0, 0.26, 0.08), _mat(Color(0.3, 0.25, 0.2)))
 
+	_use_model(v)
+
 	if impostor and not paranoia:
 		# No shadow - not a real one, not a painted one.
 		for mi in find_children("*", "MeshInstance3D", true, false):
@@ -454,6 +464,47 @@ func _build() -> void:
 	cs.position = Vector3(0, 0.95, 0)
 	zone.add_child(cs)
 	add_child(zone)
+
+
+## Swap the box figure for the scanned model of this look, if there is one.
+## The pivots stay (invisible) and drive the model's bones.
+func _use_model(v: int) -> void:
+	model_name = MODELS.get(v, "")
+	if not CharacterModel.exists(model_name):
+		model_name = ""
+		return
+	for mi in _model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visible = false
+	_cm = CharacterModel.make(model_name, _model)
+	if _cm == null or _cm.skeleton == null:
+		return
+	_cm.link("thigh.L", _legs[0], true)
+	_cm.link("thigh.R", _legs[1], true)
+	_cm.link("upperarm.L", _arms[0], true)
+	_cm.link("upperarm.R", _arms[1], true)
+	_cm.link("head", _head)
+	# The pod glint: two eyes on the head bone, shown only while they shine.
+	var sk := _cm.skeleton
+	var hb := sk.find_bone("head")
+	if hb < 0:
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = "head"
+	sk.add_child(att)
+	_eyes = Node3D.new()
+	att.add_child(_eyes)
+	var rest := sk.get_bone_global_rest(hb)
+	var h := rest.origin.y / 0.87  # the head bone starts at 87% of the height
+	var eye := SphereMesh.new()
+	eye.radius = 0.016 * h
+	eye.height = eye.radius * 2.0
+	for x in [-0.019, 0.019]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = eye
+		mi.material_override = _eye_mat
+		mi.position = rest.affine_inverse() * Vector3(x * h, 0.935 * h, -0.05 * h)
+		_eyes.add_child(mi)
+	_eyes.visible = false
 
 
 ## A soft dark pool at a real person's feet, so the tell reads even where

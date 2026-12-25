@@ -78,6 +78,22 @@ func _build_body() -> void:
 	var hs := SphereShape3D.new()
 	hs.radius = 0.28
 	_add_zone(hs, HEAD_POS, 3.0, true)
+	_use_model()
+
+
+## The scanned hound (models/characters/pod_hound.glb), driven by the same
+## leg and jaw pivots the box dog swings.
+func _use_model() -> void:
+	if decoy or not CharacterModel.exists("pod_hound"):
+		return
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visible = false
+	var m := CharacterModel.make("pod_hound", self)
+	if m == null:
+		return
+	for i in _legs.size():
+		m.link("leg.%s" % ["FL", "FR", "BL", "BR"][i], _legs[i], true)
+	m.link("jaw", _jaw)
 
 
 func ring_offset() -> Vector3:

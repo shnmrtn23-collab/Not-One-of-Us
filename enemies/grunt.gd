@@ -17,6 +17,12 @@ var _core_mat: StandardMaterial3D
 var _t := 0.0
 var _screamed := false
 var _hulk := false
+## The townsperson this pod is wearing (a models/characters/ name, e.g. "mabel"):
+## their face while it walks, the split pod head ("<look>_turned") once it turns.
+## Set by the ReelDirector when an impostor turns; others pick one at random.
+var look := ""
+var _face: CharacterModel
+var _pod: CharacterModel
 
 
 func _build_body() -> void:
@@ -80,6 +86,7 @@ func _build_body() -> void:
 	var head_shape := SphereShape3D.new()
 	head_shape.radius = 0.32
 	_add_zone(head_shape, HEAD_POS, 2.0, true)
+	_use_models()
 
 
 ## Several half-formed bodies fused into one shambling mass.
@@ -126,6 +133,9 @@ func _process(delta: float) -> void:
 	# The tell: a calm, even walk and a fixed stare. The turn: the husk
 	# splits, the eyes and core glow, arms rise.
 	var open := clampf(k * 1.6, 0.0, 1.0) if turned else 0.0
+	if _face and _pod:
+		_face.visible = not turned
+		_pod.visible = turned
 	for i in _petals.size():
 		_petals[i].rotation.x = -open * 1.1
 	_eye_mat.emission_energy_multiplier = 0.3 + 3.0 * open
@@ -140,6 +150,30 @@ func _process(delta: float) -> void:
 		var s := 1.0 if j == 0 else -1.0
 		_arms[j].rotation.x = lerpf(-swing * 0.4 * s, -1.4, open)
 	_head.rotation.z = sin(_t * 1.3) * 0.04 * (1.0 - open)
+
+
+## Wear a scanned townsperson instead of the box body, if one exists.
+func _use_models() -> void:
+	if _hulk or decoy:
+		return
+	if look == "":
+		var pairs := ["mabel", "mill_hand"].filter(func(n: String) -> bool: return CharacterModel.exists(n) and CharacterModel.exists(n + "_turned"))
+		if pairs.is_empty() or randf() < 0.5:
+			return
+		look = pairs[randi() % pairs.size()]
+	if not (CharacterModel.exists(look) and CharacterModel.exists(look + "_turned")):
+		return
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visible = false
+	_face = CharacterModel.make(look, self)
+	_pod = CharacterModel.make(look + "_turned", self)
+	_pod.visible = false
+	for m in [_face, _pod]:
+		m.link("thigh.L", _legs[0], true)
+		m.link("thigh.R", _legs[1], true)
+		m.link("upperarm.L", _arms[0], true)
+		m.link("upperarm.R", _arms[1], true)
+		m.link("head", _head)
 
 
 func _box(size: Vector3) -> BoxMesh:

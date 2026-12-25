@@ -144,6 +144,36 @@ func _build_body() -> void:
 	var visor := BoxShape3D.new()
 	visor.size = Vector3(1.4, 0.5, 0.5)
 	_add_zone(visor, VISOR_POS + Vector3(0, 0, -0.1), 3.0, true)
+	_use_model()
+
+
+## The scanned robot (models/characters/sentinel.glb). The visor slit and its
+## shutters stay - they're how you know when to shoot - moved onto its face.
+func _use_model() -> void:
+	if decoy or not CharacterModel.exists("sentinel"):
+		return
+	var keep: Array = [_shutter_top, _shutter_bot]
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3 in keep or (m3.material_override == _visor_mat and absf(m3.position.y - VISOR_POS.y) < 0.2):
+			continue
+		m3.visible = false
+	var m := CharacterModel.make("sentinel", self)
+	if m == null:
+		return
+	m.link("thigh.L", _legs[0], true)
+	m.link("thigh.R", _legs[1], true)
+	m.link("upperarm.L", _arms[0], true)
+	m.link("upperarm.R", _arms[1], true)
+	var face := m.front_z(VISOR_POS.y - 0.3, VISOR_POS.y + 0.3) - 0.04
+	var dz := face - VISOR_POS.z
+	for n in get_children():
+		var n3 := n as Node3D
+		if n3 == null:
+			continue
+		var on_visor := absf(n3.position.y - VISOR_POS.y) < 0.2 and absf(n3.position.z - VISOR_POS.z) < 0.2
+		if on_visor and (n3 is MeshInstance3D or n3 is HitZone):
+			n3.position.z += dz
 
 
 func _add_to(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg := Vector3.ZERO) -> MeshInstance3D:

@@ -664,6 +664,8 @@ func _on_sentinel_enraged(boss: EnemyBase) -> void:
 ## It got close enough: the act drops and a pod person stands there.
 func _on_impostor_turned(t: Townsfolk) -> void:
 	var enemy := POD_PERSON.instantiate() as EnemyBase
+	if t.model_name != "":
+		enemy.set("look", t.model_name)  # it was wearing this face
 	enemy.wave = t.wave
 	enemy.target = camera
 	enemy.position = t.global_position
