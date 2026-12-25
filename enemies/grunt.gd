@@ -157,7 +157,7 @@ func _use_models() -> void:
 	if _hulk or decoy:
 		return
 	if look == "":
-		var pairs := ["mabel", "mill_hand"].filter(func(n: String) -> bool: return CharacterModel.exists(n) and CharacterModel.exists(n + "_turned"))
+		var pairs := Townsfolk.MODELS.values().filter(func(n: String) -> bool: return CharacterModel.exists(n) and CharacterModel.exists(n + "_turned"))
 		if pairs.is_empty() or randf() < 0.5:
 			return
 		look = pairs[randi() % pairs.size()]
