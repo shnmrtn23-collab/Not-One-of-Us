@@ -69,7 +69,7 @@ var _glint := 0.0
 var _head: Node3D
 ## Scanned, rigged models for the looks that have one (models/characters/).
 ## Without one, the box figure is used.
-const MODELS := {0: "mabel", 2: "banker", 3: "church_lady", 4: "deputy", 5: "mill_hand", 6: "stationmaster"}
+const MODELS := {0: "mabel", 1: "farmer", 2: "banker", 3: "church_lady", 4: "deputy", 5: "mill_hand", 6: "stationmaster", 7: "pastor"}
 var model_name := ""
 var _cm: CharacterModel
 var _eyes: Node3D
