@@ -55,6 +55,7 @@ func _ready() -> void:
 	await _frames(3)
 	_check(is_instance_valid(r8._choice_real) and is_instance_valid(r8._choice_copy), "two Dr. Crosses come toward the truck")
 	_check(r8._choice_real.outfit == 8 and r8._choice_copy.impostor and r8._choice_copy.get_node_or_null("Shadow") == null, "same coat; only the real one has a shadow")
+	_check(r8._choice_real.model_name == "dr_cross" and r8._choice_copy.model_name == "dr_cross_copy", "the real Dr. Cross and the copy use their own models")
 	_check(r8.copy_cross(), "until you choose, the radio voice is still the copy")
 	r8._choice_copy.receive_hit(1.0, 0, false, Vector3.ZERO)
 	await _frames(2)

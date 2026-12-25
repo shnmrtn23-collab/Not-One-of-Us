@@ -470,6 +470,9 @@ func _build() -> void:
 ## The pivots stay (invisible) and drive the model's bones.
 func _use_model(v: int) -> void:
 	model_name = MODELS.get(v, "")
+	if story_role.begins_with("cross"):
+		# The choice: the real Dr. Cross, or the copy with the fixed smile.
+		model_name = "dr_cross_copy" if impostor else "dr_cross"
 	if not CharacterModel.exists(model_name):
 		model_name = ""
 		return
