@@ -52,6 +52,10 @@ var _fire_label: Label
 var _reload_btn: Button
 var _gear_btn: Button
 var _pause_btn: Button
+var _note_btn: Button
+## The playtest note box: type what went wrong; it's filed on the PC.
+var _note_panel: PanelContainer
+var _note_edit: TextEdit
 var _settings: PanelContainer
 var _sens_slider: HSlider
 var _sens_label: Label
@@ -105,7 +109,7 @@ func _process(delta: float) -> void:
 			_show_note("No gyro data - switched to drag-to-aim")
 			_note_t = 8.0
 
-	if mode == Mode.PLAYING and not touch_aim and not _settings.visible:
+	if mode == Mode.PLAYING and not touch_aim and not _blocking():
 		# Flick-to-reload only in REMOTE; in PISTOL reloading is deliberate.
 		if aim.step(g, delta, _gravity()) and scheme == Scheme.REMOTE:
 			_reload()
@@ -141,7 +145,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		_on_key(event)
 		return
-	if _settings.visible:
+	if _blocking():
 		return
 	if event is InputEventScreenTouch:
 		_on_touch(event)
@@ -154,7 +158,7 @@ func _input(event: InputEvent) -> void:
 func _on_key(e: InputEventKey) -> void:
 	var up := e.keycode == KEY_VOLUMEUP or e.physical_keycode == KEY_VOLUMEUP
 	var down := e.keycode == KEY_VOLUMEDOWN or e.physical_keycode == KEY_VOLUMEDOWN
-	if not (up or down) or _settings.visible or e.echo:
+	if not (up or down) or _blocking() or e.echo:
 		return
 	get_viewport().set_input_as_handled()
 	if e.pressed:
@@ -171,7 +175,7 @@ func _on_touch(e: InputEventScreenTouch) -> void:
 	var size := get_viewport_rect().size
 	var p := e.position
 	if e.pressed:
-		if (_gear_btn.visible and _gear_btn.get_global_rect().has_point(p)) or (_reload_btn.visible and _reload_btn.get_global_rect().has_point(p)) or (_pause_btn.visible and _pause_btn.get_global_rect().has_point(p)):
+		if (_gear_btn.visible and _gear_btn.get_global_rect().has_point(p)) or (_reload_btn.visible and _reload_btn.get_global_rect().has_point(p)) or (_pause_btn.visible and _pause_btn.get_global_rect().has_point(p)) or (_note_btn.visible and _note_btn.get_global_rect().has_point(p)):
 			return  # buttons handle themselves
 		match mode:
 			Mode.SEARCHING:
@@ -292,6 +296,12 @@ func _on_event(ev: int, arg: int) -> void:
 		SaucerProto.Ev.REEL_END:
 			_buzz(300)
 			_show_note("THE END")
+		SaucerProto.Ev.NOTE:
+			if arg == 1:
+				_open_note_box(false)
+			else:
+				_note_panel.visible = false
+				_note_edit.release_focus()
 
 
 # --- UI ---------------------------------------------------------------------
@@ -325,6 +335,7 @@ func _update_visuals() -> void:
 	_fire_label.visible = playing
 	_reload_btn.visible = playing and not pistol
 	_pause_btn.visible = mode != Mode.SEARCHING
+	_note_btn.visible = mode != Mode.SEARCHING
 	if playing:
 		_strip_label.text = "HOLD TO RECENTER" if _strip_touch < 0 or _strip_done else "HOLD..."
 		if pistol:
@@ -425,7 +436,18 @@ func _build_ui() -> void:
 		_buzz(20))
 	add_child(_pause_btn)
 
+	_note_btn = Button.new()
+	_note_btn.text = "NOTE"
+	_note_btn.focus_mode = Control.FOCUS_NONE
+	_note_btn.anchor_left = 0.36
+	_note_btn.anchor_right = 0.64
+	_note_btn.anchor_top = 0.01
+	_note_btn.anchor_bottom = 0.065
+	_note_btn.pressed.connect(func() -> void: _open_note_box(true))
+	add_child(_note_btn)
+
 	_build_settings()
+	_build_note_box()
 
 
 func _build_settings() -> void:
@@ -512,6 +534,76 @@ func _build_settings() -> void:
 		_settings.visible = false
 		_save_settings())
 	box.add_child(done)
+
+
+## Settings or the note box is up: the screen isn't a trigger right now.
+func _blocking() -> bool:
+	return _settings.visible or (_note_panel != null and _note_panel.visible)
+
+
+func _build_note_box() -> void:
+	_note_panel = PanelContainer.new()
+	_note_panel.anchor_left = 0.04
+	_note_panel.anchor_right = 0.96
+	_note_panel.anchor_top = 0.04
+	_note_panel.anchor_bottom = 0.6
+	_note_panel.visible = false
+	add_child(_note_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	_note_panel.add_child(box)
+	var head := _label(40, Color.WHITE)
+	head.text = "NOTE A PROBLEM"
+	box.add_child(head)
+	var sub := _label(24, Color(0.8, 0.8, 0.8))
+	sub.text = "The game is paused. Say what went wrong - it's saved on the PC with a picture."
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(sub)
+	_note_edit = TextEdit.new()
+	_note_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_note_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_note_edit.add_theme_font_size_override("font_size", 32)
+	_note_edit.placeholder_text = "e.g. the hound went through the bridge rail"
+	box.add_child(_note_edit)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var cancel := Button.new()
+	cancel.text = "CANCEL"
+	cancel.custom_minimum_size.y = 90
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(func() -> void:
+		client.note(SaucerProto.NoteKind.CANCEL)
+		_note_panel.visible = false
+		_note_edit.release_focus())
+	row.add_child(cancel)
+	var send := Button.new()
+	send.text = "SEND"
+	send.custom_minimum_size.y = 90
+	send.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	send.pressed.connect(func() -> void:
+		var t := _note_edit.text.strip_edges()
+		if t == "":
+			return
+		client.note(SaucerProto.NoteKind.TEXT, t)
+		_note_panel.visible = false
+		_note_edit.release_focus()
+		_buzz(40)
+		_show_note("NOTE SENT"))
+	row.add_child(send)
+
+
+## Show the note box. `tell_pc`: we opened it here, so pause the game.
+func _open_note_box(tell_pc: bool) -> void:
+	if _note_panel.visible:
+		return
+	_settings.visible = false
+	_note_edit.text = ""
+	_note_panel.visible = true
+	_note_edit.grab_focus()
+	if tell_pc:
+		client.note(SaucerProto.NoteKind.OPEN)
+		_buzz(20)
 
 
 func _label(font_size: int, color: Color) -> Label:

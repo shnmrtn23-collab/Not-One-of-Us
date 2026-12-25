@@ -22,9 +22,16 @@ enum T {
 	EVENT = 8,     ## host -> phone: event u8, arg u8
 	BYE = 9,       ## either way: leaving
 	PAUSE = 10,    ## phone -> host: the PAUSE button (opens or closes the pause menu)
+	NOTE = 11,     ## phone -> host: playtest note. kind u8 (NoteKind), then utf8 text
 }
 
-enum Ev { HURT = 1, KILL = 2, EMPTY = 3, PAUSE = 4, RESUME = 5, REEL_END = 6, BULLSEYE = 7, VOICE = 8 }
+## T.NOTE kinds: the phone opened its note box (pause the game, keep the
+## picture), sent the text, or gave up.
+enum NoteKind { OPEN = 0, TEXT = 1, CANCEL = 2 }
+const NOTE_MAX_BYTES := 1000
+
+enum Ev { HURT = 1, KILL = 2, EMPTY = 3, PAUSE = 4, RESUME = 5, REEL_END = 6, BULLSEYE = 7, VOICE = 8, NOTE = 9 }
+## Ev.NOTE arg: 1 = the TV opened its note box (show yours), 0 = it closed.
 
 ## Walkie-talkie lines the PC can ask a phone to play (EVENT VOICE, arg = id).
 ## The clips live in the phone app: res://voice/<name>_<take>.wav
@@ -66,6 +73,21 @@ static func with_text(t: int, text: String) -> PackedByteArray:
 
 static func text_of(p: PackedByteArray) -> String:
 	return p.slice(3).get_string_from_utf8()
+
+
+static func encode_note(kind: int, text := "") -> PackedByteArray:
+	var p := _head(T.NOTE, 1)
+	p[3] = kind
+	p.append_array(text.to_utf8_buffer().slice(0, NOTE_MAX_BYTES))
+	return p
+
+
+static func note_kind(p: PackedByteArray) -> int:
+	return p[3] if p.size() > 3 else NoteKind.CANCEL
+
+
+static func note_text(p: PackedByteArray) -> String:
+	return p.slice(4).get_string_from_utf8()
 
 
 # --- WELCOME ----------------------------------------------------------------

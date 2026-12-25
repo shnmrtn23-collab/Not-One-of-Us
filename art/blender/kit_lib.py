@@ -48,6 +48,8 @@ COLORS = {
     "Silk": (0.55, 0.58, 0.5), "Husk": (0.22, 0.2, 0.14),
     # A window lit from inside: warm and glowing.
     "K_Lit": (1.0, 0.85, 0.55),
+    # Creek mud: dark and wet, below the grass.
+    "K_Mud": (0.045, 0.038, 0.03),
 }
 
 

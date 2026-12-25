@@ -25,6 +25,9 @@ button:active{transform:scale(0.97)}
 .row button{flex:1;font-size:22px;padding:16px 8px}
 #duck.held{background:#E8C547}
 #msg{font-family:Georgia,serif;font-size:15px;text-align:center;color:#bbb;min-height:20px}
+#notebox{position:fixed;inset:0;display:none;flex-direction:column;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px;background:rgba(17,17,17,0.97);z-index:5}
+#notebox.on{display:flex}
+#notetext{flex:1;max-height:40vh;font-family:Georgia,serif;font-size:20px;padding:12px;border-radius:12px;border:0;background:#F2E6C9;color:#16120F;-webkit-user-select:text;user-select:text;touch-action:auto}
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@ button:active{transform:scale(0.97)}
   <button id="touchmode" style="font-size:18px;padding:12px">NO MOTION SENSOR? AIM BY TOUCH</button>
 </div>
 <div id="play" class="screen">
-  <div id="status"><span id="who">PLAYER -</span><span id="ping">--</span><button id="pause" style="font-size:16px;padding:8px 14px">PAUSE</button></div>
+  <div id="status"><span id="who">PLAYER -</span><span id="ping">--</span><button id="note" style="font-size:16px;padding:8px 14px">NOTE</button><button id="pause" style="font-size:16px;padding:8px 14px">PAUSE</button></div>
   <div id="pad">DRAG HERE TO AIM</div>
   <button id="fire" class="red">FIRE</button>
   <div class="row">
@@ -51,10 +54,17 @@ button:active{transform:scale(0.97)}
   </div>
   <div id="msg"></div>
 </div>
+<div id="notebox">
+  <h1 style="font-size:34px">NOTE A PROBLEM</h1>
+  <p style="margin:0">The game is paused. Say what went wrong - it's saved on the PC with a picture.</p>
+  <textarea id="notetext" maxlength="900" placeholder="e.g. the hound went through the bridge rail"></textarea>
+  <div class="row"><button id="notecancel">CANCEL</button><button id="notesend" class="red">SEND</button></div>
+</div>
 <script>
 "use strict";
 const MAGIC = 0x53, VERSION = 1;
-const T = {HELLO: 3, WELCOME: 4, INPUT: 5, PING: 6, PONG: 7, EVENT: 8, BYE: 9, PAUSE: 10};
+const T = {HELLO: 3, WELCOME: 4, INPUT: 5, PING: 6, PONG: 7, EVENT: 8, BYE: 9, PAUSE: 10, NOTE: 11};
+const NOTE = {OPEN: 0, TEXT: 1, CANCEL: 2};
 const FLAG = {CAL: 1, TOUCH: 2, MANUAL: 4, DUCK: 8};
 const $ = (id) => document.getElementById(id);
 let ws = null, player = -1, seq = 0, fire = 0, reload = 0, recenter = 0, rtt = 0;
@@ -116,6 +126,7 @@ async function join() {
       else if (ev === 7) buzz([20, 30, 20]);
       else if (ev === 3) buzz(10);
       else if (ev === 8 && VOICE[arg]) say(VOICE[arg]);
+      else if (ev === 9) { if (arg === 1) openNote(false); else closeNote(); }
     } else if (b[2] === T.BYE) { ws.close(); }
   };
   ws.onclose = () => { show('join'); $('joinmsg').textContent = 'Lost the game. Make sure you are on the same Wi-Fi, then join again.'; calibrated = false; };
@@ -138,6 +149,22 @@ function press(el, fn) { el.addEventListener('pointerdown', (e) => { e.preventDe
 press($('fire'), (d) => { if (d) { fire = (fire + 1) & 255; buzz(8); } $('fire').classList.toggle('hot', d); });
 press($('reload'), (d) => { if (d) reload = (reload + 1) & 255; });
 press($('pause'), (d) => { if (d) { send(packet(T.PAUSE, 0)); buzz(20); } });
+function note(kind, text) {
+  const t = new TextEncoder().encode(text || '').slice(0, 1000);
+  const b = packet(T.NOTE, 1 + t.length); b[3] = kind; b.set(t, 4); send(b);
+}
+function openNote(tellPc) {
+  if ($('notebox').classList.contains('on')) return;
+  $('notetext').value = ''; $('notebox').classList.add('on'); $('notetext').focus();
+  if (tellPc) { note(NOTE.OPEN); buzz(20); }
+}
+function closeNote() { $('notebox').classList.remove('on'); $('notetext').blur(); }
+$('note').onclick = () => openNote(true);
+$('notecancel').onclick = () => { note(NOTE.CANCEL); closeNote(); };
+$('notesend').onclick = () => {
+  const t = $('notetext').value.trim(); if (!t) return;
+  note(NOTE.TEXT, t); closeNote(); buzz(40); $('msg').textContent = 'NOTE SENT';
+};
 press($('duck'), (d) => { duckHeld = d; $('duck').classList.toggle('held', d); });
 press($('recenter'), (d) => { if (d) { recenter = (recenter + 1) & 255; heading0 = heading; tilt0 = tilt; tYaw = 0; tPitch = 0; } });
 let last = null;

@@ -158,7 +158,7 @@ func _use_models() -> void:
 		return
 	if look == "":
 		var pairs := Townsfolk.MODELS.values().filter(func(n: String) -> bool: return CharacterModel.exists(n) and CharacterModel.exists(n + "_turned"))
-		if pairs.is_empty() or randf() < 0.5:
+		if pairs.is_empty():
 			return
 		look = pairs[randi() % pairs.size()]
 	if not (CharacterModel.exists(look) and CharacterModel.exists(look + "_turned")):

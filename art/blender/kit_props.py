@@ -378,3 +378,142 @@ def seed_pod_half():
 
 
 PIECES += [cocoon_body, cocoon_torn, cocoon_strand, seed_pod_half]
+
+
+# --- Leftover gray boxes (Dec 25): creek banks, the Route 9 bridge, the bunker's
+# generators and the funhouse front.
+
+def _height_grid(name, nx, nz, sx, sz, h, material):
+    """A ground patch sx by sz (Godot x, z), centred on the origin, nx by nz
+    quads, height h(x, z). Faceted, like the rest of the kit."""
+    import bpy
+    from kit_lib import g2b, mat
+    me = bpy.data.meshes.new(name)
+    verts, faces = [], []
+    for j in range(nz + 1):
+        for i in range(nx + 1):
+            x = -sx / 2 + sx * i / nx
+            z = -sz / 2 + sz * j / nz
+            verts.append(g2b(x, h(x, z), z))
+    for j in range(nz):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            faces.append((a, a + nx + 1, a + nx + 2, a + 1))
+    me.from_pydata(verts, [], faces)
+    me.update()
+    for p in me.polygons:
+        p.use_smooth = False
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat(material))
+    return ob
+
+
+def creek_bank():
+    """One 13.5 m stretch of creek bank, 8 m across, top at y 0.5 (it replaces
+    an 8 x 1 x 13.5 box centred on y 0). Both long edges slump down into the
+    water in mud, with roots, stones and reeds; the ends overlap the next one."""
+    from kit_lib import blade
+    rnd = random.Random(31)
+    bumps = [(rnd.uniform(-3, 3), rnd.uniform(-6.5, 6.5), rnd.uniform(0.05, 0.18)) for _ in range(10)]
+
+    def h(x, z):
+        top = 0.5 + sum(a * math.exp(-((x - bx) ** 2 + (z - bz) ** 2) / 3.0) for bx, bz, a in bumps)
+        edge = abs(x) - 2.6 - 0.35 * math.sin(z * 0.9 + (1.7 if x > 0 else 0.0))
+        if edge <= 0:
+            return top
+        return top - min(1.0, edge / 1.4) ** 1.4 * (top + 0.55)
+    _height_grid("bank_top", 16, 18, 8.0, 14.0, h, "K_Mud")
+    for s in (-1, 1):
+        for i in range(5):
+            z = -6 + i * 3 + rnd.uniform(-1, 1)
+            x = s * rnd.uniform(3.0, 3.6)
+            cyl(0.05 + rnd.uniform(0, 0.04), 1.4, (x, 0.05, z), "Bark", verts=5,
+                rot=(rnd.uniform(-30, 30), 0, s * rnd.uniform(50, 75)))
+        for i in range(4):
+            blob(rnd.uniform(0.18, 0.4), (s * rnd.uniform(3.3, 3.9), -0.15, rnd.uniform(-6.5, 6.5)), "Rock",
+                 scale=(1.3, 0.6, 1.0), subdiv=0, seed=300 + i + (10 if s > 0 else 0), flat_bottom=True)
+        for i in range(9):
+            x = s * rnd.uniform(2.4, 3.2)
+            z = rnd.uniform(-6.5, 6.5)
+            blade(0.12, rnd.uniform(0.7, 1.3), (x, h(x, z) - 0.05, z), "Grass",
+                  lean=(rnd.uniform(-12, 12), rnd.uniform(0, 180), rnd.uniform(-12, 12)))
+
+
+def road_bridge():
+    """The Route 9 highway bridge over the creek: a 36 x 7 concrete deck (top
+    at y 5.0) with railings, on two piers at x = +-6. Origin on the ground."""
+    box((36.0, 0.8, 7.0), (0, 4.6, 0), "Concrete", bevel=0.04)
+    box((36.0, 0.12, 6.0), (0, 5.06, 0), "Roof", bevel=0.0)  # blacktop
+    for z in (-3.35, 3.35):
+        box((36.0, 0.35, 0.3), (0, 5.2, z), "Concrete", bevel=0.03)  # curb
+        box((36.0, 0.12, 0.12), (0, 6.0, z), "Metal", bevel=0.0)     # rail
+        for i in range(19):
+            box((0.12, 0.8, 0.12), (-18 + i * 2.0, 5.6, z), "Metal", bevel=0.0)
+    for x in (-6.0, 6.0):
+        box((1.4, 4.4, 6.0), (x, 2.2, 0), "Concrete", bevel=0.06)
+        box((2.0, 0.5, 6.6), (x, 4.0, 0), "Concrete", bevel=0.04)    # pier cap
+        box((2.2, 0.4, 6.8), (x, 0.2, 0), "Concrete", bevel=0.04)    # footing
+    for x in (-17.0, 17.0):
+        box((2.0, 5.0, 7.4), (x, 2.5, 0), "Concrete", bevel=0.06)    # abutments
+
+
+def generator():
+    """A Civil Defense diesel generator set, 4.5 x 2.6 x 6 (Godot x, y, z),
+    standing on the floor: skid, engine block, radiator, alternator drum,
+    exhaust stack and a gauge panel on the -X side (the side the road sees)."""
+    box((4.0, 0.3, 6.0), (0, 0.15, 0), "Metal", bevel=0.02)                     # skid
+    box((2.4, 1.5, 2.8), (0, 1.05, 0.9), "Paint", bevel=0.06)                   # engine block
+    for i in range(6):
+        cyl(0.18, 0.5, (-0.6 + (i % 3) * 0.6, 1.95, 0.2 + (i // 3) * 1.2), "Metal", verts=8)  # valve covers
+    box((2.6, 2.0, 0.4), (0, 1.3, 2.6), "Paint", bevel=0.04)                    # radiator
+    for i in range(8):
+        box((2.2, 0.06, 0.05), (0, 0.5 + i * 0.22, 2.82), "K_Dark", bevel=0.0)  # grille slats
+    cyl(1.0, 2.4, (0, 1.4, -1.6), "Paint", verts=16, rot=(90, 0, 0))           # alternator
+    for z in (-2.7, -0.5):
+        cyl(1.05, 0.12, (0, 1.4, z), "Metal", verts=16, rot=(90, 0, 0))
+    cyl(0.16, 1.6, (0.8, 2.6, 0.6), "Metal", verts=8)                           # exhaust stack
+    cyl(0.22, 0.25, (0.8, 3.45, 0.6), "Metal", verts=8)
+    box((0.15, 1.1, 1.6), (-2.1, 1.4, -1.2), "Paint", bevel=0.03)              # gauge panel
+    for k in range(3):
+        cyl(0.13, 0.05, (-2.19, 1.6, -1.7 + k * 0.5), "Trim", verts=10, rot=(0, 0, 90))
+    box((0.1, 0.25, 0.9), (-2.19, 1.05, -1.2), "K_Dark", bevel=0.0)
+
+
+def mirror_hall_front():
+    """The funhouse front, 11 m wide (scaled to the building), 0.5 m deep,
+    9.5 m tall: two painted towers, a scalloped header for the sign, and a
+    grinning clown mouth for a doorway 5 m wide. Faces +Z, origin at the
+    bottom centre."""
+    for s in (-1, 1):
+        x = s * 4.0
+        box((3.0, 9.0, 0.5), (x, 4.5, 0), "Trim", bevel=0.05)                    # tower
+        cone(1.7, 0.0, 1.6, (x, 9.0, 0), "Roof", verts=4)                        # tower cap
+        for k in range(4):                                                       # painted diamonds
+            box((0.9, 0.9, 0.08), (x, 1.6 + k * 1.8, 0.27), "Canvas" if k % 2 else "Roof", bevel=0.0, rot=(0, 0, 45))
+        cyl(0.12, 0.12, (x, 9.9, 0), "K_Bulb", verts=6)
+    box((5.2, 2.6, 0.5), (0, 7.7, 0), "Trim", bevel=0.05)                        # sign header
+    box((5.2, 2.2, 0.4), (0, 5.3, 0), "Trim", bevel=0.0)                         # face above the mouth
+    y = 1.2
+    while y < 4.2:                                                               # fill the corners round the arch
+        hw = 2.5 * math.sqrt(max(0.0, 1.0 - ((y + 0.15) / 4.1) ** 2))
+        w = 2.6 - hw
+        for s in (-1, 1):
+            box((w, 0.32, 0.4), (s * (2.6 - w / 2), y + 0.15, 0), "Trim", bevel=0.0)
+        y += 0.3
+    for i in range(6):                                                           # scallops
+        cyl(0.45, 0.5, (-2.25 + i * 0.9, 9.0, 0), "Trim", verts=10, rot=(90, 0, 0))
+    # Clown face round the doorway: eyes up top, a red-lipped grin as the arch.
+    for s in (-1, 1):
+        blob(0.55, (s * 1.3, 5.6, 0.3), "Trim", scale=(1, 1.2, 0.3), subdiv=1, jitter=0.0, seed=1)
+        blob(0.25, (s * 1.3, 5.6, 0.45), "K_Dark", scale=(1, 1, 0.4), subdiv=1, jitter=0.0, seed=2)
+    blob(0.35, (0, 4.95, 0.45), "Barn", scale=(1, 1, 0.8), subdiv=1, jitter=0.0, seed=3)  # nose
+    for i in range(13):                                                          # the lips: an arch of beads
+        a = math.pi * i / 12
+        blob(0.32, (math.cos(a) * 2.5, 0.2 + math.sin(a) * 4.1, 0.25), "Barn", scale=(1, 1, 0.5), subdiv=0, jitter=0.0, seed=4)
+    for i in range(7):                                                           # teeth along the top
+        a = math.pi * (0.2 + 0.6 * i / 6)
+        box((0.35, 0.45, 0.1), (math.cos(a) * 2.1, math.sin(a) * 3.7 - 0.1, 0.3), "Trim", bevel=0.0)
+
+
+PIECES += [creek_bank, road_bridge, generator, mirror_hall_front]

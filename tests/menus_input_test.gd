@@ -56,7 +56,7 @@ func _ready() -> void:
 	_check(pm.is_open and get_tree().paused, "Esc pauses and opens it")
 	_check(get_tree().current_scene == self, "Esc no longer drops you at the title")
 	var names: Array = pm._items.map(func(it: Dictionary) -> String: return it.get("text", ""))
-	_check(names == ["RESUME", "RESTART NIGHT", "SETTINGS", "QUIT TO TITLE"], "items: %s" % str(names))
+	_check(names == ["RESUME", "RESTART NIGHT", "SETTINGS", "NOTE A PROBLEM", "QUIT TO TITLE"], "items: %s" % str(names))
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	_check(pm._focus == 2, "arrow keys move the focus")
@@ -92,6 +92,48 @@ func _ready() -> void:
 	await _pad(JOY_BUTTON_START)
 	await _pad(JOY_BUTTON_START, false)
 	_check(not pm.is_open and not get_tree().paused, "Start opens and Start again resumes")
+
+	# --- Playtest notes. ---
+	var notes_dir := "user://notes_test"
+	PlaytestNotes.dir_override = notes_dir
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(notes_dir))
+	for f in DirAccess.get_files_at(notes_dir):
+		DirAccess.remove_absolute(notes_dir + "/" + f)
+	await _key(KEY_ESCAPE)
+	pm._activate(3)
+	await _frames(2)
+	_check(pm._screen == "note" and pm._note.visible, "NOTE A PROBLEM opens the letter box")
+	var drawn := DisplayServer.get_name() != "headless"
+	_check(PlaytestNotes.shot != null or not drawn, "the picture was taken when the pause started")
+	await _key(KEY_P)
+	_check(pm.is_open and pm._screen == "note", "typing P doesn't close the menu")
+	pm._note.text = "pod walked through the fence"
+	await _key(KEY_ENTER)
+	_check(pm._screen == "main" and pm._title.text.contains("NO. 1"), "Enter files it (%s)" % pm._title.text)
+	var md := FileAccess.get_file_as_string(notes_dir + "/notes.md")
+	_check(md.contains("pod walked through the fence") and md.contains("Night 5: MAIN STREET") and md.contains("from the keyboard"),
+		"notes.md has the note, the night and the source")
+	var pngs := Array(DirAccess.get_files_at(notes_dir)).filter(func(f: String) -> bool: return f.ends_with(".png"))
+	_check(pngs.size() == (1 if drawn else 0), "and a screenshot (%s)" % str(pngs))
+	await _key(KEY_ESCAPE)
+	_check(not pm.is_open, "Esc resumes after")
+	# From a phone: OPEN pauses and shows the box, TEXT files it.
+	pm._on_phone_note(0, SaucerProto.NoteKind.OPEN, "")
+	await _frames(2)
+	_check(pm.is_open and pm._screen == "note" and get_tree().paused, "a phone's NOTE button pauses and opens the box")
+	pm._on_phone_note(0, SaucerProto.NoteKind.TEXT, "second note from the couch")
+	await _frames(2)
+	md = FileAccess.get_file_as_string(notes_dir + "/notes.md")
+	_check(md.contains("## 2.") and md.contains("second note from the couch") and md.contains("from the phone"), "the phone's text is filed as note 2")
+	_check(pm.is_open and pm._screen == "main", "and the game stays paused on the menu")
+	pm._show("note")
+	pm._on_phone_note(0, SaucerProto.NoteKind.CANCEL, "")
+	_check(pm._screen == "main", "CANCEL on the phone closes the box")
+	pm.close()
+	await _frames(2)
+	var pkt := SaucerProto.encode_note(SaucerProto.NoteKind.TEXT, "héllo")
+	_check(SaucerProto.note_kind(pkt) == SaucerProto.NoteKind.TEXT and SaucerProto.note_text(pkt) == "héllo", "note packets round-trip")
+	PlaytestNotes.dir_override = ""
 
 	# --- Gamepad. ---
 	var pad: Node = GunInput.get_node("GamepadSource")

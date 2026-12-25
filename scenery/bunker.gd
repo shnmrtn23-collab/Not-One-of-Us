@@ -57,7 +57,7 @@ func _ready() -> void:
 			SetKit.label(self, "CIVIL DEFENSE\nWATER", Vector3(-2.08, F + 0.45, -60 - i * 4.0), 0.004, Color(0.08, 0.08, 0.08), 96).rotation_degrees.y = 90
 	# The generator hall: big machines and pipes.
 	for z in [-132.0, -150.0]:
-		SetKit.box(self, Vector3(4.5, 2.6, 6.0), Vector3(45.0, F + 1.3, z), dark)
+		Kit.place("generator", self, Vector3(45.0, F, z), 0.0, {"Paint": Color(0.3, 0.32, 0.3)})  # art/blender/kit_props.py
 		SetKit.cyl(self, 0.3, 0.3, 14.0, Vector3(46.5, F + 3.6, z + 3.0), concrete, Vector3(90, 0, 0), 8)
 		for k in 3:
 			var m := SetKit.mat(Color(1, 0.95, 0.9), 3.0)

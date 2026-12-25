@@ -117,7 +117,7 @@ while d < P.total + 20:
     ry = math.degrees(math.atan2(fw[0], fw[2]))
     for side in (-1, 1):
         c = add(p, rt, side * 11.5)
-        r.box("Bank%d" % k, (8.0, 1.0, 13.5), (c[0], 0.0, c[2]), (0.22, 0.2, 0.17), ry=ry)
+        r.node("Bank%d" % k, "res://scenery/kit_piece.gd", (c[0], 0.0, c[2]), ry=ry, props={"piece": '"creek_bank"'})
         k += 1
     d += 12.0
 tree_spots = []
@@ -146,10 +146,8 @@ r.node("CoveredBridge", "res://scenery/covered_bridge.gd", (bp[0], 0, bp[2]), ry
 # Route 9 bridge and the milk truck on the near bank.
 ep, efw, ert = P.frame(dend - 4)
 far = add(ep, efw, 16)
-r.box("Route9Deck", (36, 0.8, 7), (far[0], 4.6, far[2]), (0.45, 0.45, 0.45), ry=math.degrees(math.atan2(efw[0], efw[2])) + 90)
-for s in (-1, 1):
-    pier = add(far, ert, s * 6)
-    r.box("Route9Pier%d" % (s + 1), (1.4, 4.6, 6), (pier[0], 2.3, pier[2]), (0.4, 0.4, 0.4), ry=math.degrees(math.atan2(efw[0], efw[2])) + 90)
+r.node("Route9Bridge", "res://scenery/kit_piece.gd", (far[0], 0.0, far[2]), ry=math.degrees(math.atan2(efw[0], efw[2])) + 90,
+       props={"piece": '"road_bridge"'})
 truck = add(add(ep, ert, 9.5), efw, 7)
 r.node("MilkTruck", "res://scenery/milk_truck.gd", (truck[0], BANK, truck[2]), ry=math.degrees(math.atan2(efw[0], efw[2])) + 180 + 25)
 r.node("Sandbar", "res://scenery/roadside.gd", P.at(dsb, 6, 20, 0), props={"kind": '"sign"', "text": '"NO\\nFISHING"'})

@@ -26,6 +26,9 @@ var _title: Label
 var _hint: Label
 var _shade: ColorRect
 var _mouse_before := Input.MOUSE_MODE_VISIBLE
+## The playtest note box ("note" screen): what's wrong, in your words.
+var _note: TextEdit
+var _note_source := "keyboard"
 
 
 func _ready() -> void:
@@ -70,6 +73,20 @@ func _ready() -> void:
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override("separation", 8)
 	col.add_child(_box)
+	_note = TextEdit.new()
+	_note.custom_minimum_size = Vector2(700, 150)
+	_note.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_note.placeholder_text = "What went wrong? Where, and what did you expect?"
+	_note.add_theme_font_override("font", Paper.font("italic"))
+	_note.add_theme_font_size_override("font_size", 22)
+	_note.add_theme_color_override("font_color", Paper.INK)
+	_note.add_theme_color_override("font_placeholder_color", Paper.FADED)
+	_note.add_theme_color_override("caret_color", Paper.RED)
+	_note.add_theme_stylebox_override("normal", Paper.ruled(false, 10.0))
+	_note.add_theme_stylebox_override("focus", Paper.ruled(false, 10.0))
+	_note.visible = false
+	col.add_child(_note)
+	col.move_child(_note, _box.get_index())
 	_hint = Paper.label("", 16, "italic", Paper.FADED)
 	col.add_child(_hint)
 	visible = false
@@ -78,11 +95,13 @@ func _ready() -> void:
 		PhoneHost.pause_pressed.connect(func(_p: int) -> void:
 			if is_inside_tree() and (is_open or not get_tree().paused):
 				toggle())
+		PhoneHost.note_packet.connect(_on_phone_note)
 
 
 func open() -> void:
 	if is_open or get_tree().paused:
 		return  # a lost phone or the free-fly camera already has the pause
+	PlaytestNotes.grab(get_viewport())  # the picture before the menu covers it
 	is_open = true
 	visible = true
 	get_tree().paused = true
@@ -95,6 +114,8 @@ func open() -> void:
 func close() -> void:
 	if not is_open:
 		return
+	if _screen == "note":
+		_leave_note()
 	is_open = false
 	visible = false
 	var jammed: bool = has_node("/root/PhoneHost") and int(PhoneHost.get("_jammed_player")) >= 0
@@ -108,6 +129,8 @@ func toggle() -> void:
 	if is_open:
 		if _screen == "settings":
 			_show("main")
+		elif _screen == "note":
+			_cancel_note()
 		else:
 			close()
 	else:
@@ -123,6 +146,9 @@ static func is_pause_event(event: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if is_open and _screen == "note":
+		_note_input(event)
+		return
 	if is_pause_event(event):
 		if not is_open and get_tree().paused:
 			return  # someone else's pause (lost phone, DevTools fly)
@@ -220,6 +246,7 @@ func _show(screen: String) -> void:
 			if not arcade:
 				_items.append({"text": "RESTART NIGHT", "dek": "Gus vows to \"do it right this time\"", "do": _restart})
 			_items.append({"text": "SETTINGS", "dek": "Volume, subtitles, aim: full details inside", "do": func() -> void: _show("settings")})
+			_items.append({"text": "NOTE A PROBLEM", "dek": "Reader writes in; editor files it with a photograph", "do": func() -> void: open_note("keyboard")})
 			_items.append({"text": "QUIT TO TITLE", "dek": "Picture show lets out early; patrons sent home", "do": _quit})
 			_hint.text = "Esc / Start to resume  ·  point and pull the trigger to choose"
 		"settings":
@@ -231,6 +258,11 @@ func _show(screen: String) -> void:
 			_items.append({"key": "aim"})
 			_items.append({"text": "BACK", "do": func() -> void: _show("main")})
 			_hint.text = "Pull the trigger or click to step up  ·  Left/Right to step"
+		"note":
+			_title.text = "LETTERS TO THE EDITOR"
+			_items.append({"text": "SEND IT TO PRINT", "do": _send_note})
+			_items.append({"text": "NEVER MIND", "do": _cancel_note})
+			_hint.text = "Type the problem  ·  Enter sends, Shift+Enter for a new line  ·  or type it on your phone"
 	for l in _labels:
 		l.queue_free()
 	_labels.clear()
@@ -252,6 +284,11 @@ func _show(screen: String) -> void:
 		_labels.append(row)
 		_texts.append(t)
 		_deks.append(d)
+	_note.visible = screen == "note"
+	if screen == "note":
+		_note.grab_focus.call_deferred()
+	elif _note.has_focus():
+		_note.release_focus()
 	_focus = 0
 	_refresh()
 
@@ -346,3 +383,86 @@ func _label(size: int) -> Label:
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 10)
 	return l
+
+
+# --- Playtest notes (core/playtest_notes.gd) ------------------------------------
+
+## Open the note box. `source` says where the typing will come from.
+func open_note(source := "keyboard") -> void:
+	if not is_open:
+		if get_tree().paused:
+			return  # someone else's pause
+		open()
+	_note_source = source
+	_note.text = ""
+	_show("note")
+	if has_node("/root/PhoneHost"):
+		PhoneHost.notify_all(SaucerProto.Ev.NOTE, 1)  # phones pop their note box too
+
+
+func _send_note() -> void:
+	_file_note(_note.text, _note_source)
+
+
+func _file_note(text: String, source: String) -> void:
+	var n := PlaytestNotes.save(text, get_parent(), source)
+	_leave_note()
+	_show("main")
+	if n > 0:
+		_title.text = "LETTER NO. %d RECEIVED AND FILED" % n
+
+
+func _cancel_note() -> void:
+	_leave_note()
+	_show("main")
+
+
+func _leave_note() -> void:
+	if _note.has_focus():
+		_note.release_focus()
+	if has_node("/root/PhoneHost"):
+		PhoneHost.notify_all(SaucerProto.Ev.NOTE, 0)
+
+
+func _note_input(event: InputEvent) -> void:
+	var handled := false
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k == KEY_ESCAPE:
+			_cancel_note()
+			handled = true
+		elif (k == KEY_ENTER or k == KEY_KP_ENTER) and not (event as InputEventKey).shift_pressed:
+			if _note.has_focus() or _note.text.strip_edges() != "":
+				_send_note()
+			else:
+				_activate(_focus)
+			handled = true
+	elif event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_B or event.button_index == JOY_BUTTON_START:
+			_cancel_note()
+			handled = true
+		elif event.button_index == JOY_BUTTON_A:
+			_activate(_focus)
+			handled = true
+	if handled and is_inside_tree():
+		get_viewport().set_input_as_handled()
+
+
+## A phone's note box: OPEN pauses (keeping the picture), TEXT files it.
+func _on_phone_note(_player: int, kind: int, text: String) -> void:
+	if not is_inside_tree():
+		return
+	match kind:
+		SaucerProto.NoteKind.OPEN:
+			if _screen == "note" and is_open:
+				return
+			open_note("phone")
+		SaucerProto.NoteKind.TEXT:
+			if not is_open:
+				if get_tree().paused:
+					return
+				open()  # (takes the picture now)
+			_file_note(text, "phone")
+		SaucerProto.NoteKind.CANCEL:
+			if is_open and _screen == "note":
+				_cancel_note()

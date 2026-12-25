@@ -22,11 +22,10 @@ func _ready() -> void:
 	SetKit.box(self, Vector3(0.4, height, length), Vector3(-width / 2, height / 2, -length / 2), wall)
 	SetKit.box(self, Vector3(0.4, height, length), Vector3(width / 2, height / 2, -length / 2), wall)
 	SetKit.box(self, Vector3(width + 0.8, 0.4, length), Vector3(0, height, -length / 2), wall)
-	# Facade with a grinning clown-mouth doorway.
-	for x in [-1.0, 1.0]:
-		SetKit.box(self, Vector3(width / 2 - 2.5, height + 3, 0.5), Vector3(x * (width / 4 + 1.25), (height + 3) / 2, 0), trim)
-	SetKit.box(self, Vector3(width + 0.8, 3.0, 0.5), Vector3(0, height + 1.5, 0), trim)
-	SetKit.label(self, "HALL OF MIRRORS", Vector3(0, height + 1.6, 0.3), 0.014, Color(0.06, 0.06, 0.06), 110)
+	# Facade with a grinning clown-mouth doorway (art/blender/kit_props.py).
+	var front := Kit.place("mirror_hall_front", self)
+	front.scale = Vector3((width + 0.8) / 11.0, (height + 3.0) / 9.5, 1.0)
+	SetKit.label(self, "HALL OF MIRRORS", Vector3(0, 7.7 * (height + 3.0) / 9.5, 0.3), 0.011, Color(0.06, 0.06, 0.06), 110)
 	var dot := SphereMesh.new()
 	dot.radius = 0.1
 	dot.height = 0.2

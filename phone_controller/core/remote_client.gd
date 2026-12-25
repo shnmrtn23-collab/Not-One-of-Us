@@ -96,6 +96,11 @@ func pause() -> void:
 	_send(SaucerProto.simple(SaucerProto.T.PAUSE))
 
 
+## Playtest note: kind is SaucerProto.NoteKind (OPEN pauses the game).
+func note(kind: int, text := "") -> void:
+	_send(SaucerProto.encode_note(kind, text))
+
+
 func leave() -> void:
 	if online:
 		_send(SaucerProto.simple(SaucerProto.T.BYE))

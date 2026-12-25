@@ -165,6 +165,8 @@ func _poll() -> void:
 				_on_bye(ip)
 			SaucerProto.T.PAUSE:
 				_on_pause_button(ip)
+			SaucerProto.T.NOTE:
+				_on_note(ip, pkt)
 
 
 ## A phone's PAUSE button: the pause menu (ui/pause_menu.gd) listens.
@@ -174,6 +176,16 @@ signal pause_pressed(player_id: int)
 func _on_pause_button(ip: String) -> void:
 	if _phones.has(ip) and _phones[ip].connected:
 		pause_pressed.emit(_phones[ip].player)
+
+
+## A playtest note typed on a phone (kind is SaucerProto.NoteKind). The pause
+## menu (ui/pause_menu.gd) listens.
+signal note_packet(player_id: int, kind: int, text: String)
+
+
+func _on_note(ip: String, pkt: PackedByteArray) -> void:
+	if _phones.has(ip) and _phones[ip].connected:
+		note_packet.emit(_phones[ip].player, SaucerProto.note_kind(pkt), SaucerProto.note_text(pkt))
 
 
 ## Closed the app (or the browser tab) on purpose: free the seat, no jammed card.
@@ -209,6 +221,8 @@ func web_packet(key: String, pkt: PackedByteArray) -> void:
 			_on_bye(key)
 		SaucerProto.T.PAUSE:
 			_on_pause_button(key)
+		SaucerProto.T.NOTE:
+			_on_note(key, pkt)
 
 
 ## The page's connection closed without a goodbye: treat it like lost signal.
