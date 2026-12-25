@@ -100,6 +100,41 @@ HOUND2 = ("Side-view creature concept of a single sturdy hound made of dried see
           "background, soft even lighting, no cast shadows, matte stylized realistic 3D game creature, simple chunky shapes.")
 
 
+# --- 07 June (Dec 25): Gus's wife, and the copy waiting for him on Night 9. The copy
+# shares the real June's seed so it comes out as the same woman; only the prompt's last
+# sentence differs. Pick the take (A or B) where the two match best, then run both to 3D.
+JUNE = ("A warm, sturdy Southern farm wife in her early fifties with a kind lined face, soft brown hair streaked with "
+        "grey pinned up in a neat bun, a faded blue cotton print dress with a small floral pattern and a white collar, "
+        "a dark navy knit cardigan over it, plain low-heeled brown shoes, no jewellery but a thin wedding band.")
+JUNE_COPY = (" Something is subtly wrong: a fixed slightly-too-wide smile, an unblinking stare, and every hair and fold "
+             "of cloth a little too perfect.")
+
+# --- 08 Creatures still made of boxes. Image-to-3D gives the body; the parts that move or
+# get shot (sacs, lids, domes, wings) stay as code-driven pieces on top, like the robot's visor.
+CREATURE_STYLE = (" Three-quarter front view, the whole creature in frame, plain flat light grey studio background, "
+                  "soft even lighting, no cast shadows, matte stylized realistic 3D game creature, simple chunky readable shapes.")
+CREATURES2 = [  # name, seed, w, h, description
+    ("caller", 9301, 1024, 1024, "A single alien pod plant rooted in the ground, a squat grey waxy husk body the size of a "
+     "man, a huge pale translucent throat sac swelling on its front like a bullfrog's, small glowing white eyes, short "
+     "fibrous root legs spread over the dirt."),
+    ("spore_pod", 9401, 1024, 1024, "A single fat alien seed pod plant gripping a ledge with fibrous roots, a swollen grey "
+     "waxy body like a giant gourd, a glowing spore sac bulging out of its top, a puckered mouth vent on the front, no face."),
+    ("pod_crow", 9501, 1216, 832, "A single crow made of dried seed pod husk and black fibrous feathers, a split husk beak, "
+     "one small glowing white eye, wings half spread, seen from the side."),
+    ("pod_hulk", 9601, 832, 1216, "A huge hunched alien pod brute made of several pod people grown together into one "
+     "mass, grey waxy skin, scraps of different 1950s clothes stretched over it (a farmer's overalls, a suit sleeve, a "
+     "cardigan), three split pod heads with glowing white eyes, long heavy arms, standing facing the camera."),
+    ("pod_mother", 9701, 1024, 1024, "A colossal alien pod plant growing out of a round iron vat, a towering grey waxy "
+     "husk trunk with a crown of thick curling leaves, three large glowing spore sacs ringing the crown at left, top and "
+     "right, roots spilling over the vat's rim, no face."),
+    ("scout_saucer", 9801, 1216, 832, "A small 1950s flying saucer about two metres wide, polished silver metal disc with "
+     "riveted panel lines, a clear glass dome on top with a faint glow inside, a ring of small lights round the rim, "
+     "a glowing emitter under its belly, retro atomic-age design, seen from slightly above."),
+    ("overseer", 9901, 1024, 1024, "A giant alien eye hanging from cables and fibrous tendrils, an armoured grey shell "
+     "of overlapping plates around it like eyelids, a huge glowing pale iris, retro 1950s science-fiction design."),
+]
+
+
 def build(template, title, items, note):
     """items: list of (prefix, prompt, negative, width, height, seed)."""
     w = copy.deepcopy(template)
@@ -203,6 +238,24 @@ def main(tpl_path, p3d_path, out):
                     "to the torso. Turned takes have the full pod head. Pick A or B for each; the hound is thicker-legged.\n\n"
                     "Already keepers, no need to re-run: gus_a, mabel_a, mabel_turned, mill_hand_normal_b, mill_hand_turned, robot_sentinel_a."),
               open(os.path.join(out, "06 Re-runs for 3D.json"), "w", encoding="utf-8"), indent=1)
+    # 07 June: real and copy, same seed each, so they come out as the same woman.
+    items = []
+    for tag, seed in (("a", 8701), ("b", 8721)):
+        items.append(("june_" + tag, STYLE + JUNE + POSE, NEG + POSE_NEG, 832, 1216, seed))
+        items.append(("june_copy_" + tag, STYLE + JUNE + JUNE_COPY + POSE, NEG + POSE_NEG, 832, 1216, seed))
+    json.dump(build(tpl, "June", items, head.format("07 June (real and copy)") +
+                    "\nGus's wife. The copy shares the real June's seed so they look like the same woman - only the smile and "
+                    "the stare should be off. Pick the take (A or B) where the pair match best, then run both through image-to-3D."),
+              open(os.path.join(out, "07 June (real and copy).json"), "w", encoding="utf-8"), indent=1)
+    # 08 Creatures still made of boxes.
+    items = []
+    for name, seed, wd, ht, desc in CREATURES2:
+        items.append((name + "_a", desc + CREATURE_STYLE, NEG.replace("side view, ", ""), wd, ht, seed))
+        items.append((name + "_b", desc + CREATURE_STYLE, NEG.replace("side view, ", ""), wd, ht, seed + 20))
+    json.dump(build(tpl, "Creatures 2", items, head.format("08 Creatures still made of boxes") +
+                    "\nOptional, after June. Two takes each. Image-to-3D gives the body; the parts that move or get shot "
+                    "(sacs, lids, the saucer dome) stay as game pieces on top. Most worth doing: pod hulk, caller, spore pod."),
+              open(os.path.join(out, "08 Creatures 2.json"), "w", encoding="utf-8"), indent=1)
     # 05 Image to 3D: Shaun's Pixal3D workflow pointed at the farmer, saving into 3d/notoneofus.
     p3d = json.load(open(p3d_path, encoding="utf-8"))
     for n in p3d["nodes"]:
