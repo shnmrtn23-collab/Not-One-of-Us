@@ -135,6 +135,15 @@ CREATURES2 = [  # name, seed, w, h, description
 ]
 
 
+# Picked Dec 25 (take, model name): June pair A (closest match), and the creatures.
+PICKS_3D = [
+    ("june_a", "june"), ("june_copy_a", "june_copy"),
+    ("pod_hulk_a", "pod_hulk"), ("caller_a", "caller"), ("spore_pod_b", "spore_pod"),
+    ("pod_crow_a", "pod_crow"), ("scout_saucer_a", "scout_saucer"),
+    ("pod_mother_b", "pod_mother"), ("overseer_a", "overseer"),
+]
+
+
 def build(template, title, items, note):
     """items: list of (prefix, prompt, negative, width, height, seed)."""
     w = copy.deepcopy(template)
@@ -272,6 +281,20 @@ def main(tpl_path, p3d_path, out):
                              "Pixal3D is on by default; flip the switch to try TRELLIS.2 if a back comes out mushy."]})
     p3d["last_node_id"] = max(p3d.get("last_node_id", 0), 900)
     json.dump(p3d, open(os.path.join(out, "05 Image to 3D (character).json"), "w", encoding="utf-8"), indent=1)
+    # 09 To 3D: one ready-to-run copy of 05 per picked take (Dec 25 picks from 07 and 08).
+    sub = os.path.join(out, "09 To 3D")
+    os.makedirs(sub, exist_ok=True)
+    for i, (take, name) in enumerate(PICKS_3D, 1):
+        w = json.loads(json.dumps(p3d))
+        for n in w["nodes"]:
+            if n["type"] == "LoadImage":
+                n["widgets_values"][0] = "notoneofus/%s_00001_.png [output]" % take
+            if n["type"] == "Save3DAdvanced":
+                n["widgets_values"][0] = "3d/notoneofus/" + name
+            if n.get("id") == 900:
+                n["widgets_values"][0] = ("Not One of Us - 09 To 3D: **%s**\n\nAlready pointed at `%s`. Just press Run.\n"
+                                          "Then open the next numbered file in this folder." % (name, take))
+        json.dump(w, open(os.path.join(sub, "%02d %s.json" % (i, name)), "w", encoding="utf-8"), indent=1)
     print("ok", sorted(os.listdir(out)))
 
 
